@@ -310,7 +310,7 @@ const contIcon = (cont, size = 62) => imgTag(CONT_IMG[cont] || 'other', size);
 const CITY_IMG = { NRT:'TYO', HND:'TYO', KIX:'OSA', CTS:'SPK', OKA:'OKA', MMY:'OKA', SHI:'OKA', HKG:'HKG', MFM:'MFM', SGN:'SGN', HAN:'HAN', DAD:'DAD',
   BKK:'BKK', SIN:'SIN', KUL:'KUL', MNL:'MNL', LAX:'LAX', ONT:'LAX', SFO:'SFO', SEA:'SEA', PRG:'PRG',
   // 2026-12 新增（Codex 產圖，畫風見 art/STYLE.md）
-  CEB:'CEB', CGK:'CGK', CNX:'CNX', CRK:'CRK', CXR:'CXR' };
+  CEB:'CEB', CGK:'CGK', CNX:'CNX', CRK:'CRK', CXR:'CXR', NGO:'NGO' };
 const motifOfCity = (code, country) => CITY_MOTIF[code] || (COUNTRY_ART[country] || COUNTRY_ART['其他'])[0];
 function bannerSvg(code, country){
   if (CITY_IMG[code]) return `<div class="banner bimg"><img src="art/banner-${CITY_IMG[code]}.jpg?v=2" alt="" loading="lazy"></div>`;
