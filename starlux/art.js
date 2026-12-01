@@ -308,7 +308,9 @@ const countryIcon = (country, size = 44) => imgTag(COUNTRY_IMG[country] || 'othe
 const contIcon = (cont, size = 62) => imgTag(CONT_IMG[cont] || 'other', size);
 /* 城市橫幅：使用者提供的色鉛筆風圖片（art/banner-*.jpg，檔名用圖上的城市簡稱） */
 const CITY_IMG = { NRT:'TYO', HND:'TYO', KIX:'OSA', CTS:'SPK', OKA:'OKA', MMY:'OKA', SHI:'OKA', HKG:'HKG', MFM:'MFM', SGN:'SGN', HAN:'HAN', DAD:'DAD',
-  BKK:'BKK', SIN:'SIN', KUL:'KUL', MNL:'MNL', LAX:'LAX', ONT:'LAX', SFO:'SFO', SEA:'SEA', PRG:'PRG' };
+  BKK:'BKK', SIN:'SIN', KUL:'KUL', MNL:'MNL', LAX:'LAX', ONT:'LAX', SFO:'SFO', SEA:'SEA', PRG:'PRG',
+  // 2026-12 新增（Codex 產圖，畫風見 art/STYLE.md）
+  CEB:'CEB', CGK:'CGK', CNX:'CNX', CRK:'CRK', CXR:'CXR' };
 const motifOfCity = (code, country) => CITY_MOTIF[code] || (COUNTRY_ART[country] || COUNTRY_ART['其他'])[0];
 function bannerSvg(code, country){
   if (CITY_IMG[code]) return `<div class="banner bimg"><img src="art/banner-${CITY_IMG[code]}.jpg?v=2" alt="" loading="lazy"></div>`;
@@ -324,7 +326,11 @@ function bannerSvg(code, country){
     <rect x="-3" y="100" width="346" height="23" fill="${GR}" stroke="${INK}" stroke-width="3"/>
     ${body}</svg>`;
 }
-function stampSvg(code, country, size = 44){ return imgTag(COUNTRY_IMG[country] || 'other', size); }
+// 郵票：有城市插圖就裁中央正方形（主地標都畫在正中央），沒有才用國家圖
+function stampSvg(code, country, size = 44){
+  if (CITY_IMG[code]) return `<img src="art/banner-${CITY_IMG[code]}.jpg?v=2" width="${size}" height="${size}" alt="" loading="lazy" style="display:block;width:${size}px;height:${size}px;object-fit:cover;object-position:50% 50%">`;
+  return imgTag(COUNTRY_IMG[country] || 'other', size);
+}
 
 window.LaodaArt = { sprite, countryIcon, contIcon, bannerSvg, stampSvg, CITY_BANNER };
 })();
