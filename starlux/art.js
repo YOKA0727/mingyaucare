@@ -307,11 +307,11 @@ const imgTag = (name, size) => `<img src="${imgOf(name)}" width="${size}" height
 const countryIcon = (country, size = 44) => imgTag(COUNTRY_IMG[country] || 'other', size);
 const contIcon = (cont, size = 62) => imgTag(CONT_IMG[cont] || 'other', size);
 /* 城市橫幅：使用者提供的色鉛筆風圖片（art/banner-*.jpg，檔名用圖上的城市簡稱） */
-const CITY_IMG = { NRT:'TYO', HND:'TYO', KIX:'OSA', CTS:'SPK', OKA:'OKA', MMY:'OKA', SHI:'OKA', HKG:'HKG', MFM:'MFM', SGN:'SGN', HAN:'HAN', DAD:'DAD',
-  BKK:'BKK', SIN:'SIN', KUL:'KUL', MNL:'MNL', LAX:'LAX', ONT:'LAX', SFO:'SFO', SEA:'SEA', PRG:'PRG',
+const CITY_IMG = { NRT:'TYO', HND:'TYO', KIX:'OSA', CTS:'SPK', OKA:'OKA', MMY:'MMY', SHI:'MMY', HKG:'HKG', MFM:'MFM', SGN:'SGN', HAN:'HAN', DAD:'DAD',
+  BKK:'BKK', SIN:'SIN', KUL:'KUL', MNL:'MNL', LAX:'LAX', ONT:'ONT', SFO:'SFO', SEA:'SEA', PRG:'PRG',
   // 2026-12 新增（Codex 產圖，畫風見 art/STYLE.md）
   CEB:'CEB', CGK:'CGK', CNX:'CNX', CRK:'CRK', CXR:'CXR', NGO:'NGO',
-  FUK:'FUK', HKD:'HKD', KMJ:'KMJ', SDJ:'SDJ', UKB:'UKB' };
+  FUK:'FUK', HKD:'HKD', KMJ:'KMJ', SDJ:'SDJ', UKB:'UKB', DPS:'DPS', PQC:'PQC', PUS:'PUS' };
 const motifOfCity = (code, country) => CITY_MOTIF[code] || (COUNTRY_ART[country] || COUNTRY_ART['其他'])[0];
 function bannerSvg(code, country){
   if (CITY_IMG[code]) return `<div class="banner bimg"><img src="art/banner-${CITY_IMG[code]}.jpg?v=2" alt="" loading="lazy"></div>`;
