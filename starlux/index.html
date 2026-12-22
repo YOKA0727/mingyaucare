@@ -638,21 +638,22 @@ function distMin(code){   // 沒有任何時刻可參考的新航點：用距離
   return Math.round((2*6371*Math.asin(Math.sqrt(a))/830*60 + 35)/5)*5;
 }
 // 官方只有桃園這一端的時間；另一端用飛行時間換算。AirLabs 有同班號、同時刻的班表就用它的（準），否則標「約」
-function flightDur(kind, n, ap, t, dur){
+function flightDur(kind, n, ap, t, dur, exact){
+  if (dur && exact) return [dur, false];   // 機場定期班表有兩地的表定時間
   const list = routes ? (kind === 'D' ? routes.out : routes.back).filter(r => fno(r) === n && (kind === 'D' ? r.arr_iata : r.dep_iata) === ap && +r.duration) : [];
   const same = list.find(r => { const x = hm(kind === 'D' ? r.dep_time : r.arr_time); return x && pad(x[0])+':'+pad(x[1]) === t; });
   if (same) return [+same.duration, false];
   return [dur || (list[0] && +list[0].duration) || distMin(ap), true];
 }
 function tpeRoute(kind, key, f, lvl){
-  const [dur, approx] = flightDur(kind, f.n, f.ap, f.t, f.dur);
+  const [dur, approx] = flightDur(kind, f.n, f.ap, f.t, f.dur, f.x);
   const at = tpeMs(key, f.t), other = dur ? (kind === 'D' ? at + dur*60000 : at - dur*60000) : null;
   const term = f.term ? [f.term] : null, wd = new Date(key + 'T00:00:00Z').getUTCDay();
   return { flight_iata:f.n, dep_iata: kind === 'D' ? HOME : f.ap, arr_iata: kind === 'D' ? f.ap : HOME, duration:dur, days:[WEEK[wd]],
     aircraft_icao: f.ac, dep_terminals: kind === 'D' ? term : null, arr_terminals: kind === 'A' ? term : null,
     _lvl:lvl, _kind:kind, _approx:approx, _tpe: lvl === 'live' ? f : null, _depMs: kind === 'D' ? at : other, _arrMs: kind === 'D' ? other : at };
 }
-const fromHist = a => ({n:a[0], ap:a[1], t:a[2], dur:a[3], term:a[4]});
+const fromHist = a => ({n:a[0], ap:a[1], t:a[2], dur:a[3], term:a[4], x:a[5]});
 // 某個台北日期的官方班次。live＝官方清單；past＝歷史紀錄；week＝用上週同一天推估；daily＝近幾天每天都飛的推估
 function tpeDay(kind, key){
   if (!tpe) return null;

@@ -68,7 +68,12 @@ for (const r of jxAll) {
 }
 const jx = jxAll.filter(r => !codeshare['JX' + r.no]);
 
-const durOf = r => block.byFlight[r.kind]['JX' + r.no] ?? block.byAirport[r.ap]?.[r.kind] ?? null;
+// 回傳 [飛行分鐘, 是否為表定值]。桃園端時刻和冬季班表相同才算表定值，否則外站時間只是換算的約略值
+function durOf(r) {
+  const b = block.byFlight[r.kind]['JX' + r.no];
+  if (b) return [b[0], b[1] === r.t && r.d <= block.exactUntil];
+  return [block.byAirport[r.ap]?.[r.kind] ?? null, false];
+}
 const flights = jx.map(r => {
   const f = { k: r.kind, n: 'JX' + r.no, ap: r.ap, name: r.name, d: r.d, t: r.t, st: statusOf(r.status) };
   if (r.ed && r.et && (r.ed !== r.d || r.et !== r.t)) { f.ed = r.ed; f.et = r.et; }
@@ -77,15 +82,15 @@ const flights = jx.map(r => {
   if (r.ac) f.ac = r.ac;
   if (r.belt && r.kind === 'A') f.belt = r.belt;
   if (r.counter && r.kind === 'D') f.counter = r.counter;
-  const dur = durOf(r); if (dur) f.dur = dur;
+  const [dur, exact] = durOf(r); if (dur) f.dur = dur; if (exact) f.x = 1;
   return f;
 }).sort((a, b) => (a.d + a.t + a.n).localeCompare(b.d + b.t + b.n));
 
-// 每個日期的表定班次累積起來，讓 App 推算三天以後的班次。格式：[班號, 航點, 表定時間, 飛行分鐘, 航廈]
+// 每個日期的表定班次累積起來，讓 App 推算三天以後的班次。格式：[班號, 航點, 表定時間, 飛行分鐘, 航廈, 飛行時間是否為表定值]
 const history = { ...(prev?.history || {}) };
 const days = [...new Set(flights.map(f => f.d))].sort();
 for (const d of days) {
-  const pick = k => flights.filter(f => f.d === d && f.k === k).map(f => [f.n, f.ap, f.t, f.dur ?? null, f.term ?? null]);
+  const pick = k => flights.filter(f => f.d === d && f.k === k).map(f => [f.n, f.ap, f.t, f.dur ?? null, f.term ?? null, f.x ?? 0]);
   const next = { D: pick('D'), A: pick('A') }, old = history[d];
   // 來源偶爾只給半天資料（例如剛換日），比之前少很多時保留舊的
   if (!old || next.D.length + next.A.length >= 0.8 * (old.D.length + old.A.length)) history[d] = next;

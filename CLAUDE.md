@@ -19,7 +19,8 @@
 
 1. **桃園機場開放資料**（主要）：昨天、今天、明天的實際班次，免費、不用 Key。
    - `scripts/fetch-tpe-flights.mjs` 整理，`.github/workflows/tpe-flights.yml` 每 30 分鐘執行，結果放在 `flight-data` 分支的 `tpe-flights.json`。
-   - 只有桃園這一端的時間。外站時間用飛行時間（`scripts/jx-block-times.json`）換算，畫面標「約」。
+   - 只有桃園這一端的時間。外站時間用飛行時間（`scripts/jx-block-times.json`）換算；桃園端時刻和冬季班表相同時就是表定值，不同時標「約」。
+   - `jx-block-times.json` 的冬季值來自定期航班第二版（data.gov.tw/dataset/177643，下載網址國外連不上，要請 YOKA 用台灣網路下載）。**2027 年 3 月底換夏季班表後要更新。**
    - `history` 累積約五週，用同一個星期幾的紀錄找出固定規律，推估後天以後的班次，畫面標「推估」。
    - 共掛班號（別家飛、星宇掛名）會排除。
 2. **AirLabs**（輔助）：後天以後的班表、外站時間。Key 只存在使用者手機。有些航線沒收錄。
