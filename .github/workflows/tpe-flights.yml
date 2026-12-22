@@ -1,4 +1,4 @@
-# 每 10 分鐘更新一次，放到 flight-data 分支給 App 讀（GitHub 忙的時候會延後）：
+# 每 10 分鐘左右由 flight-tick.yml 觸發，結果放到 flight-data 分支給 App 讀：
 #   tpe-flights.json  桃園國際機場開放資料整理出的星宇航班
 #   positions.json    正在飛的星宇班機座標（adsb.lol、adsb.fi）
 # 免費、不需要任何 Key。flight-data 分支每次整個覆蓋，不會讓 main 多出一堆紀錄。
@@ -6,15 +6,15 @@ name: JX flights (桃園機場)
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '3-59/10 * * * *'
+  schedule:   # 只當備援：GitHub 的排程常晚好幾小時，有跑到就順便把計時器接回來
+    - cron: '17 * * * *'
   push:
     branches: [main]
     paths: ['scripts/fetch-tpe-flights.mjs', 'scripts/fetch-positions.mjs', 'scripts/jx-block-times.json', '.github/workflows/tpe-flights.yml']
 
 permissions:
   contents: write
-  actions: write     # 只用來重新啟用自己的排程
+  actions: write     # 用來觸發計時器、重新啟用排程
 
 concurrency:
   group: tpe-flights
@@ -57,8 +57,14 @@ jobs:
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" flight-data
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: 計時器斷掉時接回來
+        # 計時器還在跑的話，多觸發的這一次會排隊並被取代，不會變成兩條
+        if: github.event_name != 'workflow_dispatch'
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/flight-tick.yml/dispatches" -f ref=main || true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: 保持排程啟用
-        # GitHub 會把 60 天沒動靜的公開 repo 排程自動停掉
-        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/tpe-flights.yml/enable" || true
+        # GitHub 會把 60 天沒動靜的公開 repo 排程自動停掉，每月 1 日重新啟用一次
+        run: if [ "$(date -u +%d%H)" = "0120" ]; then gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/tpe-flights.yml/enable" || true; fi
         env:
           GH_TOKEN: ${{ github.token }}
