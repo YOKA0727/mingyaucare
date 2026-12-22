@@ -16,7 +16,7 @@ import { dirname } from 'node:path';
 const LIVE_URL = 'https://www.taoyuan-airport.com/uploads/flightx/a_flight_v4.txt';
 const OUT = process.env.OUT || 'tpe-flights.json';
 const PREV = process.env.PREV || OUT;
-const HISTORY_DAYS = 15;     // 保留天數：推算「上週同一天」需要 7 天，多留一週備用
+const HISTORY_DAYS = 36;     // 保留約五週：用同一個星期幾的紀錄找出固定規律
 const MIN_JX_ROWS = 20;      // 少於這個數字代表來源異常，不覆蓋舊資料
 
 const now = process.env.NOW ? new Date(process.env.NOW) : new Date();

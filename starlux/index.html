@@ -133,13 +133,19 @@ button.cd{cursor:pointer}
 .cal-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:4px}
 .cal-leg .sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid var(--ink)}
 .cal-leg .sw.mark{background:var(--copper-s)} .cal-leg .sw.away{background:var(--mizu);border-color:transparent} .cal-leg .sw.back{background:var(--gold-s);border-style:dashed}
-.caltools{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.caltools{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-4px 0 8px}
+.brush{display:inline-flex;gap:6px;margin-right:auto}
+.brush .pill{opacity:.45}
+.brush .pill.on{opacity:1;box-shadow:0 0 0 2px var(--copper)}
 .cd.off{background:var(--green)}
 .cd.off .c{font-family:"Huninn",sans-serif;font-weight:400;font-size:10px;color:#5d6b3a}
+.cd.sby{background:var(--yellow)}
+.cd.sby .c{font-family:"Huninn",sans-serif;font-weight:400;font-size:10px;color:#6f5a1c}
 .cd.offdot::before{content:'';position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#8FA463}
+.cd.sbyd::before{background:#C79A2B}
 .calgrid.editing .cd.edit{border:2px dashed rgba(64,75,78,.35)}
-.calgrid.editing .cd.edit.off{border:var(--line2)}
-.cal-leg .sw.off{background:var(--green);border-color:transparent}
+.calgrid.editing .cd.edit.off,.calgrid.editing .cd.edit.sby{border:var(--line2)}
+.cal-leg .sw.off{background:var(--green);border-color:transparent} .cal-leg .sw.sby{background:var(--yellow);border-color:transparent}
 .halert{margin-top:10px;border:var(--line2);border-radius:14px;background:var(--coral);padding:7px 12px;font-size:13px;line-height:1.6}
 .halert b{font-weight:400;font-size:15px}
 .lc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;border:var(--line2);border-radius:16px;background:var(--mizu);padding:8px 12px}
@@ -431,7 +437,7 @@ const store = {
   del(k){ try{ localStorage.removeItem('jx.'+k); }catch(e){} },
 };
 const settings = Object.assign({
-  apiKey:'', overrides:{}, layoverH:10, turnMin:40, turnMaxH:3, dutySureH:11, dutyMaxH:13, autoRefresh:false, pinned:[], her:{}, off:{}, remindMin:90
+  apiKey:'', overrides:{}, layoverH:10, turnMin:40, turnMaxH:3, dutySureH:11, dutyMaxH:13, autoRefresh:false, pinned:[], her:{}, off:{}, sby:{}, remindMin:90
 }, store.get('settings', {}));
 delete settings.longHaul; // 舊版固定清單已改為自動判斷
 // 落地提醒預設由 60 分鐘改為 90 分鐘：沿用舊預設 60 的人一併改成 90（自己改過的數字不動）
@@ -439,10 +445,10 @@ if (!settings.remindV){ if (settings.remindMin === 60) settings.remindMin = 90; 
 if (!settings.overrides || typeof settings.overrides !== 'object') settings.overrides = {};
 if (!settings.her || typeof settings.her !== 'object') settings.her = {};
 if (!settings.off || typeof settings.off !== 'object') settings.off = {};
-// 清掉 10 天前的「她的航班」標記
+if (!settings.sby || typeof settings.sby !== 'object') settings.sby = {};
+// 飛班、休假、待命的標記都保留 400 天，月曆可以往回翻
 { const tp0 = partsIn('Asia/Taipei', Date.now()), today0 = Date.UTC(tp0.y, tp0.m-1, tp0.d);
-  for (const k of Object.keys(settings.her)){ const [y,m,d] = k.split('-').map(Number); if (Date.UTC(y,m-1,d) < today0 - 10*86400e3) delete settings.her[k]; }
-  for (const k of Object.keys(settings.off)){ const [y,m,d] = k.split('-').map(Number); if (Date.UTC(y,m-1,d) < today0 - 60*86400e3) delete settings.off[k]; } }
+  for (const o of [settings.her, settings.off, settings.sby]) for (const k of Object.keys(o)){ const [y,m,d] = k.split('-').map(Number); if (Date.UTC(y,m-1,d) < today0 - 400*86400e3) delete o[k]; } }
 const saveSettings = () => store.set('settings', settings);
 
 let dayOffset = 0;          // 0=今天 1=明天 ...
@@ -655,8 +661,13 @@ function tpeDay(kind, key){
   if (tpe.full.has(key)){ lvl = 'live'; rows = tpe.byDay[key][kind]; }
   else if (tpe.history[key] && key < tpe.last){ lvl = 'past'; rows = tpe.history[key][kind].map(fromHist); }
   else if (key > tpe.last){
-    const wk = tpe.history[keyShift(key,-7)] || tpe.history[keyShift(key,-14)];
-    if (wk){ lvl = 'week'; rows = wk[kind].map(fromHist); }
+    // 固定規律：看近五週同一個星期幾。最近一次有飛就算有；三週以上紀錄裡六成有飛的也算（避免單次停飛就漏掉）
+    const obs = [1,2,3,4,5].map(w => tpe.history[keyShift(key,-7*w)]).filter(Boolean);
+    if (obs.length){
+      lvl = 'week'; const cnt = {}, latest = {};
+      obs.forEach((h, i) => { for (const a of h[kind]){ const c = a[0]+a[1]; cnt[c] = (cnt[c]||0) + 1; if (!latest[c]) latest[c] = {a, i}; } });
+      rows = Object.keys(cnt).filter(c => latest[c].i === 0 || (obs.length >= 3 && cnt[c]/obs.length >= 0.6)).map(c => fromHist(latest[c].a));
+    }
     else {
       lvl = 'daily'; rows = [];
       const ds = Object.keys(tpe.history);
@@ -668,6 +679,19 @@ function tpeDay(kind, key){
     }
   }
   return tpeMemo[id] = rows ? {lvl, list: rows.map(f => tpeRoute(kind, key, f, lvl))} : null;
+}
+// 某班號每週固定哪幾天飛（從機場紀錄歸納）。七個星期幾都看過才下結論
+function tpePattern(kind, n, ap){
+  if (!tpe) return null;
+  const id = 'p'+kind+n+ap; if (id in tpeMemo) return tpeMemo[id];
+  const seen = Array(7).fill(0), hit = Array(7).fill(0), ds = Object.keys(tpe.history).filter(d => d < tpe.last || tpe.full.has(d));
+  for (const d of ds){ const wd = new Date(d + 'T00:00:00Z').getUTCDay(); seen[wd]++; if (tpe.history[d][kind].some(a => a[0] === n && a[1] === ap)) hit[wd]++; }
+  const flew = hit.reduce((a,b) => a+b, 0);
+  if (!flew) return tpeMemo[id] = null;
+  if (seen.some(x => !x)) return tpeMemo[id] = {sure:false, text:`規律觀察中（機場 ${ds.length} 天紀錄裡飛了 ${flew} 天，滿一週才看得出來）`};
+  const wds = [1,2,3,4,5,6,0].filter(w => hit[w]/seen[w] >= 0.5);
+  const t = wds.length === 7 ? '每天飛' : wds.length ? '每週' + wds.map(w => WEEK_ZH[w]).join('、') + '飛' : '班次不固定';
+  return tpeMemo[id] = {sure:true, text:`${t}（機場近 ${ds.length} 天紀錄）`};
 }
 const tpeExact = d => d && (d.lvl === 'live' || d.lvl === 'past');   // 官方完整清單（不是推估）
 function tpeLive(r){
@@ -835,7 +859,7 @@ function legHtml(kind, r, depMs, arrMs, base, label){
   const ap = arrMs != null ? localParts(to, r, 'arr', arrMs) : null;
   const dlab = dayDiffLabel(dp, base), alab = ap ? dayDiffLabel(ap, base) : '';
   const s = liveFor(r, depMs);
-  const daysNote = r._lvl === 'week' ? '・依上週同一天的班次推估' : r._lvl === 'daily' ? '・近幾天每天都飛，推估這天也有' : (!Array.isArray(r.days) || !r.days.length) ? '・API 未提供營運日' : '';
+  const daysNote = r._lvl === 'week' ? '・依每週固定規律推估' : r._lvl === 'daily' ? '・近幾天每天都飛，推估這天也有' : (!Array.isArray(r.days) || !r.days.length) ? '・API 未提供營運日' : '';
   // 官方資料沒有外站時間：換算出來的標「約」；連時區都不知道就不顯示
   const depApx = r._approx && r._kind === 'A' ? '約 ' : '', arrApx = r._approx && r._kind === 'D' ? '約 ' : '';
   const noDep = r._lvl && (depMs == null || !tzOf(from)), noArr = arrMs == null || (r._lvl && !tzOf(to));
@@ -868,6 +892,7 @@ const dateKeyOf = b => b.y+'-'+pad(b.m)+'-'+pad(b.d);
 function offsetOfKey(k){ const [y,m,d] = k.split('-').map(Number); const tp = partsIn(TPE_TZ, Date.now()); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(tp.y,tp.m-1,tp.d))/86400e3); }
 function herTrip(k){
   const h = settings.her[k]; if (!h || (!routes && !tpe)) return null;
+  if (offsetOfKey(k) < -10) return {k, h, missing:true, old:true};   // 太久以前的只留標記，不再查班表
   const x = buildBoard(offsetOfKey(k)).find(x => fno(x.r) === h.f && x.dest === h.dest);
   if (!x) return {k, h, missing:true};
   const ret = h.mode === 'night' ? (x.night || x.ret) : h.mode === 'turn' ? (x.turn || x.ret) : x.ret;
@@ -959,6 +984,7 @@ function tripDone(t, now){ if (t.missing) return t.k < todayKey(); return t.ret 
 // 「現在」的飛班：今天出發的，或已經出發、還沒回到台北的（過夜班）
 function tripNow(t, now, tk){ if (tripDone(t, now)) return false; return t.k === tk || (!t.missing && now >= t.x.depMs); }
 function herMissingHtml(t){
+  if (t.old) return `<div class="sf-empty">♥ ${keyLabel(t.k)} 飛 <span class="lat">${esc(t.h.f)}</span> → ${esc(nameOf(t.h.dest))}${t.h.bk ? `，${keyLabel(t.h.bk)} 回台` : ''}<br>這是比較久以前的班，只留下標記。<button type="button" class="hbtn ghost" data-hclear="${t.k}">移除</button></div>`;
   return `<div class="sf-empty">♥ ${keyLabel(t.k)} 標記的 <span class="lat">${esc(t.h.f)}</span> → ${esc(nameOf(t.h.dest))}：班表裡找不到這班（可能停飛或班表已變更）。<button type="button" class="hbtn ghost" data-hclear="${t.k}">移除</button></div>`;
 }
 function herCard(t){
@@ -1030,7 +1056,8 @@ function herCard(t){
     </div>`;
 }
 let calYM = null;   // 月曆目前顯示的年月
-let offEdit = false; // 是否在「標記休假」模式
+let offEdit = null; // 標記模式：null＝平常、'off'＝標休假、'sby'＝標待命
+const DAY_ZH = {off:'休假', sby:'待命'};
 function herCalendar(trips, tk){
   if (!calYM){ const p = partsIn(TPE_TZ, Date.now()); calYM = {y:p.y, m:p.m}; }
   const {y, m} = calYM, now = Date.now();
@@ -1039,8 +1066,9 @@ function herCalendar(trips, tk){
   const info = {};
   for (const t of trips){
     info[t.k] = {type:'mark', t};
-    if (t.missing || !t.ret || !t.ret.arrMs) continue;
-    const rk = dateKeyOf(partsIn(TPE_TZ, t.ret.arrMs));
+    let rk = t.h.bk;
+    if (!t.missing){ if (!t.ret || !t.ret.arrMs) continue; rk = dateKeyOf(partsIn(TPE_TZ, t.ret.arrMs)); if (tripDone(t, now) && t.h.bk !== rk){ t.h.bk = rk; saveSettings(); } }   // 記下回台日，之後往回翻還看得到
+    if (!rk) continue;
     for (let i = 1, kk = keyAdd(t.k, 1); kk <= rk && i < 20; i++, kk = keyAdd(t.k, i)){
       if (info[kk] && info[kk].type === 'mark') continue;
       info[kk] = {type: kk === rk ? 'back' : 'away', t};
@@ -1052,19 +1080,19 @@ function herCalendar(trips, tk){
     const k = y+'-'+pad(m)+'-'+pad(d), x = info[k], isToday = k === tk;
     const cls = ['cd', isToday ? 'today' : '', k < tk ? 'past' : ''];
     let sub = '', attr = '';
-    const isOff = !!settings.off[k];
+    const isOff = settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : '';
     if (offEdit){
-      cls.push(isOff ? 'off' : '', 'edit');
-      sub = isOff ? '<span class="c">休假</span>' : '';
-      attr = ` data-offday="${k}" aria-label="${esc(keyLabel(k))} ${isOff ? '取消休假' : '標記休假'}"`;
+      cls.push(isOff, 'edit');
+      sub = isOff ? `<span class="c">${DAY_ZH[isOff]}</span>` : x && x.type === 'mark' ? `<span class="c">${esc(x.t.missing ? x.t.h.dest : x.t.x.dest)}</span>` : '';
+      attr = ` data-offday="${k}" aria-label="${esc(keyLabel(k))} ${isOff === offEdit ? '取消' : '標記'}${DAY_ZH[offEdit]}"`;
     } else if (x){
-      if (isOff) cls.push('offdot');
-      const t = x.t, night = !t.missing && (t.x.cls === 'long' || t.h.mode === 'night');
+      if (isOff) cls.push('offdot', isOff + 'd');
+      const t = x.t, night = t.missing ? !!t.old && t.h.mode === 'night' : (t.x.cls === 'long' || t.h.mode === 'night');
       cls.push(x.type); if (x.type === 'mark' && night) cls.push('night');
-      sub = x.type === 'mark' ? `<span class="c">${esc(t.missing ? t.h.dest : t.x.dest)}</span>` : x.type === 'back' ? '<span class="c">回台</span>' : `<span class="c">${esc(t.x.dest)}</span>`;
+      sub = x.type === 'mark' ? `<span class="c">${esc(t.missing ? t.h.dest : t.x.dest)}</span>` : x.type === 'back' ? '<span class="c">回台</span>' : `<span class="c">${esc(t.missing ? t.h.dest : t.x.dest)}</span>`;
       attr = ` data-hday="${t.k}" aria-label="${esc(keyLabel(k))} Sophie 的飛班"`;
     } else {
-      if (isOff){ cls.push('off'); sub = '<span class="c">休假</span>'; }
+      if (isOff){ cls.push(isOff); sub = `<span class="c">${DAY_ZH[isOff]}</span>`; }
       const off = offsetOfKey(k);
       if (off >= 0 && off <= 6) attr = ` data-d="${off}" aria-label="看 ${esc(keyLabel(k))} 的航班"`;
     }
@@ -1072,11 +1100,11 @@ function herCalendar(trips, tk){
   }
   return `<div class="calbox">
     <div class="calh"><button type="button" class="calnav" data-calnav="-1" aria-label="上個月">‹</button><div class="calt"><span class="hand">${y}</span>${m} 月</div><button type="button" class="calnav" data-calnav="1" aria-label="下個月">›</button></div>
-    <div class="caltools"><button type="button" class="pill sm ${offEdit ? 'copper' : 'green'}" data-offedit="1">${offEdit ? '完成' : '✎ 標休假'}</button></div>
+    <div class="caltools">${offEdit ? `<span class="brush"><button type="button" class="pill sm green ${offEdit === 'off' ? 'on' : ''}" data-brush="off">休假</button><button type="button" class="pill sm yellow ${offEdit === 'sby' ? 'on' : ''}" data-brush="sby">待命</button></span>` : ''}<button type="button" class="pill sm ${offEdit ? 'copper' : ''}" data-offedit="1">${offEdit ? '完成' : '✎ 標休假／待命'}</button></div>
     <div class="calgrid${offEdit ? ' editing' : ''}">${cells}</div>
     <div class="calfoot${(7 - (first + days) % 7) % 7 >= 2 ? ' lift' : ''}"><div class="calfoot-tx">
-      <div class="cal-leg"><span><i class="sw mark"></i>出發</span><span><i class="sw away"></i>在外站</span><span><i class="sw back"></i>回台</span><span><i class="sw off"></i>休假</span><span>☾ 過夜</span></div>
-      <div class="note">${offEdit ? '點日期標記／取消她的休假，<br>好了按「完成」' : '點有標記的日期，<br>打開她那天的飛班 ♥'}</div>
+      <div class="cal-leg"><span><i class="sw mark"></i>出發</span><span><i class="sw away"></i>在外站</span><span><i class="sw back"></i>回台</span><span><i class="sw off"></i>休假</span><span><i class="sw sby"></i>待命</span><span>☾ 過夜</span></div>
+      <div class="note">${offEdit ? `點日期標記或取消<b>${DAY_ZH[offEdit]}</b>，<br>好了按「完成」` : '點有標記的日期，<br>打開她那天的飛班 ♥'}</div>
     </div><span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span></div>
   </div>`;
 }
@@ -1089,7 +1117,7 @@ function herNotice(){
   let out = cur.map(herCard).join('');
   if (!out){
     const nx = later[0];
-    out = `<div class="sf-empty">${trips.length ? `今天沒有她的飛班 ♥${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方航班卡按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
+    out = `<div class="sf-empty">${trips.length || settings.sby[tk] || settings.off[tk] ? `${settings.sby[tk] ? '今天她待命，可能臨時出任務' : settings.off[tk] ? '今天她休假 ♥' : '今天沒有她的飛班 ♥'}${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方航班卡按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
   }
   const more = later.length ? `<details class="sf-more"><summary>之後標記的飛班（${later.length}）</summary>${later.map(t => {
       const night = !t.missing && (t.x.cls === 'long' || t.h.mode === 'night');
@@ -1237,7 +1265,8 @@ function render(){
           ${x.alt && x.cls==='unsure' ? legHtml('back', x.alt.r, x.alt.depMs, x.alt.arrMs, x.base, '回程（若過夜）') : ''}
           <div class="ffoot">
             ${x.alt && x.cls==='short' ? altLine(x) : ''}
-            <div class="why">判斷依據：${esc(x.reason)}</div>
+            ${(pt => pt ? `<div class="why">固定規律：${esc(pt.text)}</div>` : '')(tpePattern('D', fno(x.r), x.dest))}
+            <div class="why">過夜判斷：${esc(x.reason)}</div>
             ${herControls(x)}
             ${verifyLinks(x)}
           </div>
@@ -1297,7 +1326,7 @@ function render(){
       const ok = 'x:off';
       html += `<details class="grp off" data-key="${ok}" ${openKeys.has(ok)?'open':''}><summary><span class="gtx"><span class="gname" style="font-size:17px">這天沒有班的航點</span><span class="pill sm gcount">${codes.length} 個</span>
         <div class="gdest">${esc(codes.map(nameOf).join('、'))}</div></span></summary>
-        <div class="gbody"><ul class="offday">${codes.map(c => `<li><b>${esc(nameOf(c))}</b>：${(seen[c] ? Object.entries(seen[c]).map(([n, ds]) => `${esc(n)} 最近 ${esc(ds.slice(-4).join('、'))} 有飛（機場）`) : off[c].map(r => `${esc(fno(r))} ${esc(daysZh(r))}`)).join('；')}</li>`).join('')}</ul>
+        <div class="gbody"><ul class="offday">${codes.map(c => `<li><b>${esc(nameOf(c))}</b>：${(seen[c] ? Object.entries(seen[c]).map(([n, ds]) => { const pt = tpePattern('D', n, c); return pt && pt.sure ? `${esc(n)} ${esc(pt.text)}` : `${esc(n)} 最近 ${esc(ds.slice(-4).join('、'))} 有飛（機場）`; }) : off[c].map(r => `${esc(fno(r))} ${esc(daysZh(r))}`)).join('；')}</li>`).join('')}</ul>
         <div class="note" style="padding:0 4px 10px">星期幾飛的資料來自 AirLabs，可能與實際班表不同；標「機場」的是桃園機場紀錄。</div></div></details>`;
     }
   }
@@ -1347,9 +1376,11 @@ document.addEventListener('click', e => {
     return;
   }
   const oe = e.target.closest('[data-offedit]');
-  if (oe){ offEdit = !offEdit; renderHerOnly(); return; }
+  if (oe){ offEdit = offEdit ? null : 'off'; renderHerOnly(); return; }
+  const br = e.target.closest('[data-brush]');
+  if (br){ offEdit = br.dataset.brush; renderHerOnly(); return; }
   const od = e.target.closest('[data-offday]');
-  if (od){ const k = od.dataset.offday; if (settings.off[k]) delete settings.off[k]; else settings.off[k] = true; saveSettings(); renderHerOnly(); return; }
+  if (od && offEdit){ const k = od.dataset.offday, had = settings[offEdit][k]; delete settings.off[k]; delete settings.sby[k]; if (!had) settings[offEdit][k] = true; saveSettings(); renderHerOnly(); return; }
   const hd = e.target.closest('[data-hday]');
   if (hd){ openHerDay(hd.dataset.hday); return; }
   const cn = e.target.closest('[data-calnav]');
@@ -1414,7 +1445,7 @@ function renderRaw(){
     const m = {};
     for (const d of Object.keys(tpe.history).sort()) for (const k of ['D','A']) for (const a of tpe.history[d][k]){ const id = a[1]+'|'+k+'|'+a[0]; (m[id] = m[id] || {t:a[2], ds:[]}).ds.push(d.slice(5).replace('-','/').replace(/^0/,'')); m[id].t = a[2]; }
     const ids = Object.keys(m).filter(id => { const [c,,n] = id.split('|'); return !q || c.toLowerCase().includes(q) || nameOf(c).toLowerCase().includes(q) || n.toLowerCase().includes(q); }).sort();
-    offHtml = `<div class="rawh">桃園機場官方紀錄（${tpeTime()}）</div><p class="note">共 ${new Set(tpe.flights.map(f => f.ap)).size} 個航點。時間是桃園這一端的表定時間。</p>` + (ids.length ? `<table class="rawtbl"><tr><th></th><th>航點</th><th>班號</th><th>桃園時間</th><th>有飛的日期</th></tr>${ids.map(id => { const [c,k,n] = id.split('|'); return `<tr><td>${k === 'D' ? '出發' : '抵達'}</td><td>${esc(nameOf(c))} ${esc(c)}</td><td>${esc(n)}</td><td>${esc(m[id].t)}</td><td>${esc(m[id].ds.slice(-7).join('、'))}</td></tr>`; }).join('')}</table>` : '<p class="note">機場資料裡找不到符合的航點。</p>') + '<div class="rawh">AirLabs 班表</div>';
+    offHtml = `<div class="rawh">桃園機場官方紀錄（${tpeTime()}）</div><p class="note">共 ${new Set(tpe.flights.map(f => f.ap)).size} 個航點。時間是桃園這一端的表定時間。</p>` + (ids.length ? `<table class="rawtbl"><tr><th></th><th>航點</th><th>班號</th><th>桃園時間</th><th>固定規律</th></tr>${ids.map(id => { const [c,k,n] = id.split('|'); return `<tr><td>${k === 'D' ? '出發' : '抵達'}</td><td>${esc(nameOf(c))} ${esc(c)}</td><td>${esc(n)}</td><td>${esc(m[id].t)}</td><td>${(pt => pt && pt.sure ? esc(pt.text.replace(/（.*/, '')) : '最近 ' + esc(m[id].ds.slice(-4).join('、')))(tpePattern(k, n, c))}</td></tr>`; }).join('')}</table>` : '<p class="note">機場資料裡找不到符合的航點。</p>') + '<div class="rawh">AirLabs 班表</div>';
   }
   if (!routes){ $('rawList').innerHTML = offHtml + '<p class="note">尚未取得 AirLabs 班表。</p>'; return; }
   const all = [...routes.out.map(r => ({r, dir:'去程'})), ...routes.back.map(r => ({r, dir:'回程'}))];
