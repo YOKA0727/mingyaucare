@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write     # 只用來重新啟用自己的排程
 
 concurrency:
   group: tpe-flights
@@ -54,5 +55,10 @@ jobs:
           git add .
           git commit -qm "桃園機場星宇航班 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" flight-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 保持排程啟用
+        # GitHub 會把 60 天沒動靜的公開 repo 排程自動停掉
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/tpe-flights.yml/enable" || true
         env:
           GH_TOKEN: ${{ github.token }}
