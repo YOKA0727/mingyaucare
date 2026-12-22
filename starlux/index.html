@@ -221,6 +221,22 @@ button.cd{cursor:pointer}
 .flight .banner{display:block;width:100%;height:auto;aspect-ratio:340/120;border-bottom:var(--line)}
 .flight .banner.bimg{aspect-ratio:2/1;background:#FDFAF5;overflow:hidden}
 .flight .banner.bimg img{height:100%;width:100%;object-fit:contain;display:block}
+.flight>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 30px 9px 9px;position:relative}
+.flight>summary::-webkit-details-marker{display:none}
+.flight>summary::after{content:'›';position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted);transition:transform .15s}
+.flight[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
+.flight[open]>summary{border-bottom:var(--line)}
+.fth{flex:0 0 auto;border:var(--line2);border-radius:12px;overflow:hidden;line-height:0}
+.fsm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fl1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fl1 .badge{font-size:10px;padding:2px 7px;flex:0 0 auto}
+.fnm{font-size:17px;line-height:1.25;min-width:0}
+.fh{color:#E07F72}
+.fl2{font-family:"Michroma",sans-serif;font-size:11.5px;letter-spacing:-.2px}
+.fl2 i,.fl3 i{font-style:normal;font-family:"Huninn",sans-serif;font-size:10px;color:var(--copper);margin-left:3px}
+.fl3{font-size:12px;color:var(--muted)}
+.fsm .nw{white-space:nowrap}
+.fl4 .badge{font-size:10px;padding:2px 7px}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 2px 14px}
 .dest{font-size:20px}
 .dest .code{font-size:12px;color:var(--muted);margin-left:4px}
@@ -456,6 +472,7 @@ let routes = null;          // {out:[], back:[], fetchedAt}
 let live = null;            // {map:{key:obj}, fetchedAt}
 let tpe = null;             // 桃園機場官方資料（昨天／今天／明天的實際班次＋近兩週歷史）
 let query = '';
+const openFlights = new Map();   // 哪些航班展開了完整卡片（關掉 App 就重置）
 const openKeys = new Set(store.get('open', []));  // 記住哪些分組是展開的（只存在這支手機）
 let lastError = '';
 
@@ -1118,7 +1135,7 @@ function herNotice(){
   let out = cur.map(herCard).join('');
   if (!out){
     const nx = later[0];
-    out = `<div class="sf-empty">${trips.length || settings.sby[tk] || settings.off[tk] ? `${settings.sby[tk] ? '今天她待命，可能臨時出任務' : settings.off[tk] ? '今天她休假 ♥' : '今天沒有她的飛班 ♥'}${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方航班卡按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
+    out = `<div class="sf-empty">${trips.length || settings.sby[tk] || settings.off[tk] ? `${settings.sby[tk] ? '今天她待命，可能臨時出任務' : settings.off[tk] ? '今天她休假 ♥' : '今天沒有她的飛班 ♥'}${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方點開航班，按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
   }
   const more = later.length ? `<details class="sf-more"><summary>之後標記的飛班（${later.length}）</summary>${later.map(t => {
       const night = !t.missing && (t.x.cls === 'long' || t.h.mode === 'night');
@@ -1252,8 +1269,22 @@ function render(){
     html += `<div class="empty">${board.length ? '找不到符合的航班' : '這一天 API 沒有回傳從台北出發的星宇航班。<br>若持續如此，請到設定「清除班表快取並重抓」。'}</div>`;
   } else {
     const isHer = x => { const h = settings.her[dateKeyOf(x.base)]; return h && h.f === fno(x.r) && h.dest === x.dest; };
-    const cardHtml = x => `<div class="flight ${pinned.has(x.dest)?'pinned':''} ${isHer(x)?'hercard':''}">
-          ${ART.bannerSvg(x.dest, REGION(x.dest))}
+    // 航班預設只顯示一行摘要，點了才展開完整卡片
+    const flightKey = x => dateKeyOf(x.base)+'|'+fno(x.r)+'|'+x.dest;
+    const sumHtml = x => {
+      const dp = partsIn(TPE_TZ, x.depMs), ap = x.arrMs != null && tzOf(x.dest) ? localParts(x.dest, x.r, 'arr', x.arrMs) : null, al = ap ? dayDiffLabel(ap, x.base) : '';
+      const r = x.ret, rp = r && r.arrMs ? partsIn(TPE_TZ, r.arrMs) : null, rl = rp ? dayDiffLabel(rp, x.base) : '';
+      const s0 = liveFor(x.r, x.depMs), s1 = r ? liveFor(r.r, r.depMs) : null;
+      const rb = !s1 ? '' : s1.status === 'cancelled' ? '<span class="badge b-bad">回程取消</span>' : +s1.delayed >= 15 && s1.status !== 'landed' ? '<span class="badge b-warn">回程延誤</span>' : '';
+      return `<summary><span class="fth">${ART.stampSvg(x.dest, REGION(x.dest), 46)}</span><span class="fsm">
+        <span class="fl1"><span class="fnm">${isHer(x) ? '<span class="fh">♥</span> ' : ''}${esc(nameOf(x.dest))}</span>${badge(s0, x.r._lvl === 'week' || x.r._lvl === 'daily')}</span>
+        <span class="fl2"><span class="nw">${fmt(dp)} → ${ap ? (x.r._approx ? '約 ' : '')+fmt(ap) : '--:--'}${al ? `<i>${al}</i>` : ''}</span></span>
+        <span class="fl3"><span class="nw">${esc(fno(x.r))}${r ? '／'+esc(fno(r.r)) : ''}</span> <span class="nw">${rp ? (rl ? rl+' ' : '')+fmt(rp)+' 回台' : '回程未知'}</span></span>
+        ${rb ? `<span class="fl4">${rb}</span>` : ''}</span></summary>`;
+    };
+    const cardHtml = x => { const fk = flightKey(x), open = openFlights.has(fk) ? openFlights.get(fk) : (list.length === 1 && !!q); return `<details class="flight ${pinned.has(x.dest)?'pinned':''} ${isHer(x)?'hercard':''}" data-fk="${esc(fk)}" ${open?'open':''}>
+          ${sumHtml(x)}
+          <div class="fbody">${ART.bannerSvg(x.dest, REGION(x.dest))}
           <div class="chead">
             <div class="dest">${esc(nameOf(x.dest))}${nameOf(x.dest)!==x.dest?`<span class="code lat">${esc(x.dest)}</span>`:''}</div>
             <div style="display:flex;gap:6px;align-items:center">
@@ -1270,12 +1301,12 @@ function render(){
             <div class="why">過夜判斷：${esc(x.reason)}</div>
             ${herControls(x)}
             ${verifyLinks(x)}
-          </div>
-        </div>`;
+          </div></div>
+        </details>`; };
     const searching = !!q;
     const isOpen = k => searching || openKeys.has(k);
     const destNames = rows => [...new Set(rows.map(x => nameOf(x.dest)))].join('、');
-    // 釘選：固定展開在最上方
+    // 釘選：固定放在最上方
     const pinRows = list.filter(x => pinned.has(x.dest));
     if (pinRows.length){
       html += '<div class="group-title">★ 釘選</div>' + pinRows.map(cardHtml).join('') + '<div style="height:14px"></div>';
@@ -1337,6 +1368,7 @@ function render(){
     routes ? `AirLabs 班表更新於 ${new Date(routes.fetchedAt).toLocaleString('zh-TW',{timeZone:TPE_TZ})}` : ''].filter(Boolean).join('。');
   html += `<p class="foot" style="margin-top:16px">資料來源：${srcNote}${live?'；即時狀態更新於 '+new Date(live.fetchedAt).toLocaleTimeString('zh-TW',{timeZone:TPE_TZ,hour:'2-digit',minute:'2-digit'}):''}。即時狀態只涵蓋接近起降時間的航班，其他顯示「表定」。正式資訊請以星宇航空官網／App 為準。</p>${FOOT}`;
   main.innerHTML = html;
+  for (const d of main.querySelectorAll('details.flight')) d.addEventListener('toggle', () => { openFlights.set(d.dataset.fk, d.open); });
   if (!q) for (const d of main.querySelectorAll('details.grp')) d.addEventListener('toggle', () => {
     if (d.open) openKeys.add(d.dataset.key); else openKeys.delete(d.dataset.key);
     store.set('open', [...openKeys]);
