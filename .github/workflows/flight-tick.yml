@@ -1,0 +1,39 @@
+# 航班資料的計時器：等 10 分鐘 → 觸發更新 → 預約下一次。
+# GitHub 內建的排程（schedule）常晚好幾個小時甚至不跑，所以自己接力。
+# 等待時間設在 GitHub 網站：Settings → Environments → flight-timer → Wait timer（10 分鐘）。
+# 等待期間不佔用機器，也不計入用量。
+name: 航班計時器
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+# 同時只會有一條接力；多出來的會排隊，之後被下一棒取代
+concurrency:
+  group: flight-tick
+  cancel-in-progress: false
+
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: flight-timer
+    steps:
+      - name: 觸發更新並預約下一次
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/${GITHUB_REPOSITORY}/actions"
+          start=$(gh api "$api/runs/${GITHUB_RUN_ID}" --jq .created_at)
+          waited=$(( $(date +%s) - $(date -d "$start" +%s) ))
+          echo "等了 ${waited} 秒"
+          # 防呆：等待時間沒設定的話會馬上執行到這裡，這時不接下一棒，避免無限狂跑
+          if [ "$waited" -lt 240 ]; then
+            echo "::warning::flight-timer 還沒設定 Wait timer，計時器先停止"
+            exit 0
+          fi
+          gh api -X POST "$api/workflows/tpe-flights.yml/dispatches" -f ref=main || echo "::warning::這次更新沒觸發成功，下一次再試"
+          for i in 1 2 3; do gh api -X POST "$api/workflows/flight-tick.yml/dispatches" -f ref=main && exit 0; sleep 10; done
+          exit 1

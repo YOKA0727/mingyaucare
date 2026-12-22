@@ -19,7 +19,8 @@
 ### 航班資料來源
 
 1. **桃園機場開放資料**（主要）：昨天、今天、明天的實際班次，免費、不用 Key。
-   - `scripts/fetch-tpe-flights.mjs` 整理，`.github/workflows/tpe-flights.yml` 每 10 分鐘執行（GitHub 忙時會延後），結果放在 `flight-data` 分支的 `tpe-flights.json`。
+   - `scripts/fetch-tpe-flights.mjs` 整理，`.github/workflows/tpe-flights.yml` 執行，結果放在 `flight-data` 分支的 `tpe-flights.json`。
+   - 每 10 分鐘更新靠 `flight-tick.yml` 接力（等 10 分鐘 → 觸發更新 → 預約下一次），等待時間設在 GitHub 的 Settings → Environments → `flight-timer`。GitHub 內建排程 2026-12 常晚 9～17 小時，只當備援。接力斷掉時，手動執行一次 `flight-tick.yml` 就會恢復。
    - 只有桃園這一端的時間。外站時間用飛行時間（`scripts/jx-block-times.json`）換算；桃園端時刻和冬季班表相同時就是表定值，不同時標「約」。
    - `jx-block-times.json` 的冬季值來自定期航班第二版（data.gov.tw/dataset/177643，下載網址國外連不上，要請 YOKA 用台灣網路下載）。**2027 年 3 月底換夏季班表後要更新。**
    - `history` 累積約五週，用同一個星期幾的紀錄找出固定規律，推估後天以後的班次，畫面標「推估」。
