@@ -1,0 +1,23 @@
+# 暫時用的連線測試：確認 GitHub 主機抓不抓得到桃園機場開放資料。測完就刪。
+name: Probe TPE open data
+on:
+  push:
+    branches: [claude/awesome-hawking-g7ttoa]
+    paths: ['.github/workflows/probe-tpe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          get(){ echo "== $1"; curl -sS -L -m 60 --retry 1 -o "$2" -w "%{http_code} %{size_download} %{content_type} %{remote_ip}\n" "$1" || true; ls -l "$2" 2>/dev/null || true; }
+          get "https://www.taoyuan-airport.com/uploads/flightx/a_flight_v4.txt" live.txt
+          get "https://odp.taoyuan-airport.com/dataset/2022110903?format=csv" sched.csv
+          get "https://odp.taoyuan-airport.com/dataset/2023081816?format=csv" live2.csv
+          grep -c "JX" live.txt || true
+          head -c 600 sched.csv || true; echo; grep "JX" sched.csv | head -5 || true
+          head -c 600 live2.csv || true
+      - uses: actions/upload-artifact@v4
+        with: { name: tpe-probe, path: "*.*", retention-days: 1, if-no-files-found: ignore }
