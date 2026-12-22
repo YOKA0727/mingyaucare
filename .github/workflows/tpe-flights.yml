@@ -1,14 +1,16 @@
-# 每 30 分鐘從桃園國際機場開放資料整理星宇航班，放到 flight-data 分支給 App 讀。
-# 免費、不需要任何 Key。flight-data 分支只放一個資料檔，每次覆蓋，不會讓 main 多出一堆紀錄。
+# 每 10 分鐘更新一次，放到 flight-data 分支給 App 讀（GitHub 忙的時候會延後）：
+#   tpe-flights.json  桃園國際機場開放資料整理出的星宇航班
+#   positions.json    正在飛的星宇班機座標（adsb.lol、adsb.fi）
+# 免費、不需要任何 Key。flight-data 分支每次整個覆蓋，不會讓 main 多出一堆紀錄。
 name: JX flights (桃園機場)
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '3-59/10 * * * *'
   push:
     branches: [main]
-    paths: ['scripts/fetch-tpe-flights.mjs', 'scripts/jx-block-times.json', '.github/workflows/tpe-flights.yml']
+    paths: ['scripts/fetch-tpe-flights.mjs', 'scripts/fetch-positions.mjs', 'scripts/jx-block-times.json', '.github/workflows/tpe-flights.yml']
 
 permissions:
   contents: write
@@ -30,6 +32,7 @@ jobs:
         run: |
           if git fetch --depth=1 origin flight-data 2>/dev/null; then
             git show FETCH_HEAD:tpe-flights.json > /tmp/prev.json
+            git show FETCH_HEAD:positions.json > /tmp/prev-pos.json 2>/dev/null || rm -f /tmp/prev-pos.json
           elif git ls-remote --exit-code --heads origin flight-data >/dev/null; then
             echo "flight-data 分支存在但讀不到，停止，避免蓋掉累積的紀錄"; exit 1
           else
@@ -37,13 +40,18 @@ jobs:
           fi
       - name: 抓取並整理
         run: PREV=/tmp/prev.json OUT=/tmp/out/tpe-flights.json node scripts/fetch-tpe-flights.mjs
+      - name: 查詢正在飛的班機座標
+        # 查不到座標不影響航班資料的更新
+        run: FLIGHTS=/tmp/out/tpe-flights.json PREV=/tmp/prev-pos.json OUT=/tmp/out/positions.json node scripts/fetch-positions.mjs || cp /tmp/prev-pos.json /tmp/out/positions.json || true
+        timeout-minutes: 4
+        continue-on-error: true
       - name: 更新 flight-data 分支
         run: |
           cd /tmp/out
           git init -q -b flight-data
           git config user.name "jx-flights-bot"
           git config user.email "jx-flights-bot@users.noreply.github.com"
-          git add tpe-flights.json
+          git add .
           git commit -qm "桃園機場星宇航班 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" flight-data
         env:

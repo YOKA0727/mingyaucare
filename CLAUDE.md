@@ -12,19 +12,23 @@
 - **溝通**：一律用繁體中文回覆。不確定的事要先跟 YOKA 確認，不要猜。
 - **上線流程**：
   1. 先在開發分支改好。
-  2. 給 YOKA 看預覽，他確認 OK 後才上線。
+  2. 測試過就直接上線，再傳截圖說明改了什麼（YOKA 2026-12-22：「做好直接上線就好」）。會刪資料、要花錢或不確定意思的，還是先問。
   3. 上線時把那次的 commit cherry-pick 到 main。
 - **API Key**：不要在聊天裡索取，也不要寫進程式碼。
 
 ### 航班資料來源
 
 1. **桃園機場開放資料**（主要）：昨天、今天、明天的實際班次，免費、不用 Key。
-   - `scripts/fetch-tpe-flights.mjs` 整理，`.github/workflows/tpe-flights.yml` 每 30 分鐘執行，結果放在 `flight-data` 分支的 `tpe-flights.json`。
+   - `scripts/fetch-tpe-flights.mjs` 整理，`.github/workflows/tpe-flights.yml` 每 10 分鐘執行（GitHub 忙時會延後），結果放在 `flight-data` 分支的 `tpe-flights.json`。
    - 只有桃園這一端的時間。外站時間用飛行時間（`scripts/jx-block-times.json`）換算；桃園端時刻和冬季班表相同時就是表定值，不同時標「約」。
    - `jx-block-times.json` 的冬季值來自定期航班第二版（data.gov.tw/dataset/177643，下載網址國外連不上，要請 YOKA 用台灣網路下載）。**2027 年 3 月底換夏季班表後要更新。**
    - `history` 累積約五週，用同一個星期幾的紀錄找出固定規律，推估後天以後的班次，畫面標「推估」。
    - 共掛班號（別家飛、星宇掛名）會排除。
 2. **AirLabs**（輔助）：後天以後的班表、外站時間。Key 只存在使用者手機。有些航線沒收錄。
+3. **飛機即時座標**（Sophie 卡片的進度條）：`scripts/fetch-positions.mjs` 查 adsb.lol，備援 adsb.fi，放在 `flight-data` 分支的 `positions.json`。
+   - 呼號是 SJX 加三位數以上的班號：JX9 → SJX009。
+   - 越南、婆羅洲上空和外海沒有接收站，會用最後座標往後推算。
+   - 這兩個服務都沒開放網頁直接讀取，所以由排程代抓。需註明出處；adsb.fi 限個人非商業使用。
 
 FlightAware AeroAPI 已放棄（2026-12-22），機場資料免費又完整。
 
