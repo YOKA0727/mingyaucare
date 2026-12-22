@@ -1,0 +1,50 @@
+# 每 30 分鐘從桃園國際機場開放資料整理星宇航班，放到 flight-data 分支給 App 讀。
+# 免費、不需要任何 Key。flight-data 分支只放一個資料檔，每次覆蓋，不會讓 main 多出一堆紀錄。
+name: JX flights (桃園機場)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+  push:
+    branches: [main]
+    paths: ['scripts/fetch-tpe-flights.mjs', 'scripts/jx-block-times.json', '.github/workflows/tpe-flights.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tpe-flights
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 取回上次的資料（累積近兩週紀錄用）
+        run: |
+          if git fetch --depth=1 origin flight-data 2>/dev/null; then
+            git show FETCH_HEAD:tpe-flights.json > /tmp/prev.json
+          elif git ls-remote --exit-code --heads origin flight-data >/dev/null; then
+            echo "flight-data 分支存在但讀不到，停止，避免蓋掉累積的紀錄"; exit 1
+          else
+            echo "第一次執行，還沒有 flight-data 分支"
+          fi
+      - name: 抓取並整理
+        run: PREV=/tmp/prev.json OUT=/tmp/out/tpe-flights.json node scripts/fetch-tpe-flights.mjs
+      - name: 更新 flight-data 分支
+        run: |
+          cd /tmp/out
+          git init -q -b flight-data
+          git config user.name "jx-flights-bot"
+          git config user.email "jx-flights-bot@users.noreply.github.com"
+          git add tpe-flights.json
+          git commit -qm "桃園機場星宇航班 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" flight-data
+        env:
+          GH_TOKEN: ${{ github.token }}
