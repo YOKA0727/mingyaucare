@@ -91,6 +91,7 @@ button{font-family:inherit;color:inherit}
 .count .lab{font-size:12px}
 /* 飛行進度條：蠟筆色條＋小飛機＋飄過的雲 */
 .fp{flex:0 0 100%;display:flex;align-items:flex-end;gap:8px;margin-top:2px}
+.fp-note{flex:0 0 100%;font-size:11px;color:var(--muted);line-height:1.5;margin-top:-2px}
 .fp-end{flex:0 0 auto;border:var(--line2);border-radius:11px;overflow:hidden;line-height:0;margin-bottom:2px}
 .fp-lane{position:relative;flex:1;min-width:0;height:70px;overflow:hidden}
 .fp-track{position:absolute;left:0;right:0;bottom:7px;height:18px;border:var(--line2);border-radius:999px;background:var(--paper);overflow:hidden}
@@ -962,15 +963,63 @@ function herControls(x){
   return `<div class="herbar on"><span class="herlbl">♥ ${HER} 飛這班</span>${modes}<button type="button" class="hbtn" data-hcal="${k}">加入行事曆</button><button type="button" class="hbtn ghost" data-hclear="${k}">取消</button></div>`;
 }
 // 實際要用的時間：機場有預計／實際時間就用機場的，沒有才用表定
+/* ---------- 飛機實際位置（ADS-B） ---------- */
+// GitHub Actions 每 10 分鐘左右查一次正在飛的星宇班機座標（scripts/fetch-positions.mjs）
+const POS_URL = 'https://raw.githubusercontent.com/YOKA0727/mingyaucare/flight-data/positions.json';
+let pos = null, posTriedAt = 0;
+async function loadPos(){
+  if (Date.now() - posTriedAt < 2*60e3) return;
+  posTriedAt = Date.now();
+  try { const res = await fetch(POS_URL + '?t=' + Math.floor(Date.now()/60e3), {cache:'no-store'}); if (!res.ok) return; const j = await res.json(); if (j && j.flights) pos = j; } catch(e){}
+}
+const HOME_COORD = [25.077, 121.232];
+function kmBetween(a, b){ const R = Math.PI/180, h = Math.sin((b[0]-a[0])*R/2)**2 + Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2; return 12742*Math.asin(Math.sqrt(h)); }
+// 某一段的真實進度。kind：D＝去程、A＝回程。回傳 null 代表沒有可用的座標
+function trackOf(kind, r, code, depMs, arrMs, estArr){
+  if (!pos || depMs == null || arrMs == null || !COORD[code]) return null;
+  const f = pos.flights[fno(r)+'|'+kind+'|'+tpeKey(kind === 'D' ? r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : depMs : r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : arrMs)];
+  if (!f || f.t > Date.now() + 5*60e3) return null;
+  const A = kind === 'D' ? HOME_COORD : COORD[code], B = kind === 'D' ? COORD[code] : HOME_COORD, P = [f.lat, f.lon];
+  const done = kmBetween(A, P), left = kmBetween(P, B), all = kmBetween(A, B);
+  if (done + left > all*1.6 + 400) return null;                      // 離航線太遠，當作抓錯
+  const age = Date.now() - f.t, ground = f.alt === 0 || (f.gs < 40 && f.alt < 3000);
+  if (ground) return left < 15 ? {f, landed:f.t, p:1} : done < 15 ? {f, taxi:true, p:0} : null;
+  const p0 = done/(done + left);
+  // 預計抵達：機場有給預計時間就用機場的；否則剩 2500 公里內、已進入巡航時用地速推算，其他照原訂時間順延
+  let eta = estArr, by = estArr != null ? 'airport' : 'plan';
+  if (eta == null) eta = arrMs;
+  if (by !== 'airport' && left < 2500 && f.gs > 250) { eta = f.t + (left/(f.gs*1.852) + (left > 300 ? 0.3 : 0.17))*3600e3; by = 'speed'; }
+  if (left < 60 && age > 25*60e3) return {f, landed:Math.max(f.t + 8*60e3, Math.min(eta, Date.now())), p:1, guess:true};   // 快降落時失去訊號，視為已降落
+  if (eta <= f.t) eta = f.t + left/750*3600e3;
+  const p = p0 + (1 - p0)*Math.min(1, Math.max(0, age)/(eta - f.t));
+  return {f, p:Math.min(p, .995), eta, by, left:Math.max(0, left*(1 - Math.min(1, age/(eta - f.t)))), age};
+}
+function posNote(tk){
+  if (!tk) return '';
+  const f = tk.f, p = partsIn(TPE_TZ, f.t), fix = `${fmt(p)} 定位`;
+  const bits = [];
+  if (tk.landed) bits.push(tk.guess ? `最後訊號 ${fmt(p)}，應該已降落` : '已在目的地機場地面');
+  else if (tk.taxi) bits.push('飛機還在地面');
+  else { bits.push(tk.age > 25*60e3 ? `最後訊號 ${fmt(p)}，之後為推算` : fix); if (f.alt > 0) bits.push(`${Math.round(f.alt*0.3048/100)*100} 公尺高`); if (f.gs > 0) bits.push(`時速 ${Math.round(f.gs*1.852/10)*10} 公里`); bits.push(`剩 ${Math.round(tk.left/10)*10} 公里`); }
+  if (f.reg) bits.push(esc(f.reg));
+  return `<div class="fp-note">📍 ${bits.join('・')}</div>`;
+}
 function herTimes(t){
   const x = t.x, r = t.ret;
   const at = (rr, ms, side) => { const s = liveFor(rr, ms); const v = s && s._tpe === side && s.status !== 'cancelled' && (s[side+'_actual'] || s[side+'_estimated']); return v ? tpeMs(v.slice(0,10), v.slice(11,16)) : null; };
-  const dep = at(x.r, x.depMs, 'dep') ?? x.depMs, arr = x.arrMs != null ? x.arrMs + (dep - x.depMs) : null;
-  if (!r) return {dep, arr, rdep:null, rarr:null};
-  const rarr = r.arrMs != null ? at(r.r, r.depMs, 'arr') ?? r.arrMs : null;
+  let dep = at(x.r, x.depMs, 'dep') ?? x.depMs, arr = x.arrMs != null ? x.arrMs + (dep - x.depMs) : null;
+  // 有真實座標就以座標為準
+  const ot = trackOf('D', x.r, x.dest, dep, arr, null);
+  if (ot && !ot.taxi){ if (dep > ot.f.t) dep = Math.min(dep, ot.f.t - 10*60e3); arr = ot.landed || ot.eta; }
+  if (ot && ot.taxi && dep < ot.f.t) dep = ot.f.t + 10*60e3;
+  if (!r) return {dep, arr, rdep:null, rarr:null, ot, rt:null};
+  const aEst = r.arrMs != null ? at(r.r, r.depMs, 'arr') : null;
+  let rarr = r.arrMs != null ? aEst ?? r.arrMs : null;
   let rdep = r.depMs != null ? r.depMs + Math.max(0, rarr != null ? rarr - r.arrMs : 0) : null;
-  if (rdep != null && arr != null && rdep < arr) rdep = arr;   // 去程晚到，回程不可能比抵達還早飛
-  return {dep, arr, rdep, rarr};
+  const rt = trackOf('A', r.r, x.dest, rdep, rarr, aEst);
+  if (rt && !rt.taxi){ if (rdep > rt.f.t) rdep = rt.f.t - 10*60e3; rarr = rt.landed || rt.eta; if (arr > rdep) arr = rdep - 30*60e3; }
+  else if (rdep != null && arr != null && rdep < arr) rdep = arr;   // 去程晚到，回程不可能比抵達還早飛
+  return {dep, arr, rdep, rarr, ot, rt};
 }
 const flySeen = {};   // 上次畫到哪裡：重畫時從那裡接著動，不會每分鐘從頭跑
 const FP_PLANE = `<svg viewBox="0 0 124 74" aria-hidden="true"><g stroke="#404B4E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 33 L7 9 Q15 6 23 10 L40 30Z" fill="#90664D"/><path d="M12 40 Q8 30 26 28 L82 26 Q104 26 115 40 Q117 50 92 52 L34 53 Q16 52 12 40Z" fill="#FFFCF6"/><path d="M96 29 Q106 32 111 39 L97 39Z" fill="#C3DCE4" stroke-width="3.5"/><path d="M54 43 L36 67 Q44 70 53 66 L80 44Z" fill="#EBD8C9"/><path d="M15 39 L3 45 Q9 49 20 46Z" fill="#EBD8C9" stroke-width="4"/></g><g fill="#7CC3E8" stroke="#404B4E" stroke-width="2.5"><circle cx="42" cy="37" r="4"/><circle cx="56" cy="36.5" r="4"/><circle cx="70" cy="36" r="4"/><circle cx="84" cy="36" r="4"/></g><path d="M28 48.5 L46 48 M84 47.5 L104 45.5" stroke="#90664D" stroke-width="3" stroke-linecap="round"/><path d="M24 34 l8 -4 M62 31 l7 -3 M90 31 l5 -2 M17 15 l6 5 M56 58 l8 -9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`;
@@ -1103,13 +1152,14 @@ function herCard(t){
     const leg = onRet ? [tm.rdep, tm.rarr] : [tm.dep, tm.arr];
     let prog = null;
     if (leg[0] && leg[1] && now >= leg[0] && now < leg[1]){
-      prog = Math.min(1, Math.max(0, (now - leg[0]) / (leg[1] - leg[0])));
+      const tk = onRet ? tm.rt : tm.ot;
+      prog = tk && !tk.taxi ? tk.p : Math.min(1, Math.max(0, (now - leg[0]) / (leg[1] - leg[0])));
       st = st.replace(/，(抵達|落地)$/, `・已飛 ${Math.round(prog*100)}%，$1`);
     }
     // 外站小卡：去程起飛後到回程起飛前（她在路上或在外站）
     // 進度條：起飛前 6 小時開始顯示，到落地後 3 小時
     let bar = '';
-    if (leg[0] && leg[1] && now >= leg[0] - 6*3600e3 && now < leg[1] + 3*3600e3) bar = flyBar(k + (onRet ? 'r' : 'o'), prog != null ? prog : now < leg[0] ? 0 : 1, prog != null ? 'fly' : now < leg[0] ? 'wait' : 'done', onRet ? x.dest : HOME, onRet ? HOME : x.dest);
+    if (leg[0] && leg[1] && now >= leg[0] - 6*3600e3 && now < leg[1] + 3*3600e3) bar = flyBar(k + (onRet ? 'r' : 'o'), prog != null ? prog : now < leg[0] ? 0 : 1, prog != null ? 'fly' : now < leg[0] ? 'wait' : 'done', onRet ? x.dest : HOME, onRet ? HOME : x.dest) + (prog != null || (onRet ? tm.rt : tm.ot) ? posNote(onRet ? tm.rt : tm.ot) || '<div class="fp-note">目前沒有飛機定位，依時間估算</div>' : '');
     const showLc = now >= x.depMs - 6*3600e3 && (!r || now < r.depMs);
     return `<div class="sf">
       <div class="ticket">
@@ -1425,6 +1475,7 @@ function render(){
   const srcNote = [
     tpe ? (board.exact ? `這天的班次來自桃園國際機場開放資料（${tpeTime()}）` : '這天超出桃園機場資料範圍（只到明天），班次來自 AirLabs 班表' + (board.guess ? '，標「推估」的是依機場近期紀錄補上' : '')) : '',
     tpe ? '「約」是用飛行時間換算的外站當地時間' : '',
+    pos ? '飛機位置來自 <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>（ODbL）與 <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' : '',
     routes ? `AirLabs 班表更新於 ${new Date(routes.fetchedAt).toLocaleString('zh-TW',{timeZone:TPE_TZ})}` : ''].filter(Boolean).join('。');
   html += `<p class="foot" style="margin-top:16px">資料來源：${srcNote}${live?'；即時狀態更新於 '+new Date(live.fetchedAt).toLocaleTimeString('zh-TW',{timeZone:TPE_TZ,hour:'2-digit',minute:'2-digit'}):''}。即時狀態只涵蓋接近起降時間的航班，其他顯示「表定」。正式資訊請以星宇航空官網／App 為準。</p>${FOOT}`;
   main.innerHTML = html;
@@ -1446,7 +1497,7 @@ const tpeTime = () => { const p = partsIn(TPE_TZ, tpe.genMs), t = partsIn(TPE_TZ
 
 /* ---------- 事件 ---------- */
 async function refresh(forceLive, forceRoutes){
-  const official = loadTpe(forceLive);
+  const official = Promise.all([loadTpe(forceLive), loadPos()]);
   if (!settings.apiKey){ await official; lastError = ''; $('statusLine').textContent = tpe ? '桃園機場資料 ' + tpeTime() : ''; render(); return; }
   lastError = '';
   $('statusLine').textContent = '更新中…';
@@ -1563,7 +1614,7 @@ function setupAuto(){
   if (settings.autoRefresh) timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(true, false); }, 15*60e3);
 }
 // 每分鐘重繪倒數（不呼叫 API）
-setInterval(() => { if (routes && document.visibilityState === 'visible' && !$('settingsDlg').open && document.activeElement?.id !== 'search') render(); }, 60e3);
+setInterval(async () => { if (document.visibilityState === 'visible') await Promise.all([loadTpe(), Object.keys(settings.her).length ? loadPos() : null]); if ((routes || tpe) && document.visibilityState === 'visible' && !$('settingsDlg').open && document.activeElement?.id !== 'search') render(); }, 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(false, false); });
 
 routes = store.get('routes', null);
