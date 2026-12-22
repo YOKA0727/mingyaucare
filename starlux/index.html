@@ -87,7 +87,39 @@ button{font-family:inherit;color:inherit}
 .kv.done-out b{font-size:11px;opacity:.7}
 .tm-term{background:var(--gold-s);border:var(--line2);border-radius:8px;padding:0 6px;font-size:13px}
 .count{margin-top:12px;border:var(--line);border-radius:18px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
+.count{flex-wrap:wrap}
 .count .lab{font-size:12px}
+/* 飛行進度條：蠟筆色條＋小飛機＋飄過的雲 */
+.fp{flex:0 0 100%;display:flex;align-items:flex-end;gap:8px;margin-top:2px}
+.fp-end{flex:0 0 auto;border:var(--line2);border-radius:11px;overflow:hidden;line-height:0;margin-bottom:2px}
+.fp-lane{position:relative;flex:1;min-width:0;height:70px;overflow:hidden}
+.fp-track{position:absolute;left:0;right:0;bottom:7px;height:18px;border:var(--line2);border-radius:999px;background:var(--paper);overflow:hidden}
+.fp-track::before{content:'';position:absolute;left:8px;right:8px;top:50%;border-top:2.5px dashed rgba(64,75,78,.22);transform:translateY(-50%)}
+.fp-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background-color:#EFA08F;background-image:repeating-linear-gradient(115deg,rgba(255,252,246,.75) 0 2px,transparent 2px 7px,rgba(144,102,77,.28) 7px 9px,transparent 9px 15px,rgba(255,252,246,.5) 15px 16px,transparent 16px 22px);background-size:48.5px 100%;border-right:2.5px solid var(--ink);animation:fpGrow 1.1s ease-out,fpStripe 1.6s linear infinite}
+.fp-plane{position:absolute;bottom:20px;left:clamp(33px,calc(var(--p)*100%),calc(100% - 33px));width:62px;margin-left:-31px;animation:fpMove 1.1s ease-out}
+.fp-plane svg{display:block;width:100%;height:auto;overflow:visible}
+.fp.fly .fp-plane svg{animation:fpBob 2.4s ease-in-out infinite;animation-delay:var(--sync)}
+.fp.wait .fp-plane svg{animation:fpIdle .5s ease-in-out infinite alternate}
+.fp-puff{position:absolute;right:58px;bottom:9px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid rgba(64,75,78,.55);opacity:0}
+.fp.fly .fp-puff{animation:fpPuff 1.8s ease-out infinite}
+.fp-puff:nth-child(2){animation-delay:-.6s!important}.fp-puff:nth-child(3){animation-delay:-1.2s!important}
+.fp-cloud{position:absolute;width:34px;left:105%;color:#5FB6E3}
+.fp-cloud svg{display:block;width:100%;height:auto}
+.fp-cloud.a{top:0;animation:fpDrift 11s linear infinite;animation-delay:var(--sync)}
+.fp-cloud.b{top:13px;width:24px;animation:fpDrift 11s linear infinite;animation-delay:calc(var(--sync) - 6s)}
+.fp.wait .fp-cloud,.fp.done .fp-cloud{animation-duration:26s}
+.fp-star{position:absolute;width:15px;top:6px;opacity:0}
+.fp.done .fp-star{animation:fpStar 1.6s ease-in-out infinite}
+.fp-star.s1{right:4px}.fp-star.s2{right:66px;top:0;animation-delay:-.8s!important}
+@keyframes fpGrow{from{width:calc(var(--p0)*100%)}}
+@keyframes fpMove{from{left:clamp(33px,calc(var(--p0)*100%),calc(100% - 33px))}}
+@keyframes fpStripe{to{background-position:48.5px 0}}
+@keyframes fpBob{0%,100%{transform:translateY(1px) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes fpIdle{from{transform:translateY(0)}to{transform:translateY(-.8px)}}
+@keyframes fpPuff{0%{opacity:0;transform:translate(8px,0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translate(-22px,-3px) scale(1.25)}}
+@keyframes fpDrift{to{left:-40px}}
+@keyframes fpStar{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(15deg)}}
+@media (prefers-reduced-motion:reduce){.fp *{animation:none!important}.fp-cloud.a{left:20%}.fp-cloud.b{left:70%}}
 .count .big{font-size:30px;color:var(--copper);line-height:1.15}
 .count .big span{font-size:15px}
 .count .big.done{font-size:20px}
@@ -205,19 +237,24 @@ button.cd{cursor:pointer}
 .grp .gcount{margin-left:6px;vertical-align:3px}
 .grp .gdest{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
 .grp .gbody{padding:0 12px 12px}
-.grp.country{border-radius:18px;margin:10px 0 0}
+/* 三層分法：洲＝粗框、國家＝淺金色塊（無框）、航班＝白卡細線 */
+.grp.country{border:0;border-radius:18px;margin:10px 0 0;background:#F3EDDB}
+.grp.country[open]>summary .gname{color:var(--copper)}
 .grp.country>summary{padding:8px 36px 8px 10px;gap:10px}
 .grp.country .gic{border:var(--line2);border-radius:14px}
 .grp.country .gname{font-size:17px}
 .grp.country .gbody{padding:0 8px 8px}
+.grp.country .flight{margin-top:7px}
 .grp.off>summary{padding-left:16px}
 .gtools{display:flex;gap:10px;justify-content:center;margin:4px 0 16px}
 .gtools.top{justify-content:flex-start;margin:-2px 4px 12px}
 
 /* 航班卡 */
-.flight{border:var(--line);border-radius:20px;overflow:hidden;margin-top:10px;background:var(--paper)}
-.flight.pinned{box-shadow:0 0 0 3px var(--gold)}
-.flight.hercard{box-shadow:0 0 0 3px var(--copper)}
+.flight{border:2px solid rgba(64,75,78,.2);border-radius:16px;overflow:hidden;margin-top:10px;background:var(--paper)}
+.flight .fbody{background:var(--paper)}
+.flight[open]{border:var(--line2)}
+.flight.pinned{border-color:var(--gold)}
+.flight.hercard{border:var(--line2);border-color:var(--copper);background:#FBF1EA}
 .flight .banner{display:block;width:100%;height:auto;aspect-ratio:340/120;border-bottom:var(--line)}
 .flight .banner.bimg{aspect-ratio:2/1;background:#FDFAF5;overflow:hidden}
 .flight .banner.bimg img{height:100%;width:100%;object-fit:contain;display:block}
@@ -225,8 +262,8 @@ button.cd{cursor:pointer}
 .flight>summary::-webkit-details-marker{display:none}
 .flight>summary::after{content:'›';position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted);transition:transform .15s}
 .flight[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
-.flight[open]>summary{border-bottom:var(--line)}
-.fth{flex:0 0 auto;border:var(--line2);border-radius:12px;overflow:hidden;line-height:0}
+.flight[open]>summary{border-bottom:2px solid rgba(64,75,78,.2)}
+.fth{flex:0 0 auto;border:1.5px solid rgba(64,75,78,.35);border-radius:12px;overflow:hidden;line-height:0}
 .fsm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .fl1{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .fl1 .badge{font-size:10px;padding:2px 7px;flex:0 0 auto}
@@ -924,12 +961,32 @@ function herControls(x){
   const modes = both ? `<span class="seg"><button type="button" class="hbtn ${h.mode!=='night'?'on':''}" data-hmode="${k}|turn">當天回</button><button type="button" class="hbtn ${h.mode==='night'?'on':''}" data-hmode="${k}|night">過夜</button></span>` : '';
   return `<div class="herbar on"><span class="herlbl">♥ ${HER} 飛這班</span>${modes}<button type="button" class="hbtn" data-hcal="${k}">加入行事曆</button><button type="button" class="hbtn ghost" data-hclear="${k}">取消</button></div>`;
 }
+// 實際要用的時間：機場有預計／實際時間就用機場的，沒有才用表定
+function herTimes(t){
+  const x = t.x, r = t.ret;
+  const at = (rr, ms, side) => { const s = liveFor(rr, ms); const v = s && s._tpe === side && s.status !== 'cancelled' && (s[side+'_actual'] || s[side+'_estimated']); return v ? tpeMs(v.slice(0,10), v.slice(11,16)) : null; };
+  const dep = at(x.r, x.depMs, 'dep') ?? x.depMs, arr = x.arrMs != null ? x.arrMs + (dep - x.depMs) : null;
+  if (!r) return {dep, arr, rdep:null, rarr:null};
+  const rarr = r.arrMs != null ? at(r.r, r.depMs, 'arr') ?? r.arrMs : null;
+  let rdep = r.depMs != null ? r.depMs + Math.max(0, rarr != null ? rarr - r.arrMs : 0) : null;
+  if (rdep != null && arr != null && rdep < arr) rdep = arr;   // 去程晚到，回程不可能比抵達還早飛
+  return {dep, arr, rdep, rarr};
+}
+const flySeen = {};   // 上次畫到哪裡：重畫時從那裡接著動，不會每分鐘從頭跑
+const FP_PLANE = `<svg viewBox="0 0 124 74" aria-hidden="true"><g stroke="#404B4E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 33 L7 9 Q15 6 23 10 L40 30Z" fill="#90664D"/><path d="M12 40 Q8 30 26 28 L82 26 Q104 26 115 40 Q117 50 92 52 L34 53 Q16 52 12 40Z" fill="#FFFCF6"/><path d="M96 29 Q106 32 111 39 L97 39Z" fill="#C3DCE4" stroke-width="3.5"/><path d="M54 43 L36 67 Q44 70 53 66 L80 44Z" fill="#EBD8C9"/><path d="M15 39 L3 45 Q9 49 20 46Z" fill="#EBD8C9" stroke-width="4"/></g><g fill="#7CC3E8" stroke="#404B4E" stroke-width="2.5"><circle cx="42" cy="37" r="4"/><circle cx="56" cy="36.5" r="4"/><circle cx="70" cy="36" r="4"/><circle cx="84" cy="36" r="4"/></g><path d="M28 48.5 L46 48 M84 47.5 L104 45.5" stroke="#90664D" stroke-width="3" stroke-linecap="round"/><path d="M24 34 l8 -4 M62 31 l7 -3 M90 31 l5 -2 M17 15 l6 5 M56 58 l8 -9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`;
+const FP_CLOUD = `<svg viewBox="0 0 70 38" aria-hidden="true"><path d="M12 33 a10 10 0 0 1 1-20 a14 14 0 0 1 26-5 a12 12 0 0 1 18 9 a8 8 0 0 1 1 16Z" fill="#BFE3F5"/><g stroke="#55B4E6" stroke-width="3.4" stroke-linecap="round"><path d="M9 27 L21 13"/><path d="M15 32 L36 7"/><path d="M25 32 L46 9"/><path d="M36 32 L54 13"/><path d="M47 32 L60 19"/></g></svg>`;
+const FP_STAR = `<svg viewBox="0 0 24 24"><path d="M12 1 Q13.5 10.5 23 12 Q13.5 13.5 12 23 Q10.5 13.5 1 12 Q10.5 10.5 12 1Z" fill="#F7C61E"/></svg>`;
+function flyBar(id, p, phase, from, to){
+  const p0 = id in flySeen ? flySeen[id] : 0; flySeen[id] = p;
+  const end = c => `<span class="fp-end">${c === HOME ? ART.countryIcon('台灣', 32) : ART.stampSvg(c, REGION(c), 32)}</span>`;
+  return `<div class="fp ${phase}" style="--p:${p.toFixed(4)};--p0:${p0.toFixed(4)};--sync:-${((Date.now()/1000) % 176).toFixed(1)}s" role="img" aria-label="飛行進度 ${Math.round(p*100)}%">${end(from)}<div class="fp-lane"><span class="fp-cloud a">${FP_CLOUD}</span><span class="fp-cloud b">${FP_CLOUD}</span><span class="fp-star s1">${FP_STAR}</span><span class="fp-star s2">${FP_STAR}</span><div class="fp-track"><div class="fp-fill"${p <= 0 ? ' style="border:0"' : ''}></div></div><div class="fp-plane"><span class="fp-puff"></span><span class="fp-puff"></span><span class="fp-puff"></span>${FP_PLANE}</div></div>${end(to)}</div>`;
+}
 function herStatus(t){
-  const now = Date.now(), x = t.x, r = t.ret, place = nameOf(x.dest);
-  if (now < x.depMs) return ['起飛倒數', x.depMs];
-  if (x.arrMs && now < x.arrMs) return [`飛往${place}中，抵達`, x.arrMs];
-  if (r && now < r.depMs) return [`在${place}，回程起飛`, r.depMs];
-  if (r && r.arrMs && now < r.arrMs) return ['回程飛行中，落地', r.arrMs];
+  const now = Date.now(), r = t.ret, place = nameOf(t.x.dest), m = herTimes(t);
+  if (now < m.dep) return ['起飛倒數', m.dep];
+  if (m.arr && now < m.arr) return [`飛往${place}中，抵達`, m.arr];
+  if (r && now < m.rdep) return [`在${place}，回程起飛`, m.rdep];
+  if (r && m.rarr && now < m.rarr) return ['回程飛行中，落地', m.rarr];
   return ['已回到台北 ♥', null];
 }
 function bigCount(ms){
@@ -998,7 +1055,7 @@ const todayKey = () => dateKeyOf(partsIn(TPE_TZ, Date.now()));
 function keyAdd(k, n){ const [y,m,d] = k.split('-').map(Number); const t = new Date(Date.UTC(y,m-1,d+n)); return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate()); }
 function keyLabel(k){ const [y,m,d] = k.split('-').map(Number); return `${m}/${d}（${WEEK_ZH[new Date(Date.UTC(y,m-1,d)).getUTCDay()]}）`; }
 // 行程是否已結束：回到台北超過 3 小時（沒有回程資料時：出發超過 24 小時）
-function tripDone(t, now){ if (t.missing) return t.k < todayKey(); return t.ret && t.ret.arrMs ? t.ret.arrMs < now - 3*3600e3 : t.x.depMs < now - 24*3600e3; }
+function tripDone(t, now){ if (t.missing) return t.k < todayKey(); return t.ret && t.ret.arrMs ? Math.max(t.ret.arrMs, herTimes(t).rarr || 0) < now - 3*3600e3 : t.x.depMs < now - 24*3600e3; }
 // 「現在」的飛班：今天出發的，或已經出發、還沒回到台北的（過夜班）
 function tripNow(t, now, tk){ if (tripDone(t, now)) return false; return t.k === tk || (!t.missing && now >= t.x.depMs); }
 function herMissingHtml(t){
@@ -1019,7 +1076,7 @@ function herCard(t){
     const fa = f => 'https://zh-tw.flightaware.com/live/flight/' + encodeURIComponent(f.replace(/^JX/i, 'SJX'));
     // 去程落地後（她已在目的地），卡片改顯示回程的起飛與抵台時間
     const place = nameOf(x.dest);
-    const onRet = !!(r && now >= (x.arrMs || x.depMs));
+    const tm = herTimes(t), onRet = !!(r && now >= (tm.arr || tm.dep));
     let tkDate = `${m}/${d} (${WEEK_EN[wd]})`, tkFrom = 'TPE', tkTo = x.dest, rows;
     if (onRet){
       const rdl = localParts(x.dest, r.r, 'dep', r.depMs), rdt = partsIn(TPE_TZ, r.depMs);
@@ -1042,14 +1099,17 @@ function herCard(t){
       else if (s.delayed >= 15 && (side === 'dep' ? !onRet : true)){ const act = s[side+'_actual'], v = act || s[side+'_estimated']; if (v) alerts.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} <b>${esc(v.slice(11,16))}</b> ${side === 'dep' ? '起飛' : '抵台'}（晚 ${s.delayed} 分）`); }
     }
     const alertHtml = alerts.length ? `<div class="halert">${alerts.join('<br>')}</div>` : '';
-    // 飛行中：登機票上的小飛機沿虛線前進（依表定時間計算）
-    const leg = onRet ? [r.depMs, r.arrMs] : [x.depMs, x.arrMs];
+    // 飛行中：登機票上的小飛機沿虛線前進（機場有預計／實際時間就用機場的，否則用表定）
+    const leg = onRet ? [tm.rdep, tm.rarr] : [tm.dep, tm.arr];
     let prog = null;
     if (leg[0] && leg[1] && now >= leg[0] && now < leg[1]){
       prog = Math.min(1, Math.max(0, (now - leg[0]) / (leg[1] - leg[0])));
       st = st.replace(/，(抵達|落地)$/, `・已飛 ${Math.round(prog*100)}%，$1`);
     }
     // 外站小卡：去程起飛後到回程起飛前（她在路上或在外站）
+    // 進度條：起飛前 6 小時開始顯示，到落地後 3 小時
+    let bar = '';
+    if (leg[0] && leg[1] && now >= leg[0] - 6*3600e3 && now < leg[1] + 3*3600e3) bar = flyBar(k + (onRet ? 'r' : 'o'), prog != null ? prog : now < leg[0] ? 0 : 1, prog != null ? 'fly' : now < leg[0] ? 'wait' : 'done', onRet ? x.dest : HOME, onRet ? HOME : x.dest);
     const showLc = now >= x.depMs - 6*3600e3 && (!r || now < r.depMs);
     return `<div class="sf">
       <div class="ticket">
@@ -1068,7 +1128,7 @@ function herCard(t){
         ${rows}
         ${alertHtml}
         ${showLc ? localCard(x.dest, now) : ''}
-        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : '♥'}</div></div><div style="text-align:right" class="lab">${night ? '過夜，隔天回來' : '當天回來'}<br>記得去接她 <span style="color:#E07F72">♥</span></div></div>
+        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : '♥'}</div></div><div style="text-align:right" class="lab">${night ? '過夜，隔天回來' : '當天回來'}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
         <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button><a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
       </div>
     </div>`;
@@ -1275,7 +1335,7 @@ function render(){
       const dp = partsIn(TPE_TZ, x.depMs), ap = x.arrMs != null && tzOf(x.dest) ? localParts(x.dest, x.r, 'arr', x.arrMs) : null, al = ap ? dayDiffLabel(ap, x.base) : '';
       const r = x.ret, rp = r && r.arrMs ? partsIn(TPE_TZ, r.arrMs) : null, rl = rp ? dayDiffLabel(rp, x.base) : '';
       const s0 = liveFor(x.r, x.depMs), s1 = r ? liveFor(r.r, r.depMs) : null;
-      const rb = !s1 ? '' : s1.status === 'cancelled' ? '<span class="badge b-bad">回程取消</span>' : +s1.delayed >= 15 && s1.status !== 'landed' ? '<span class="badge b-warn">回程延誤</span>' : '';
+      const rb = !s1 ? '' : s1.status === 'cancelled' ? '<span class="badge b-bad">回程取消</span>' : +s1.delayed >= 15 && s1.status !== 'landed' ? `<span class="badge b-warn">回程晚 ${s1.delayed} 分</span>` : '';
       return `<summary><span class="fth">${ART.stampSvg(x.dest, REGION(x.dest), 46)}</span><span class="fsm">
         <span class="fl1"><span class="fnm">${isHer(x) ? '<span class="fh">♥</span> ' : ''}${esc(nameOf(x.dest))}</span>${badge(s0, x.r._lvl === 'week' || x.r._lvl === 'daily')}</span>
         <span class="fl2"><span class="nw">${fmt(dp)} → ${ap ? (x.r._approx ? '約 ' : '')+fmt(ap) : '--:--'}${al ? `<i>${al}</i>` : ''}</span></span>
