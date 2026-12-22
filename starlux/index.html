@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>老大航班</title>
-<meta name="description" content="星宇航空台北出發與回程班機的每日通知中心（資料來源：AirLabs API）">
+<meta name="description" content="星宇航空台北出發與回程班機的每日通知中心">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFFCF6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -361,7 +362,7 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
   <div class="card hero">
     <img class="crew" src="crew2.jpg" alt="星宇空服員插畫" width="1080" height="1080">
     <div class="band">
-      <div class="who"><img class="ava" src="couple.jpg" alt="YOKA 與 Sophie"><div class="names">YOKA <span class="h">&amp;</span> Sophie <span class="h">♥</span></div></div>
+      <div class="who"><img class="ava" src="couple.jpg?v=2" alt="YOKA 與 Sophie"><div class="names">YOKA <span class="h">&amp;</span> Sophie <span class="h">♥</span></div></div>
       <span class="pill copper">✦ 上班順飛</span>
     </div>
   </div>
@@ -381,7 +382,7 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
     <h2>設定</h2>
     <div class="note">所有設定只存在這支手機的瀏覽器裡，不會上傳到其他地方。</div>
 
-    <label class="f" for="apiKey">AirLabs API Key</label>
+    <label class="f" for="apiKey">AirLabs API Key（選填，用來看後天以後的班表）</label>
     <input type="password" id="apiKey" autocomplete="off" placeholder="貼上 airlabs.co 的 API Key">
 
     <label class="f">過夜判斷（預設「自動」；知道實際情況的航點可手動指定）</label>
@@ -404,16 +405,16 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
     <label class="f" for="remindMin">加入行事曆時：Sophie 落地前幾分鐘提醒（預設 90）</label>
     <input type="number" id="remindMin" min="0" max="600" step="5">
 
-    <label class="f"><input type="checkbox" id="autoRefresh"> App 開著時每 15 分鐘自動更新即時狀態（會消耗 API 次數）</label>
+    <label class="f"><input type="checkbox" id="autoRefresh"> App 開著時每 15 分鐘更新 AirLabs 狀態（會消耗 API 次數；機場資料會自動更新，不用勾）</label>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" value="save" id="saveBtn">儲存</button>
       <button class="btn ghost" value="clear" id="clearCacheBtn" type="button">清除班表快取並重抓</button>
-      <button class="btn ghost" id="rawBtn" type="button">查看 API 原始班表</button>
-      <button class="btn ghost" value="cancel">取消</button>
+      <button class="btn ghost" id="rawBtn" type="button">查看原始班表</button>
+      <button class="btn ghost" value="cancel" formnovalidate>取消</button>
     </div>
     <p class="note" style="margin-top:14px">
-      班表（航線、班號、表定時間）每 7 天向 API 抓一次；即時狀態（延誤、登機門）每次重新整理抓 2 次。<br>
+      今天、明天的航班與狀態來自桃園機場，會自動更新。AirLabs 班表每 7 天抓一次，狀態每次重新整理抓 2 次。<br>
       「回程」是依航空公司公開班表自動配對的，<b>不一定是女友實際的組員排班</b>。
     </p>
   </form>
@@ -432,8 +433,8 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
 </dialog>
 <dialog id="rawDlg">
   <div class="dlg">
-    <h2>API 原始班表</h2>
-    <div class="note">這裡列出 AirLabs 實際回傳的星宇台北航線，未經 App 判斷。若某航點不在這裡，代表 API 沒有提供這條航線的資料。</div>
+    <h2>原始班表</h2>
+    <div class="note">桃園機場和 AirLabs 實際提供的星宇航線，未經 App 判斷。</div>
     <input class="search" id="rawSearch" type="search" placeholder="篩選：例如 SGN、胡志明">
     <div id="rawList"></div>
     <button class="btn" type="button" id="rawClose">關閉</button>
@@ -509,6 +510,7 @@ let dayOffset = 0;          // 0=今天 1=明天 ...
 let routes = null;          // {out:[], back:[], fetchedAt}
 let live = null;            // {map:{key:obj}, fetchedAt}
 let tpe = null;             // 桃園機場官方資料（昨天／今天／明天的實際班次＋近兩週歷史）
+let triedOnce = false;      // 有沒有試著抓過一次資料
 let query = '';
 const openFlights = new Map();   // 哪些航班展開了完整卡片（關掉 App 就重置）
 const openKeys = new Set(store.get('open', []));  // 記住哪些分組是展開的（只存在這支手機）
@@ -517,7 +519,8 @@ let lastError = '';
 /* ---------- 時間工具 ---------- */
 const pad = n => String(n).padStart(2,'0');
 function partsIn(tz, ms){
-  const f = new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short'});
+  const c = partsIn.cache || (partsIn.cache = {});   // 建立格式器很慢，每個時區只建一次（掛在函式上，因為開頭清理設定時就會用到）
+  const f = c[tz] || (c[tz] = new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short'}));
   const o = {}; for (const p of f.formatToParts(new Date(ms))) o[p.type] = p.value;
   return {y:+o.year, m:+o.month, d:+o.day, h:+o.hour, min:+o.minute, wd: WEEK.indexOf(o.weekday.toLowerCase().slice(0,3))};
 }
@@ -654,7 +657,7 @@ async function loadLive(force){
 }
 
 /* ---------- 桃園機場官方資料 ---------- */
-// GitHub Actions 每 30 分鐘從桃園機場開放資料整理一次（scripts/fetch-tpe-flights.mjs），放在 flight-data 分支。
+// GitHub Actions 每 10 分鐘左右從桃園機場開放資料整理一次（scripts/fetch-tpe-flights.mjs），放在 flight-data 分支。
 const TPE_URL = 'https://raw.githubusercontent.com/YOKA0727/mingyaucare/flight-data/tpe-flights.json';
 const TPE_LIVE_AGE = 3 * 3600e3;      // 超過 3 小時沒更新：班次照列，但不顯示準時／延誤等狀態
 const TPE_MAX_AGE = 10 * 86400e3;     // 超過 10 天沒更新：整份不用
@@ -962,7 +965,6 @@ function herControls(x){
   const modes = both ? `<span class="seg"><button type="button" class="hbtn ${h.mode!=='night'?'on':''}" data-hmode="${k}|turn">當天回</button><button type="button" class="hbtn ${h.mode==='night'?'on':''}" data-hmode="${k}|night">過夜</button></span>` : '';
   return `<div class="herbar on"><span class="herlbl">♥ ${HER} 飛這班</span>${modes}<button type="button" class="hbtn" data-hcal="${k}">加入行事曆</button><button type="button" class="hbtn ghost" data-hclear="${k}">取消</button></div>`;
 }
-// 實際要用的時間：機場有預計／實際時間就用機場的，沒有才用表定
 /* ---------- 飛機實際位置（ADS-B） ---------- */
 // GitHub Actions 每 10 分鐘左右查一次正在飛的星宇班機座標（scripts/fetch-positions.mjs）
 const POS_URL = 'https://raw.githubusercontent.com/YOKA0727/mingyaucare/flight-data/positions.json';
@@ -1004,22 +1006,27 @@ function posNote(tk){
   if (f.reg) bits.push(esc(f.reg));
   return `<div class="fp-note">📍 ${bits.join('・')}</div>`;
 }
+// 實際要用的時間：飛機座標 > 機場的預計／實際時間 > 表定
 function herTimes(t){
   const x = t.x, r = t.ret;
   const at = (rr, ms, side) => { const s = liveFor(rr, ms); const v = s && s._tpe === side && s.status !== 'cancelled' && (s[side+'_actual'] || s[side+'_estimated']); return v ? tpeMs(v.slice(0,10), v.slice(11,16)) : null; };
+  const s0 = liveFor(x.r, x.depMs), s1 = r ? liveFor(r.r, r.depMs) : null;
+  const oc = !!s0 && s0.status === 'cancelled', rc = !!s1 && s1.status === 'cancelled';   // 去程／回程取消
   let dep = at(x.r, x.depMs, 'dep') ?? x.depMs, arr = x.arrMs != null ? x.arrMs + (dep - x.depMs) : null;
   // 有真實座標就以座標為準
   const ot = trackOf('D', x.r, x.dest, dep, arr, null);
   if (ot && !ot.taxi){ if (dep > ot.f.t) dep = Math.min(dep, ot.f.t - 10*60e3); arr = ot.landed || ot.eta; }
   if (ot && ot.taxi && dep < ot.f.t) dep = ot.f.t + 10*60e3;
-  if (!r) return {dep, arr, rdep:null, rarr:null, ot, rt:null};
+  // 時間已過，但機場在那之後更新的資料仍沒顯示起飛 → 還沒飛
+  const wait = !oc && !!s0 && s0._tpe === 'dep' && s0.status === 'scheduled' && tpe.genMs > dep + 10*60e3 && Date.now() < dep + 6*3600e3 && !(s1 && s1.status === 'landed') && !(ot && !ot.taxi);
+  if (!r) return {dep, arr, rdep:null, rarr:null, ot, rt:null, oc, rc, wait};
   const aEst = r.arrMs != null ? at(r.r, r.depMs, 'arr') : null;
   let rarr = r.arrMs != null ? aEst ?? r.arrMs : null;
   let rdep = r.depMs != null ? r.depMs + Math.max(0, rarr != null ? rarr - r.arrMs : 0) : null;
   const rt = trackOf('A', r.r, x.dest, rdep, rarr, aEst);
   if (rt && !rt.taxi){ if (rdep > rt.f.t) rdep = rt.f.t - 10*60e3; rarr = rt.landed || rt.eta; if (arr > rdep) arr = rdep - 30*60e3; }
   else if (rdep != null && arr != null && rdep < arr) rdep = arr;   // 去程晚到，回程不可能比抵達還早飛
-  return {dep, arr, rdep, rarr, ot, rt};
+  return {dep, arr, rdep, rarr, ot, rt, oc, rc, wait};
 }
 const flySeen = {};   // 上次畫到哪裡：重畫時從那裡接著動，不會每分鐘從頭跑
 const FP_PLANE = `<svg viewBox="0 0 124 74" aria-hidden="true"><g stroke="#404B4E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 33 L7 9 Q15 6 23 10 L40 30Z" fill="#90664D"/><path d="M12 40 Q8 30 26 28 L82 26 Q104 26 115 40 Q117 50 92 52 L34 53 Q16 52 12 40Z" fill="#FFFCF6"/><path d="M96 29 Q106 32 111 39 L97 39Z" fill="#C3DCE4" stroke-width="3.5"/><path d="M54 43 L36 67 Q44 70 53 66 L80 44Z" fill="#EBD8C9"/><path d="M15 39 L3 45 Q9 49 20 46Z" fill="#EBD8C9" stroke-width="4"/></g><g fill="#7CC3E8" stroke="#404B4E" stroke-width="2.5"><circle cx="42" cy="37" r="4"/><circle cx="56" cy="36.5" r="4"/><circle cx="70" cy="36" r="4"/><circle cx="84" cy="36" r="4"/></g><path d="M28 48.5 L46 48 M84 47.5 L104 45.5" stroke="#90664D" stroke-width="3" stroke-linecap="round"/><path d="M24 34 l8 -4 M62 31 l7 -3 M90 31 l5 -2 M17 15 l6 5 M56 58 l8 -9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`;
@@ -1031,11 +1038,16 @@ function flyBar(id, p, phase, from, to){
   return `<div class="fp ${phase}" style="--p:${p.toFixed(4)};--p0:${p0.toFixed(4)};--sync:-${((Date.now()/1000) % 176).toFixed(1)}s" role="img" aria-label="飛行進度 ${Math.round(p*100)}%">${end(from)}<div class="fp-lane"><span class="fp-cloud a">${FP_CLOUD}</span><span class="fp-cloud b">${FP_CLOUD}</span><span class="fp-star s1">${FP_STAR}</span><span class="fp-star s2">${FP_STAR}</span><div class="fp-track"><div class="fp-fill"${p <= 0 ? ' style="border:0"' : ''}></div></div><div class="fp-plane"><span class="fp-puff"></span><span class="fp-puff"></span><span class="fp-puff"></span>${FP_PLANE}</div></div>${end(to)}</div>`;
 }
 function herStatus(t){
+  // 回傳 [說明, 倒數目標時間, 沒有倒數時的大字]
   const now = Date.now(), r = t.ret, place = nameOf(t.x.dest), m = herTimes(t);
+  if (m.oc) return ['機場顯示去程取消', null, '已取消'];
   if (now < m.dep) return ['起飛倒數', m.dep];
+  if (m.wait) return ['時間到了，機場還沒顯示起飛', null, '等待起飛'];
   if (m.arr && now < m.arr) return [`飛往${place}中，抵達`, m.arr];
-  if (r && now < m.rdep) return [`在${place}，回程起飛`, m.rdep];
-  if (r && m.rarr && now < m.rarr) return ['回程飛行中，落地', m.rarr];
+  if (!r) return [`應已抵達${place}`, null, '在外站'];
+  if (m.rc) return ['機場顯示回程取消', null, `在${place}`];
+  if (now < m.rdep) return [`在${place}，回程起飛`, m.rdep];
+  if (m.rarr && now < m.rarr) return ['回程飛行中，落地', m.rarr];
   return ['已回到台北 ♥', null];
 }
 function bigCount(ms){
@@ -1103,13 +1115,22 @@ const PIN_SVG = `<svg class="spin" width="96" height="34" viewBox="0 0 96 34" ar
 const todayKey = () => dateKeyOf(partsIn(TPE_TZ, Date.now()));
 function keyAdd(k, n){ const [y,m,d] = k.split('-').map(Number); const t = new Date(Date.UTC(y,m-1,d+n)); return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate()); }
 function keyLabel(k){ const [y,m,d] = k.split('-').map(Number); return `${m}/${d}（${WEEK_ZH[new Date(Date.UTC(y,m-1,d)).getUTCDay()]}）`; }
-// 行程是否已結束：回到台北超過 3 小時（沒有回程資料時：出發超過 24 小時）
-function tripDone(t, now){ if (t.missing) return t.k < todayKey(); return t.ret && t.ret.arrMs ? Math.max(t.ret.arrMs, herTimes(t).rarr || 0) < now - 3*3600e3 : t.x.depMs < now - 24*3600e3; }
+// 行程是否已結束：回到台北超過 3 小時（查不到回程時：出發超過 72 小時）
+function tripDone(t, now){
+  if (t.missing) return t.k < todayKey();
+  if (!t.ret || !t.ret.arrMs) return t.x.depMs < now - 72*3600e3;      // 查不到回程：不知道她何時回來，留三天
+  const m = herTimes(t);
+  return Math.max(t.ret.arrMs, m.rarr || 0) < now - (m.rc && !m.oc ? 36 : 3)*3600e3;   // 回程取消：人還在外站，不要收掉
+}
 // 「現在」的飛班：今天出發的，或已經出發、還沒回到台北的（過夜班）
-function tripNow(t, now, tk){ if (tripDone(t, now)) return false; return t.k === tk || (!t.missing && now >= t.x.depMs); }
+function tripNow(t, now, tk){
+  if (tripDone(t, now)) return false;
+  if (t.k === tk || (!t.missing && now >= t.x.depMs)) return true;
+  return !t.missing && t.x.depMs - now < 9*3600e3 && partsIn(TPE_TZ, t.x.depMs).h < 5;   // 半夜 00:05 的班，前一晚就要顯示
+}
 function herMissingHtml(t){
   if (t.old) return `<div class="sf-empty">♥ ${keyLabel(t.k)} 飛 <span class="lat">${esc(t.h.f)}</span> → ${esc(nameOf(t.h.dest))}${t.h.bk ? `，${keyLabel(t.h.bk)} 回台` : ''}<br>這是比較久以前的班，只留下標記。<button type="button" class="hbtn ghost" data-hclear="${t.k}">移除</button></div>`;
-  return `<div class="sf-empty">♥ ${keyLabel(t.k)} 標記的 <span class="lat">${esc(t.h.f)}</span> → ${esc(nameOf(t.h.dest))}：班表裡找不到這班（可能停飛或班表已變更）。<button type="button" class="hbtn ghost" data-hclear="${t.k}">移除</button></div>`;
+  return `<div class="sf-empty">♥ ${keyLabel(t.k)} 標記的 <span class="lat">${esc(t.h.f)}</span> → ${esc(nameOf(t.h.dest))}：${offsetOfKey(t.k) < 0 ? '這天沒有留下機場紀錄' : tpe && tpe.full.has(t.k) ? '機場清單沒有這班，可能停飛或改了班號' : '這天的班表還不完整，接近日期會再出現'}。<button type="button" class="hbtn ghost" data-hclear="${t.k}">移除</button></div>`;
 }
 function herCard(t){
   if (t.missing) return herMissingHtml(t);
@@ -1121,11 +1142,11 @@ function herCard(t){
     const depT = terminalOf(x.r, liveFor(x.r, x.depMs), 'dep');
     const arrT = r ? terminalOf(r.r, liveFor(r.r, r.depMs), 'arr') : null;
     const night = x.cls === 'long' || t.h.mode === 'night';
-    let [st, ms] = herStatus(t);
+    let [st, ms, stBig] = herStatus(t);
     const fa = f => 'https://zh-tw.flightaware.com/live/flight/' + encodeURIComponent(f.replace(/^JX/i, 'SJX'));
     // 去程落地後（她已在目的地），卡片改顯示回程的起飛與抵台時間
     const place = nameOf(x.dest);
-    const tm = herTimes(t), onRet = !!(r && now >= (tm.arr || tm.dep));
+    const tm = herTimes(t), onRet = !!(r && !tm.oc && !tm.wait && now >= (tm.arr || tm.dep));
     let tkDate = `${m}/${d} (${WEEK_EN[wd]})`, tkFrom = 'TPE', tkTo = x.dest, rows;
     if (onRet){
       const rdl = localParts(x.dest, r.r, 'dep', r.depMs), rdt = partsIn(TPE_TZ, r.depMs);
@@ -1151,15 +1172,19 @@ function herCard(t){
     // 飛行中：登機票上的小飛機沿虛線前進（機場有預計／實際時間就用機場的，否則用表定）
     const leg = onRet ? [tm.rdep, tm.rarr] : [tm.dep, tm.arr];
     let prog = null;
-    if (leg[0] && leg[1] && now >= leg[0] && now < leg[1]){
+    const halted = tm.oc || tm.wait || (onRet && tm.rc);   // 取消或還沒飛：不要畫飛行中
+    if (!halted && leg[0] && leg[1] && now >= leg[0] && now < leg[1]){
       const tk = onRet ? tm.rt : tm.ot;
       prog = tk && !tk.taxi ? tk.p : Math.min(1, Math.max(0, (now - leg[0]) / (leg[1] - leg[0])));
       st = st.replace(/，(抵達|落地)$/, `・已飛 ${Math.round(prog*100)}%，$1`);
     }
-    // 外站小卡：去程起飛後到回程起飛前（她在路上或在外站）
     // 進度條：起飛前 6 小時開始顯示，到落地後 3 小時
     let bar = '';
-    if (leg[0] && leg[1] && now >= leg[0] - 6*3600e3 && now < leg[1] + 3*3600e3) bar = flyBar(k + (onRet ? 'r' : 'o'), prog != null ? prog : now < leg[0] ? 0 : 1, prog != null ? 'fly' : now < leg[0] ? 'wait' : 'done', onRet ? x.dest : HOME, onRet ? HOME : x.dest) + (prog != null || (onRet ? tm.rt : tm.ot) ? posNote(onRet ? tm.rt : tm.ot) || '<div class="fp-note">目前沒有飛機定位，依時間估算</div>' : '');
+    if (!tm.oc && !(onRet && tm.rc) && leg[0] && leg[1] && now >= leg[0] - 6*3600e3 && now < leg[1] + 3*3600e3) bar = flyBar(k + (onRet ? 'r' : 'o'), prog != null ? prog : tm.wait || now < leg[0] ? 0 : 1, prog != null ? 'fly' : tm.wait || now < leg[0] ? 'wait' : 'done', onRet ? x.dest : HOME, onRet ? HOME : x.dest) + (prog != null || (onRet ? tm.rt : tm.ot) ? posNote(onRet ? tm.rt : tm.ot) || '<div class="fp-note">目前沒有飛機定位，依時間估算</div>' : '');
+    // 哪一天回來（長程可能是後天以後，不能一律寫「隔天」）
+    const bd = rp ? Math.round((Date.UTC(rp.y,rp.m-1,rp.d) - Date.UTC(y,m-1,d))/86400e3) : null;
+    const backTxt = tm.oc || tm.rc ? '行程有變動' : bd == null ? '回程還查不到' : bd <= 0 ? '當天回來' : bd === 1 ? (night ? '過夜，隔天回來' : '隔天凌晨回來') : `過夜，${keyLabel(dateKeyOf(rp))}回來`;
+    // 外站小卡：去程起飛前 6 小時到回程起飛前
     const showLc = now >= x.depMs - 6*3600e3 && (!r || now < r.depMs);
     return `<div class="sf">
       <div class="ticket">
@@ -1178,7 +1203,7 @@ function herCard(t){
         ${rows}
         ${alertHtml}
         ${showLc ? localCard(x.dest, now) : ''}
-        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : '♥'}</div></div><div style="text-align:right" class="lab">${night ? '過夜，隔天回來' : '當天回來'}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
+        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : stBig || '♥'}</div></div><div style="text-align:right" class="lab">${backTxt}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
         <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button><a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
       </div>
     </div>`;
@@ -1236,6 +1261,8 @@ function herCalendar(trips, tk){
     </div><span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span></div>
   </div>`;
 }
+let moreOpen = false;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('sf-more')) moreOpen = e.target.open; }, true);
 function herNotice(){
   const now = Date.now(), tk = todayKey();
   const trips = Object.keys(settings.her).sort().map(herTrip).filter(Boolean);
@@ -1245,9 +1272,9 @@ function herNotice(){
   let out = cur.map(herCard).join('');
   if (!out){
     const nx = later[0];
-    out = `<div class="sf-empty">${trips.length || settings.sby[tk] || settings.off[tk] ? `${settings.sby[tk] ? '今天她待命，可能臨時出任務' : settings.off[tk] ? '今天她休假 ♥' : '今天沒有她的飛班 ♥'}${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方點開航班，按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
+    out = `<div class="sf-empty">${trips.length || settings.sby[tk] || settings.off[tk] ? `${settings.sby[tk] ? '今天她待命，可能臨時出任務' : settings.off[tk] ? '今天她休假 ♥' : trips.some(t => !t.missing && t.ret && t.ret.arrMs && tpeKey(t.ret.arrMs) === tk && tripDone(t, now)) ? '今天的飛班結束了，她已回到台北 ♥' : '今天沒有她的飛班 ♥'}${nx ? `<br>下一班：${keyLabel(nx.k)} <span class="lat">${esc(nx.missing ? nx.h.f : fno(nx.x.r))}</span> → ${esc(nameOf(nx.missing ? nx.h.dest : nx.x.dest))}` : ''}` : '在下方點開航班，按「♥ Sophie 飛這班」，她的登機票就會夾在這裡，還有起飛／落地倒數。'}</div>`;
   }
-  const more = later.length ? `<details class="sf-more"><summary>之後標記的飛班（${later.length}）</summary>${later.map(t => {
+  const more = later.length ? `<details class="sf-more" ${moreOpen ? 'open' : ''}><summary>之後標記的飛班（${later.length}）</summary>${later.map(t => {
       const night = !t.missing && (t.x.cls === 'long' || t.h.mode === 'night');
       return `<button type="button" class="sfrow" data-hday="${t.k}"><span>${keyLabel(t.k)}</span><span class="lat">${esc(t.missing ? t.h.f : fno(t.x.r))}</span><span>→ ${esc(nameOf(t.missing ? t.h.dest : t.x.dest))}</span><span class="tag ${night ? 'long' : ''}">${t.missing ? '找不到' : night ? '過夜' : '當天'}</span></button>`;
     }).join('')}</details>` : '';
@@ -1324,21 +1351,23 @@ function altLine(x){
   const a = x.alt, p = a.arrMs ? partsIn(TPE_TZ, a.arrMs) : null;
   return `<div class="altline">若其實是過夜：${esc(fno(a.r))}，${p ? fmt(p)+' '+(dayDiffLabel(p, x.base)||'當天')+' 抵台' : '抵台時間不明'}</div>`;
 }
+let composing = false;   // 注音／拼音組字中
 function render(){
+  if (composing) return;   // 重畫會換掉輸入框，打到一半的注音會消失
+  const act = document.activeElement, sel = act && act.id === 'search' ? [act.selectionStart, act.selectionEnd] : null;
   renderTabs();
   const main = $('list');
   if (!settings.apiKey && !tpe){
     $('herBox').innerHTML = '';
+    if (!triedOnce){ main.innerHTML = '<div class="empty">讀取航班中…</div>'; return; }
     main.innerHTML = `<div class="setup">
-      <h2>第一次使用：設定 API Key</h2>
-      <ol>
-        <li>到 <b>airlabs.co</b> 註冊帳號（有免費方案，額度以官網為準）。</li>
-        <li>在後台複製你的 API Key。</li>
-        <li>點右上角 ⚙ 貼上，按「儲存」。</li>
-      </ol>
-      <div class="note">班表資料全部來自 AirLabs API，本 App 不內建任何班號或時間，避免顯示過期或錯誤資訊。</div>
-      <button class="btn" id="openSettings2">開啟設定</button>
+      <h2>讀不到航班資料</h2>
+      <div>請確認網路有通，再按「重新讀取」。</div>
+      <button class="btn" id="retryBtn">重新讀取</button>
+      <div class="note" style="margin-top:12px">今天和明天的航班不需要任何設定。想看更多天的班表，可以到設定填 AirLabs API Key。</div>
+      <button class="btn ghost" id="openSettings2">開啟設定</button>
     </div>${FOOT}`;
+    $('retryBtn').onclick = () => refresh(true, false);
     $('openSettings2').onclick = openSettings;
     $('statusLine').textContent = '';
     return;
@@ -1348,6 +1377,7 @@ function render(){
     main.innerHTML = lastError ? `<div class="err">${esc(lastError)}</div>` : '<div class="empty">讀取班表中…</div>';
     return;
   }
+  $('statusLine').textContent = (tpe ? '機場資料 ' + tpeTime() + (Date.now() - tpe.genMs > 90*60e3 ? '（較舊）' : '') : '') + (lastError ? '・AirLabs 讀取失敗' : '');
   const board = buildBoard();
   const pinned = new Set(settings.pinned);
   const q = query.trim().toLowerCase();
@@ -1490,7 +1520,10 @@ function render(){
     render();
   };
   const s = $('search');
-  s.oninput = e => { query = e.target.value; const pos = e.target.selectionStart; render(); const n = $('search'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} };
+  if (sel){ s.focus({preventScroll:true}); try{ s.setSelectionRange(sel[0], sel[1]); }catch(_){} }
+  s.addEventListener('compositionstart', () => { composing = true; });
+  s.addEventListener('compositionend', e => { composing = false; query = e.target.value; render(); });
+  s.oninput = e => { if (e.isComposing || composing) return; query = e.target.value; render(); };
 }
 
 const tpeTime = () => { const p = partsIn(TPE_TZ, tpe.genMs), t = partsIn(TPE_TZ, Date.now()); return (p.d === t.d && p.m === t.m ? '' : p.m+'/'+p.d+' ') + fmt(p) + ' 更新'; };
@@ -1498,15 +1531,14 @@ const tpeTime = () => { const p = partsIn(TPE_TZ, tpe.genMs), t = partsIn(TPE_TZ
 /* ---------- 事件 ---------- */
 async function refresh(forceLive, forceRoutes){
   const official = Promise.all([loadTpe(forceLive), loadPos()]);
-  if (!settings.apiKey){ await official; lastError = ''; $('statusLine').textContent = tpe ? '桃園機場資料 ' + tpeTime() : ''; render(); return; }
+  if (!settings.apiKey){ await official; triedOnce = true; lastError = ''; render(); return; }
   lastError = '';
   $('statusLine').textContent = '更新中…';
   try { await loadRoutes(forceRoutes); }
   catch(e){ lastError = '班表讀取失敗：' + e.message; routes = routes || store.get('routes', null); }
   try { await loadLive(forceLive); }
   catch(e){ lastError = (lastError ? lastError + '\n' : '') + '即時狀態讀取失敗：' + e.message; live = live || store.get('live', null); }
-  await official; tpeMemo = {};
-  $('statusLine').textContent = lastError ? '部分資料讀取失敗' : '已更新 ' + new Date().toLocaleTimeString('zh-TW',{timeZone:TPE_TZ,hour:'2-digit',minute:'2-digit'});
+  await official; triedOnce = true; tpeMemo = {};
   render();
 }
 
