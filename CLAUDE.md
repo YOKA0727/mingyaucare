@@ -47,6 +47,8 @@
 - `starlux/sw.js` 讓 App 沒網路也能開。網頁和 `.js` 先抓最新的，連不上才用上次存的，所以平常改版不用動它。**AirLabs 網址含 Key，不能放進快取。**
 - Sophie 的標記只存在手機（`localStorage` 的 `jx.settings`）。備份檔不含 API Key，還原時要檢查格式。
 - 回程可以自己選，存在 `her[日期].ret`；沒選就自動判斷。
+- 手動編輯班表：月曆「編輯班表」→ 點日期（`edDlg`，程式在 `edLoad`／`edInfo`／`edRet`／`edSave`）。班號查得到就自動帶航點和時間；查不到可以自己填，時間存在 `her[日期].t`，**機場公布後以機場資料為準**。
+- `makeRow()` 是一班去程配回程，`findOut()` 只找某天的某一班；月曆用這兩個，不要每天都跑整張 `buildBoard()`。
 
 FlightAware AeroAPI 已放棄（2026-12-22），機場資料免費又完整。
 
