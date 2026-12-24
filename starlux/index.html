@@ -61,6 +61,15 @@ button{font-family:inherit;color:inherit}
 .hero .names{font-size:20px;white-space:nowrap}
 .hero .names .h{color:var(--copper-t)}
 
+/* 有飛班的日子：主圖縮成橫幅，倒數才會在第一眼；點橫幅可以看完整大圖 */
+.duty:not(.herobig) .hero .crew{aspect-ratio:2.7/1;object-position:50% 22%}
+.duty .hero .crew{cursor:pointer}
+.duty:not(.herobig) .hero .band{padding:7px 12px 8px}
+.duty:not(.herobig) .hero .ava{width:34px;height:34px}
+.duty:not(.herobig) .hero .names{font-size:17px}
+.duty:not(.herobig) .hero .band .pill{min-height:28px;padding:3px 11px;font-size:13px}
+.duty:not(.herobig) .hero{margin-bottom:12px}
+
 /* Sophie's flight：登機票＋信封 */
 .sf-title{display:flex;align-items:baseline;gap:10px;margin:6px 2px 8px}
 .sf-title .hand{font-size:34px;line-height:1;transform:rotate(-3deg);display:inline-block}
@@ -349,6 +358,7 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
 .foot img{height:18px;opacity:.85}
 .pill.gcount{min-height:0;border:0;padding:3px 9px;font-size:12px}
 .hero .band .pill{min-height:34px;border:0}
+.env .count{margin-top:20px}.env .kv.done-out{margin-top:11px}
 .env .row{display:grid;grid-template-columns:1fr 1fr}.env .row .pill{justify-content:center}.env .row .pill:last-child:nth-child(odd){grid-column:1/-1}
 .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}.listhead .group-title{margin:0}.listhead .gtools{margin:0;gap:8px}
 .sub .nw,.lc .lab,.lc-t .d{white-space:nowrap}
@@ -1342,11 +1352,11 @@ function herCard(t){
       <div class="env">
         <svg class="flap" viewBox="0 0 358 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 L179 54 L358 2" fill="none" stroke="#404B4E" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
         <div class="stamp">${ART.stampSvg(x.dest, country, 46)}</div>
+        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : stBig || '♥'}</div></div><div style="text-align:right" class="lab">${backTxt}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
+        ${alertHtml}
         ${rows}
         ${!m0Done && r && isGuess(r.r) ? '<div class="fp-note" style="margin:6px 2px 0">回程是推估的，機場公布後會自動換成正式時間</div>' : ''}
-        ${alertHtml}
         ${showLc ? localCard(x.dest, now) : ''}
-        <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : stBig || '♥'}</div></div><div style="text-align:right" class="lab">${backTxt}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
         <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button>${m0Done ? '' : retPicker(k, x)}<a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
       </div>
     </div>`;
@@ -1410,6 +1420,7 @@ function herNotice(){
   const now = Date.now(), tk = todayKey();
   const trips = Object.keys(settings.her).sort().map(herTrip).filter(Boolean);
   const cur = trips.filter(t => tripNow(t, now, tk));
+  document.body.classList.toggle('duty', cur.some(t => !t.missing));
   const later = trips.filter(t => !cur.includes(t) && t.k > tk);
   const head = `<div class="sf-title"><span class="hand">Sophie's flight</span><span class="q">今天飛哪裡呢？</span></div>`;
   let out = cur.map(herCard).join('');
@@ -1711,6 +1722,7 @@ document.addEventListener('click', e => {
     saveSettings(); render();
   }
 });
+document.querySelector('.hero .crew').onclick = () => { if (document.body.classList.contains('duty')) document.body.classList.toggle('herobig'); };
 $('refreshBtn').onclick = async () => { const b = $('refreshBtn'); b.classList.add('busy'); try { await Promise.all([refresh(true, false), new Promise(ok => setTimeout(ok, 700))]); } finally { b.classList.remove('busy'); } };
 
 function openSettings(){
