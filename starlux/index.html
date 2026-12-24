@@ -346,6 +346,7 @@ button.cd{cursor:pointer}
 label.f{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 input[type=text],input[type=password],input[type=number]{width:100%;padding:10px 14px;border-radius:14px;border:var(--btn);background:var(--paper);color:var(--ink);font-size:16px;font-family:inherit}
 input[type=checkbox]{accent-color:var(--copper);width:18px;height:18px;vertical-align:-4px}
+.btn:disabled{opacity:.45}
 .btn{display:inline-block;border:var(--btn);background:var(--copper);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:15px;cursor:pointer;margin-top:12px;min-height:44px}
 .btn.ghost{background:var(--paper);color:var(--ink)}
 .ovlist{margin-top:8px;border:var(--soft);border-radius:16px;max-height:240px;overflow:auto}
@@ -368,6 +369,20 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
 .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}.listhead .group-title{margin:0}.listhead .gtools{margin:0;gap:8px}
 .sub .nw,.lc .lab,.lc-t .d{white-space:nowrap}
 @media (max-width:379px){.vlinks a{padding:0 10px}.vl-n{min-width:56px;font-size:12px;letter-spacing:-.6px}.lc-t{font-size:19px}.lc-w{gap:3px}}
+.modlg{padding-bottom:0}.modlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--paper);margin:-18px 0 0;padding:14px 0 8px}
+.solo .calnav,.solo #edNext{display:none}.solo .edhead{justify-content:center}
+.mo{display:grid;grid-template-columns:52px 1fr 60px 60px;gap:0 8px;align-items:center;padding:6px 0;border-bottom:var(--dash)}
+.mo:last-child{border-bottom:0}
+.mod{font:400 17px var(--num);display:flex;align-items:baseline;gap:3px}.mod i{font:normal 13px "Huninn",sans-serif;color:var(--muted)}.mod.we i{color:var(--copper-t)}
+.mo.now .mod{color:var(--copper-t)}
+#moDlg .moin{min-width:0}#moDlg .moin input{width:100%;min-width:0;min-height:44px;font:400 17px var(--num);color:var(--ink);border:var(--btn);border-radius:14px;background:var(--card);padding:0 10px;margin:0}
+.moin.on input{background:var(--copper-s)}
+.mob{min-height:44px;border:var(--btn);border-radius:14px;background:var(--card);font-size:15px;padding:0;cursor:pointer}
+.mob.off.on{background:var(--green)}.mob.sby.on{background:var(--yellow)}
+.moh{grid-column:2/-1;font-size:13px;line-height:1.5;color:var(--muted)}.moh:empty{display:none}
+.moh>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 2px}.moh>div>span{display:flex;flex-wrap:wrap;gap:0 10px}.moh>div:has(button){min-height:44px}.moh .warn{color:var(--copper-t);flex-basis:100%}#moDlg input::placeholder{color:var(--muted);opacity:.6;font:400 14px "Huninn",sans-serif}.moh .pill{flex:0 0 auto}
+.mofoot{position:sticky;bottom:0;background:var(--paper);border-top:var(--dash);padding:0 0 14px;margin-top:4px}
+@media (max-width:359px){.mo{grid-template-columns:48px 1fr 50px 50px;gap:0 6px}}
 .edhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.edhead h2{margin:0;font-size:21px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 .seg button{min-height:46px;border:var(--btn);border-radius:14px;background:var(--card);font-size:16px;cursor:pointer;padding:0}
@@ -525,6 +540,15 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
     <div id="syncBody"></div>
     <div id="syncErr" class="errbox" role="alert"></div>
     <button class="btn ghost" type="button" onclick="this.closest('dialog').close()">關閉</button>
+  </div>
+</dialog>
+
+<dialog id="moDlg">
+  <div class="dlg modlg">
+    <div class="edhead"><button type="button" class="calnav" data-mogo="-1" aria-label="上個月">‹</button><h2 id="moTitle"></h2><button type="button" class="calnav" data-mogo="1" aria-label="下個月">›</button></div>
+    <div class="edhint">飛班填去程班號，休假、待命直接點。回程會自動帶，不對再改。</div>
+    <div id="moList"></div>
+    <div class="mofoot"><div id="moErr" class="errbox" role="alert"></div><button class="btn" id="moSave" type="button"></button> <button class="btn ghost" id="moClose" type="button">關閉</button></div>
   </div>
 </dialog>
 
@@ -1469,7 +1493,7 @@ function herCalendar(trips, tk){
   }
   return `<div class="calbox">
     <div class="calh"><button type="button" class="calnav" data-calnav="-1" aria-label="上個月">‹</button><div class="calt"><span class="yy">${y}</span>${m} 月</div><button type="button" class="calnav" data-calnav="1" aria-label="下個月">›</button></div>
-    <div class="caltools">${offEdit ? `<span class="brush"><button type="button" class="pill sm cs ${offEdit === 'fly' ? 'on' : ''}" data-brush="fly">飛班</button><button type="button" class="pill sm green ${offEdit === 'off' ? 'on' : ''}" data-brush="off">休假</button><button type="button" class="pill sm yellow ${offEdit === 'sby' ? 'on' : ''}" data-brush="sby">待命</button></span>` : ''}<button type="button" class="pill sm ${offEdit ? 'copper' : ''}" data-offedit="1">${offEdit ? '完成' : '✎ 編輯班表'}</button></div>
+    <div class="caltools">${offEdit ? '' : '<button type="button" class="pill sm" data-month="1">整月填</button>'}${offEdit ? `<span class="brush"><button type="button" class="pill sm cs ${offEdit === 'fly' ? 'on' : ''}" data-brush="fly">飛班</button><button type="button" class="pill sm green ${offEdit === 'off' ? 'on' : ''}" data-brush="off">休假</button><button type="button" class="pill sm yellow ${offEdit === 'sby' ? 'on' : ''}" data-brush="sby">待命</button></span>` : ''}<button type="button" class="pill sm ${offEdit ? 'copper' : ''}" data-offedit="1">${offEdit ? '完成' : '✎ 編輯班表'}</button></div>
     <div class="calgrid${offEdit ? ' editing' : ''}">${cells}</div>
     <div class="calfoot${(7 - (first + days) % 7) % 7 >= 2 ? ' lift' : ''}"><div class="calfoot-tx">
       <div class="cal-leg"><span><i class="sw mark"></i>出發</span><span><i class="sw away"></i>在外站</span><span><i class="sw back"></i>回台</span><span><i class="sw off"></i>休假</span><span><i class="sw sby"></i>待命</span><span>☾ 過夜</span></div>
@@ -1684,7 +1708,7 @@ $('edDlg').addEventListener('click', e => {
   else if (t.dataset.edgo) edGo(+t.dataset.edgo);
   else if (t.id === 'edOwn'){ ed.man = true; edInfo(true); }
   else if (t.id === 'edClose') $('edDlg').close();
-  else if (t.id === 'edSave' || t.id === 'edNext'){ const er = edSave(); $('edErr').textContent = er; if (er) return; if (t.id === 'edNext') edGo(1); else { $('edDlg').close(); render(); } }
+  else if (t.id === 'edSave' || t.id === 'edNext'){ const er = edSave(); $('edErr').textContent = er; if (er) return; ed.saved = true; if (t.id === 'edNext') edGo(1); else { $('edDlg').close(); render(); } }
 });
 $('edDlg').addEventListener('input', e => {
   const t = e.target; $('edErr').textContent = '';
@@ -1700,6 +1724,107 @@ $('edDlg').addEventListener('change', e => {
   else if (t.id === 'edDest'){ ed.dest = t.value; ed.dur = null; ed.x = 0; ed.ret = ''; edRet(); }
   else if (t.id === 'edT'){ ed.t = t.value; ed.ret = ed.ret === 'own' ? 'own' : ''; edRet(); }
   else if (t.id === 'edRet'){ ed.ret = t.value; edRet(); }
+});
+
+/* ---------- 整月填：一次編輯一個月 ---------- */
+// 還沒儲存的改動放在 mo.d：{日期:{type:'fly'|'off'|'sby'|'none', f, mode}}，換月份也留著；沒改的日子完全不動
+let mo = null, moWait = 0;
+const moSaved = k => settings.her[k] ? {type:'fly', f:settings.her[k].f} : {type: settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : 'none', f:''};
+const moOf = k => mo.d[k] || moSaved(k);
+function moSet(k, v){
+  const o = moSaved(k);
+  if (v.type === o.type && v.f === o.f && !v.mode) delete mo.d[k]; else mo.d[k] = v;   // 改回原樣就當沒改
+}
+// 這天的飛班：去程、回程、是不是查得到
+function moTrip(k){
+  const d = mo.d[k];
+  if (!d){ const h = settings.her[k], x = h && tripRow(k, h, h); return h ? (x ? {h, x, ret: x.picked ? x.ret : autoRet(x, h), can: !h.ret && x.turn && x.night} : {h, none:true}) : null; }
+  if (d.type !== 'fly' || !d.f) return null;
+  const o = knownOut(d.f, k); if (!o) return {bad:true, back:isBackNo(d.f)};
+  const h = {f:d.f, dest:o.dest, mode:'turn', t:o.t}; if (o.dur) h.dur = o.dur; if (o.x) h.x = 1;
+  const day = tpeDay('D', k), own = findOut(k, h) || (r => ({r, depMs:r._depMs, arrMs:r._arrMs, base:baseOfKey(k)}))(tpeRoute('D', k, {n:h.f, ap:h.dest, t:h.t, dur:h.dur, x:h.x}, 'pick'));
+  const x = makeRow(own.r, own.depMs, own.arrMs, own.base, null);
+  h.mode = d.mode || (x.cls === 'long' ? 'night' : 'turn');
+  return {h, x, ret:autoRet(x, h), can: x.turn && x.night, gone: tpeExact(day) && !day.list.some(r => fno(r) === h.f && r.arr_iata === h.dest)};
+}
+function openMonth(){ mo = {y:calYM.y, m:calYM.m, d:{}}; moDraw(); $('moDlg').showModal(); const n = $('moList').querySelector('.now'), box = $('moDlg').querySelector('.dlg'); box.scrollTop = 0; if (n && !n.matches(':first-child')) box.scrollTop = Math.max(0, n.offsetTop - box.offsetTop - 120); }
+function moDraw(){
+  const {y, m} = mo, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), tk = todayKey();
+  $('moTitle').textContent = `${y} 年 ${m} 月`;
+  let h = '';
+  for (let d = 1; d <= days; d++){
+    const k = y+'-'+pad(m)+'-'+pad(d), wd = new Date(Date.UTC(y, m-1, d)).getUTCDay();
+    h += `<div class="mo${k === tk ? ' now' : ''}" data-k="${k}"><span class="mod${wd === 0 || wd === 6 ? ' we' : ''}">${d}<i>${WEEK_ZH[wd]}</i></span><label class="moin"><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="班號" aria-label="${esc(keyLabel(k))}去程班號"></label><button type="button" class="mob off" data-mot="off">休假</button><button type="button" class="mob sby" data-mot="sby">待命</button><div class="moh"></div></div>`;
+  }
+  $('moList').innerHTML = h; moShow(true);
+}
+// 更新每一列的說明和按鈕；不重建輸入框，打字才不會被打斷。done：不是正在打字
+function moShow(done){
+  clearTimeout(moWait);
+  const {y, m} = mo, first = y+'-'+pad(m)+'-01', trips = {}, away = {};
+  // 從前 10 天開始看，上個月底出發、這個月才回來的也算
+  for (let i = -10, k = keyAdd(first, i); k.slice(0,7) <= first.slice(0,7); i++, k = keyAdd(first, i)){
+    const t = moTrip(k); trips[k] = t; if (!t || !t.x || !t.ret || !t.ret.arrMs) continue;
+    const rk = tpeKey(t.ret.arrMs);
+    for (let j = 1, kk = keyAdd(k, 1); kk <= rk && j < 20; j++, kk = keyAdd(k, j)) away[kk] = {t, back: kk === rk};
+  }
+  for (const el of $('moList').children){
+    const k = el.dataset.k, v = moOf(k), t = trips[k], inp = el.querySelector('input'), a = away[k];
+    if (document.activeElement !== inp) inp.value = v.type === 'fly' ? v.f.replace(/^JX/, '') : '';
+    inp.parentNode.classList.toggle('on', v.type === 'fly' && !!v.f);
+    for (const b of el.querySelectorAll('.mob')){ const on = v.type === b.dataset.mot; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    let h = '';
+    if (t && t.bad){ if (done || document.activeElement !== inp) h = `<div><span class="warn">${t.back ? `這是從${esc(nameOf(t.back))}回來的班，請填去程` : '查不到這個班號'}</span>${t.back ? '' : '<button type="button" class="pill sm" data-moown="1">自己填</button>'}</div>`; }
+    else if (t && t.none) h = `<div>${esc(nameOf(t.h.dest))}，${tpeExact(tpeDay('D', k)) ? '機場清單沒有這班' : k < todayKey() ? '這天沒有留下機場紀錄' : '班表還查不到'}</div>`;
+    else if (t){
+      const rk = t.ret && t.ret.arrMs ? tpeKey(t.ret.arrMs) : '', same = rk === k, back = rk ? `${same ? '' : keyLabel(rk).replace(/（.*/, '') + ' '}${tmHtml(fmt(partsIn(TPE_TZ, t.ret.arrMs)))} 回台` : '回程還查不到';
+      const clash = a && !(a.back && a.t.ret.arrMs < t.x.depMs);
+      h = `<div><span><span>${esc(nameOf(t.h.dest))} ${tmHtml(fmt(partsIn(TPE_TZ, t.x.depMs)))}</span><span>${back}</span>${clash ? '<b class="warn">前一班還沒回來，請確認</b>' : t.gone ? '<b class="warn">機場清單沒有這班</b>' : ''}</span>${!rk ? '<button type="button" class="pill sm" data-moown="1">選回程</button>' : t.can ? `<button type="button" class="pill sm" data-momode="${t.h.mode === 'night' ? 'turn">改當天' : 'night">改過夜'}</button>` : ''}</div>`;
+    } else if (a && v.type === 'none') h = a.back ? `${tmHtml(fmt(partsIn(TPE_TZ, a.t.ret.arrMs)))} 從${esc(nameOf(a.t.h.dest))}回台` : `在${esc(nameOf(a.t.h.dest))}`;
+    const box = el.querySelector('.moh'); if (box.innerHTML !== h) box.innerHTML = h;
+  }
+  const n = Object.keys(mo.d).length; $('moSave').textContent = n ? `儲存（改了 ${n} 天）` : '儲存'; $('moSave').disabled = !n; $('moClose').textContent = '關閉'; delete $('moClose').dataset.sure;
+}
+function moCommit(){
+  const left = {};
+  for (const [k, d] of Object.entries(mo.d)){
+    if (d.type === 'fly'){
+      const t = moTrip(k); if (!t || t.bad){ left[k] = d; continue; }
+      if (offsetOfKey(k) < -9 && t.ret && t.ret.arrMs) t.h.bk = tpeKey(t.ret.arrMs);
+      settings.her[k] = t.h; delete settings.off[k]; delete settings.sby[k];
+    } else { delete settings.her[k]; delete settings.off[k]; delete settings.sby[k]; if (d.type !== 'none') settings[d.type][k] = true; }
+  }
+  mo.d = left; saveSettings(); calYM = {y:mo.y, m:mo.m}; render();
+  const ks = Object.keys(left).sort();
+  if (!ks.length){ $('moDlg').close(); return; }
+  moShow(true); $('moErr').textContent = `其他天都存好了。${ks.map(k => keyLabel(k) + left[k].f).join('、')} 還沒存：請改班號，或按「自己填」。`;
+}
+$('moDlg').addEventListener('input', e => {
+  const row = e.target.closest('.mo'); if (!row) return; $('moErr').textContent = '';
+  const f = edNo(e.target.value); moSet(row.dataset.k, f ? {type:'fly', f} : {type:'none', f:''});
+  clearTimeout(moWait); moShow(false); moWait = setTimeout(() => moShow(true), 900);
+});
+$('moDlg').addEventListener('change', e => { if (e.target.closest('.mo')) moShow(true); });
+$('moDlg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const row = b.closest('.mo'), k = row && row.dataset.k;
+  if (b.dataset.mogo){ const t = new Date(Date.UTC(mo.y, mo.m - 1 + +b.dataset.mogo, 1)); mo.y = t.getUTCFullYear(); mo.m = t.getUTCMonth() + 1; $('moErr').textContent = ''; moDraw(); slide($('moList'), +b.dataset.mogo); $('moDlg').querySelector('.dlg').scrollTop = 0; }
+  else if (b.dataset.mot){ const inp = row.querySelector('input'); if (document.activeElement === inp) inp.blur(); const on = moOf(k).type === b.dataset.mot; moSet(k, {type: on ? 'none' : b.dataset.mot, f:''}); $('moErr').textContent = ''; moShow(true); }
+  else if (b.dataset.momode){ moSet(k, {type:'fly', f:moOf(k).f, mode:b.dataset.momode}); moShow(true); }
+  else if (b.dataset.moown){ openEd(k); $('edDlg').classList.add('solo');
+    if (mo.d[k]){ ed.type = 'fly'; Object.assign(ed, {f:mo.d[k].f, dest:'', t:'', dur:null, x:0, man:false, ret:'', row:null}); edDraw(); } }
+  else if (b.id === 'moSave') moCommit();
+  else if (b.id === 'moClose') moLeave();
+});
+function moLeave(){
+  const n = Object.keys(mo.d).length, b = $('moClose');
+  if (n && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = `${n} 天還沒儲存，再按一次放棄`; return; }
+  $('moDlg').close(); $('moErr').textContent = '';
+}
+$('moDlg').addEventListener('cancel', e => { e.preventDefault(); moLeave(); });
+$('edDlg').addEventListener('close', () => {   // 從「自己填」「選回程」回來：單日已經存好的，就不算未儲存
+  $('edDlg').classList.remove('solo'); if (!$('moDlg').open) return;
+  const d = mo.d[ed.k], h = settings.her[ed.k]; if (d && ed.saved && (h ? h.f : '') === ed.f) delete mo.d[ed.k];
+  moShow(true); if (!Object.values(mo.d).some(d => d.type === 'fly')) $('moErr').textContent = '';
 });
 
 /* ---------- 行事曆 ---------- */
@@ -1958,6 +2083,7 @@ document.addEventListener('click', e => {
   }
   const ch = e.target.closest('[data-cheer]');
   if (ch){ const i = landedInfo(herTrip(ch.dataset.cheer), Date.now()); if ($('herDlg').open) $('herDlg').close(); if (i) playCheer(i); return; }
+  if (e.target.closest('[data-month]')){ openMonth(); return; }
   const oe = e.target.closest('[data-offedit]');
   if (oe){ offEdit = offEdit ? null : 'fly'; renderHerOnly(); return; }
   const ed0 = e.target.closest('[data-ed]');
@@ -2143,7 +2269,7 @@ const SYNC_HOST = {
   read(k){ const h = settings.her[k], o = settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
   write(k, r){ for (const f of ['her','off','sby']) delete settings[f][k]; if (r && r.h) settings.her[k] = r.h; if (r && r.o) settings[r.o][k] = true; },
   fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
-  changed(){ store.set('settings', settings); const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
+  changed(){ store.set('settings', settings); if ($('moDlg').open) moShow(true); const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
   status: syncStatus,
 };
 $('bakSave').onclick = async () => {
