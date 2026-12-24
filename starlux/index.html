@@ -2087,7 +2087,7 @@ function syncText(){
   const at = s.at ? (tpeKey(s.at) === todayKey() ? '' : keyLabel(tpeKey(s.at))) + fmt(partsIn(TPE_TZ, s.at)) : '';
   if (s.err) return `${s.dirty ? '改動還沒傳出去' : '還沒同步'}：${s.err}`;
   if (s.dirty) return '正在同步…';
-  return s.note ? `${s.note}・${at}` : `兩支手機已連動・${at} 同步`;
+  return s.note ? `${s.note}・${at}` : `連動已開啟・${at} 同步`;
 }
 function syncDraw(){   // 整個視窗重畫（狀態改變時只改文字，見 syncStatus）
   const s = SYNC.state(), on = s && s.on; $('syncErr').textContent = '';
