@@ -3,7 +3,7 @@
 // 圖片、字型：先用存好的，背景更新。
 // 航班資料、天氣、兩支手機連動都不經過這裡。
 const CACHE = 'laoda-v1', PAGE = 'index.html';
-const SHELL = [PAGE, 'art.js?v=6', 'manifest.json?v=6', 'fx.js?v=2', 'sync.js?v=2', 'crew2.jpg', 'sky-mask.png', 'couple.jpg?v=3', 'starlux-mark.png', 'starlux-word.png', 'starlux-logo.png',
+const SHELL = [PAGE, 'art.js?v=6', 'manifest.json?v=6', 'fx.js?v=2', 'sync.js?v=2', 'crew2.jpg', 'sky-mask.png', 'couple.jpg?v=3', 'ava-y.jpg', 'ava-s.jpg', 'starlux-mark.png', 'starlux-word.png', 'starlux-logo.png',
   'sophie-chibi-body.png?v=2', 'sophie-chibi-hand.png?v=2', 'sophie-chibi-spark.png?v=2'];
 
 self.addEventListener('install', e => {
