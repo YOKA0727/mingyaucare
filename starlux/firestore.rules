@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /pair/{id} {
+      allow get, delete: if id.size() == 43;
+      allow create, update: if id.size() == 43
+        && request.resource.data.keys().hasOnly(['c'])
+        && request.resource.data.c is string
+        && request.resource.data.c.size() < 300000;
+    }
+  }
+}

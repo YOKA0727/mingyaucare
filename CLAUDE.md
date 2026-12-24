@@ -42,10 +42,18 @@
 - 會變的天空與落地慶祝在 `starlux/fx.js`（只管畫面），她在哪裡、幾點、天氣由 `index.html` 的 `herNow()`、`renderSky()` 決定。天色靠 `sky-mask.png` 疊在 `crew2.jpg` 上，**換主圖時遮罩和 `fx.js` 裡 Sophie 的輪廓（`HER`）要一起重做**。
 - 落地慶祝只在機場公布已抵達（或座標已在桃園地面）時放，不用時間猜；每班自動放一次，記在 `jx.cheer`。
 
+### 兩支手機連動（`starlux/sync.js`）
+
+- YOKA 和 Sophie 共同編輯同一份月曆（Sophie 同意，2026-12-24）。只同步飛班、休假、待命，其他設定不傳。
+- 用 YOKA 的 Firebase 免費方案（Firestore）。內容在手機上加密（AES-GCM）才上傳，鑰匙只在配對碼裡。**專案 ID 和配對碼都不寫進程式碼，配對碼不要在聊天裡索取。**
+- 安全規則在 `starlux/firestore.rules`，要貼到 Firebase 控制台發布才有效；改了檔案要請 YOKA 重貼。
+- 每天各記一個最後修改時間，同一天後改的算數。`bk`（回台日）是自動算的，不算改動。
+- 手機標記整個不見時，改從雲端拿回，不會當成全部刪除。
+
 ### 程式重點
 
 - `starlux/sw.js` 讓 App 沒網路也能開。網頁和 `.js` 先抓最新的，連不上才用上次存的，所以平常改版不用動它。**AirLabs 網址含 Key，不能放進快取。**
-- Sophie 的標記只存在手機（`localStorage` 的 `jx.settings`）。備份檔不含 API Key，還原時要檢查格式。
+- Sophie 的標記存在手機（`localStorage` 的 `jx.settings`）；只有開啟「兩支手機連動」才會加密後上傳。備份檔不含 API Key，還原時要檢查格式。
 - 回程可以自己選，存在 `her[日期].ret`；沒選就自動判斷。
 - 手動編輯班表：月曆「編輯班表」→ 點日期（`edDlg`，程式在 `edLoad`／`edInfo`／`edRet`／`edSave`）。班號查得到就自動帶航點和時間；查不到可以自己填，時間存在 `her[日期].t`，**機場公布後以機場資料為準**。
 - `makeRow()` 是一班去程配回程，`findOut()` 只找某天的某一班；月曆用這兩個，不要每天都跑整張 `buildBoard()`。
