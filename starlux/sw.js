@@ -3,7 +3,7 @@
 // 圖片、字型：先用存好的，背景更新。
 // 航班資料、AirLabs、天氣都不經過這裡（AirLabs 網址含 Key，不能存進快取）。
 const CACHE = 'laoda-v1', PAGE = 'index.html';
-const SHELL = [PAGE, 'art.js?v=6', 'manifest.json?v=5', 'crew2.jpg', 'couple.jpg?v=2', 'starlux-mark.png', 'starlux-word.png', 'starlux-logo.png',
+const SHELL = [PAGE, 'art.js?v=6', 'manifest.json?v=5', 'fx.js?v=1', 'crew2.jpg', 'sky-mask.png', 'couple.jpg?v=2', 'starlux-mark.png', 'starlux-word.png', 'starlux-logo.png',
   'sophie-chibi-body.png?v=2', 'sophie-chibi-hand.png?v=2', 'sophie-chibi-spark.png?v=2'];
 
 self.addEventListener('install', e => {
