@@ -54,7 +54,9 @@ button{font-family:inherit;color:inherit}
 .iconbtn.gs{background:var(--gold-s)}
 
 /* 主視覺 */
-.hero .crew{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;object-position:50% 50%;border-bottom:var(--soft)}
+.scene{position:relative;overflow:hidden;aspect-ratio:1/1;isolation:isolate;border-bottom:var(--soft)}
+.scene .stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1/1}
+.hero .crew{display:block;width:100%;height:100%;object-fit:cover}
 .hero .band{padding:10px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hero .who{display:flex;align-items:center;gap:10px;min-width:0}
 .hero .ava{width:46px;height:46px;border-radius:50%;border:var(--btn);object-fit:cover;object-position:50% 20%;flex:0 0 auto}
@@ -62,8 +64,9 @@ button{font-family:inherit;color:inherit}
 .hero .names .h{color:var(--copper-t)}
 
 /* 有飛班的日子：主圖縮成橫幅，倒數才會在第一眼；點橫幅可以看完整大圖 */
-.duty:not(.herobig) .hero .crew{aspect-ratio:2.7/1;object-position:50% 22%}
-.duty .hero .crew{cursor:pointer}
+.duty:not(.herobig) .scene{aspect-ratio:2.7/1}
+.duty:not(.herobig) .scene .stage{top:-37.4%}
+.duty .scene{cursor:pointer}
 .duty:not(.herobig) .hero .band{padding:7px 12px 8px}
 .duty:not(.herobig) .hero .ava{width:34px;height:34px}
 .duty:not(.herobig) .hero .names{font-size:17px}
@@ -409,7 +412,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
     </div>
   </div>
   <div class="card hero">
-    <img class="crew" src="crew2.jpg" alt="星宇空服員插畫" width="1080" height="1080">
+    <div class="scene" id="scene"><div class="stage"><img class="crew" src="crew2.jpg" alt="星宇空服員插畫" width="1080" height="1080"><div class="sk" id="sky" aria-hidden="true"></div></div><span class="sk-lab" id="skyLab" hidden></span></div>
     <div class="band">
       <div class="who"><img class="ava" src="couple.jpg?v=2" alt="YOKA 與 Sophie"><div class="names">YOKA <span class="h">&amp;</span> Sophie <span class="h">♥</span></div></div>
       <span class="pill copper">✦ 上班順飛</span>
@@ -517,6 +520,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 </dialog>
 
 <script src="art.js?v=6"></script>
+<script src="fx.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -1206,6 +1210,7 @@ function bigCount(ms){
 }
 // 航點座標（城市天氣用，約略位置）
 const COORD = {
+  TPE:[25.08,121.23],
   LAX:[33.94,-118.41], SFO:[37.62,-122.38], SEA:[47.45,-122.31], SYD:[-33.95,151.18], AKL:[-37.01,174.79], ONT:[34.06,-117.60], PHX:[33.43,-112.01], GUM:[13.48,144.80],
   PRG:[50.10,14.26], NRT:[35.77,140.39], HND:[35.55,139.78], CTS:[42.78,141.69], KIX:[34.43,135.24], UKB:[34.63,135.22],
   NGO:[34.86,136.81], FUK:[33.59,130.45], OKA:[26.20,127.65], MMY:[24.78,125.30], SHI:[24.83,125.14], SDJ:[38.14,140.92],
@@ -1357,7 +1362,7 @@ function herCard(t){
         ${rows}
         ${!m0Done && r && isGuess(r.r) ? '<div class="fp-note" style="margin:6px 2px 0">回程是推估的，機場公布後會自動換成正式時間</div>' : ''}
         ${showLc ? localCard(x.dest, now) : ''}
-        <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button>${m0Done ? '' : retPicker(k, x)}<a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
+        <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button>${!m0Done ? retPicker(k, x) : FX && landedInfo(t, now) ? `<button type="button" class="pill" data-cheer="${k}">再慶祝一次 ♥</button>` : ''}<a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
       </div>
     </div>`;
 }
@@ -1414,6 +1419,56 @@ function herCalendar(trips, tk){
     </div><span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span></div>
   </div>`;
 }
+/* ---------- 會變的天空：主圖跟著她那邊的時間和天氣 ---------- */
+const FX = window.LaodaFx;   // fx.js 沒載到時，其他功能照常
+let skyTrip = null;
+function midPoint(a, b, p){   // 地球表面兩點之間（跨太平洋也對）
+  const R = Math.PI/180, v = ([la, lo]) => [Math.cos(la*R)*Math.cos(lo*R), Math.cos(la*R)*Math.sin(lo*R), Math.sin(la*R)], A = v(a), B = v(b);
+  const w = Math.acos(Math.min(1, A[0]*B[0]+A[1]*B[1]+A[2]*B[2])) || 1e-6, f = Math.sin((1-p)*w)/Math.sin(w), g = Math.sin(p*w)/Math.sin(w), c = A.map((x, i) => x*f + B[i]*g);
+  return [Math.asin(c[2])/R, Math.atan2(c[1], c[0])/R];
+}
+// 她現在在哪：台北、飛行途中，或外站
+function herNow(now){
+  const home = {at:HOME_COORD, code:HOME, label:'台北'}, t = skyTrip, C = t && COORD[t.x.dest];
+  if (!C) return home;
+  const m = herTimes(t), place = nameOf(t.x.dest), there = {at:C, code:t.x.dest, label:place};
+  const air = (a, b, tk, from, to, label) => ({at:midPoint(a, b, Math.min(1, Math.max(0, tk && !tk.taxi ? tk.p : (now - from)/(to - from)))), air:true, label});
+  if (m.oc || m.wait || now < m.dep) return home;
+  if (m.arr && now < m.arr) return air(HOME_COORD, C, m.ot, m.dep, m.arr, `飛往${place}途中`);
+  if (!t.ret || m.rdep == null || m.rc || now < m.rdep) return there;
+  return m.rarr && now < m.rarr ? air(C, HOME_COORD, m.rt, m.rdep, m.rarr, '飛回台北途中') : home;
+}
+function renderSky(){
+  if (!FX) return;
+  const now = Date.now(), p = herNow(now), phase = FX.phaseOf(p.at[0], p.at[1], now), w = p.air ? null : wxFor(p.code);
+  FX.sky($('sky'), {phase, wx: w ? FX.wxKind(w.c) : '', air: !!p.air});
+  $('skyLab').hidden = false;
+  $('skyLab').textContent = (p.air ? '✈︎ ' : '') + p.label + '・' + FX.PHASE_ZH[phase] + (w && wxLabel(w.c)[1] ? '・' + wxLabel(w.c)[1] : '');
+}
+if (FX && window.IntersectionObserver) new IntersectionObserver(es => $('sky')?.classList.toggle('off', !es[0].isIntersecting)).observe($('scene'));   // 滑走就暫停，省電
+
+/* ---------- 落地慶祝 ---------- */
+// 機場公布已抵達（或座標已在桃園地面）才算落地，不用時間猜。12 小時內第一次打開會放一次
+function landedInfo(t, now){
+  if (!t || t.missing || !t.ret) return null;
+  const m = herTimes(t), s = liveFor(t.ret.r, t.ret.depMs);
+  if (m.oc || m.rc || !m.rarr || now < m.rarr || !((s && s.status === 'landed') || (m.rt && m.rt.landed && !m.rt.guess))) return null;
+  return {t, s, at:m.rarr, key:t.k + '|' + fno(t.ret.r)};
+}
+function playCheer(i){
+  const T = terminalOf(i.t.ret.r, i.s, 'arr');
+  FX.cheer({title:`${HER} 平安落地 ♥`, line:`${tmHtml(esc(fno(i.t.ret.r)))}・${tmHtml(fmt(partsIn(TPE_TZ, i.at)))} 抵達桃園${T ? ' ' + esc(termLabel(T.t)) : ''}<br>記得去接她`, plane:FP_PLANE});
+}
+function cheerCheck(){
+  if (!FX || (!routes && !tpe) || document.visibilityState !== 'visible' || document.querySelector('dialog[open]')) return;
+  const now = Date.now(), seen = store.get('cheer', '');
+  for (const k of Object.keys(settings.her).sort().reverse()){
+    const o = offsetOfKey(k); if (o > 0) continue; if (o < -10) break;
+    const i = landedInfo(herTrip(k), now); if (!i) continue;
+    if (now - i.at < 12*3600e3 && i.key !== seen){ store.set('cheer', i.key); playCheer(i); }
+    break;
+  }
+}
 let moreOpen = false;
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('sf-more')) moreOpen = e.target.open; }, true);
 function herNotice(){
@@ -1421,6 +1476,7 @@ function herNotice(){
   const trips = Object.keys(settings.her).sort().map(herTrip).filter(Boolean);
   const cur = trips.filter(t => tripNow(t, now, tk));
   document.body.classList.toggle('duty', cur.some(t => !t.missing));
+  skyTrip = cur.filter(t => !t.missing && now >= t.x.depMs - 3600e3).pop() || null;
   const later = trips.filter(t => !cur.includes(t) && t.k > tk);
   const head = `<div class="sf-title"><span class="hand">Sophie's flight</span><span class="q">今天飛哪裡呢？</span></div>`;
   let out = cur.map(herCard).join('');
@@ -1442,6 +1498,7 @@ function renderHerOnly(){
   if ((!routes && !tpe) || picking()) return;
   if ($('herBox').innerHTML) $('herBox').innerHTML = herNotice();
   if ($('herDlg').open && $('herDlg').dataset.k){ const t = herTrip($('herDlg').dataset.k); if (t) $('herDlgBody').innerHTML = herCard(t); }
+  renderSky();
 }
 function openHerDay(k){
   const t = herTrip(k);
@@ -1512,7 +1569,8 @@ let composing = false;   // 注音／拼音組字中
 let pickAt = 0;          // 回程選單打開的時間
 // 選單開著時不重畫，不然選到一半會被關掉（最多等兩分鐘）
 const picking = () => pickAt && Date.now() - pickAt < 120e3 && document.activeElement && document.activeElement.matches('select[data-hret]');
-function render(){
+function render(){ draw(); renderSky(); cheerCheck(); }
+function draw(){
   if (composing || picking()) return;   // 重畫會換掉輸入框，打到一半的注音會消失
   const act = document.activeElement, sel = act && act.id === 'search' ? [act.selectionStart, act.selectionEnd] : null;
   renderTabs();
@@ -1651,6 +1709,7 @@ function render(){
     tpe ? (board.exact ? `這天的班次來自桃園國際機場開放資料（${tpeTime()}）` : '這天超出桃園機場資料範圍（只到明天），班次來自 AirLabs 班表' + (board.guess ? '，標「推估」的是依機場近期紀錄補上' : '')) : '',
     tpe ? '「約」是用飛行時間換算的外站當地時間' : '',
     pos ? '飛機位置來自 <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>（ODbL）與 <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' : '',
+    '天氣來自 <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>',
     routes ? `AirLabs 班表更新於 ${new Date(routes.fetchedAt).toLocaleString('zh-TW',{timeZone:TPE_TZ})}` : ''].filter(Boolean).join('。');
   html += `<p class="foot" style="margin-top:16px">資料來源：${srcNote}${live?'；即時狀態更新於 '+new Date(live.fetchedAt).toLocaleTimeString('zh-TW',{timeZone:TPE_TZ,hour:'2-digit',minute:'2-digit'}):''}。即時狀態只涵蓋接近起降時間的航班，其他顯示「表定」。正式資訊請以星宇航空官網／App 為準。</p>${FOOT}`;
   main.innerHTML = html;
@@ -1703,6 +1762,8 @@ document.addEventListener('click', e => {
     else if (hb.dataset.hcal){ openCalDialog(hb.dataset.hcal); }
     return;
   }
+  const ch = e.target.closest('[data-cheer]');
+  if (ch){ const i = landedInfo(herTrip(ch.dataset.cheer), Date.now()); if ($('herDlg').open) $('herDlg').close(); if (i) playCheer(i); return; }
   const oe = e.target.closest('[data-offedit]');
   if (oe){ offEdit = offEdit ? null : 'off'; renderHerOnly(); return; }
   const br = e.target.closest('[data-brush]');
@@ -1722,7 +1783,7 @@ document.addEventListener('click', e => {
     saveSettings(); render();
   }
 });
-document.querySelector('.hero .crew').onclick = () => { if (document.body.classList.contains('duty')) document.body.classList.toggle('herobig'); };
+$('scene').onclick = () => { if (document.body.classList.contains('duty')) document.body.classList.toggle('herobig'); };
 $('refreshBtn').onclick = async () => { const b = $('refreshBtn'); b.classList.add('busy'); try { await Promise.all([refresh(true, false), new Promise(ok => setTimeout(ok, 700))]); } finally { b.classList.remove('busy'); } };
 
 function openSettings(){
