@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>老大航班</title>
+<title>Crew &amp; Me</title>
 <meta name="description" content="星宇航空台北出發與回程班機的每日通知中心">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFFCF6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="老大航班">
-<link rel="manifest" href="manifest.json?v=5">
+<meta name="apple-mobile-web-app-title" content="Crew &amp; Me">
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Michroma&family=Gochi+Hand&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="512x512" href="laoda-sq-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="laoda-sq-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="crew-me-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="crew-me-180.png">
 <style>
 /* 日系繪本風 × 星宇色系：和紙白底、大圓角、平塗。粗框（--line）只給 Sophie 的登機票和信封，其他一律細線，主角才明顯 */
 :root{
@@ -52,6 +52,9 @@ button{font-family:inherit;color:inherit}
 .brand .bw{height:11px;display:block;margin-top:5px}
 .iconbtn{width:44px;height:44px;border:var(--btn);border-radius:50%;background:var(--paper);font-size:18px;display:grid;place-items:center;cursor:pointer}
 .iconbtn.gs{background:var(--gold-s)}
+.iconbtn[hidden],.badge[hidden]{display:none}.tools{display:flex;gap:8px}#msgBtn{position:relative}
+.badge{position:absolute;top:-6px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--coral);border:1.5px solid var(--paper);font:400 12px/18px var(--num);text-align:center}
+@media (max-width:359px){.tools{gap:5px}.brand{gap:6px}.brand .bm{height:30px}.brand .bt{font-size:17px}}
 
 /* 主視覺 */
 .scene{position:relative;overflow:hidden;aspect-ratio:1/1;isolation:isolate;border-bottom:var(--soft)}
@@ -71,6 +74,9 @@ button{font-family:inherit;color:inherit}
 .duty:not(.herobig) .hero .ava{width:34px;height:34px}
 .duty:not(.herobig) .hero .names{font-size:17px}
 .duty:not(.herobig) .hero .band .pill{min-height:28px;padding:3px 11px;font-size:13px}
+/* 窄螢幕：名字和「上班順飛」不要互相蓋到 */
+@media (max-width:379px){.hero .names{font-size:17px}.hero .who{gap:7px}.hero .ava{width:42px;height:42px}}
+@media (max-width:359px){.hero .band{flex-wrap:wrap}.duty:not(.herobig) .hero .names{font-size:15px}.duty:not(.herobig) .hero .who{gap:7px}}
 .duty:not(.herobig) .hero{margin-bottom:12px}
 
 /* Sophie's flight：登機票＋信封 */
@@ -137,7 +143,7 @@ button{font-family:inherit;color:inherit}
 @keyframes fpPuff{0%{opacity:0;transform:translate(8px,0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translate(-22px,-3px) scale(1.25)}}
 @keyframes fpDrift{to{left:-40px}}
 @keyframes fpStar{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(15deg)}}
-@media (prefers-reduced-motion:reduce){.fp *{animation:none!important}.fp-cloud.a{left:20%}.fp-cloud.b{left:70%}}
+.still .fp *{animation:none!important}.still .fp-cloud.a{left:20%}.still .fp-cloud.b{left:70%}
 .count .big{font-size:27px;color:var(--copper-t);line-height:1.3}
 .count .big i{font-style:normal;font-size:15px}
 .count .big.done{font-size:20px}
@@ -179,7 +185,7 @@ button.cd{cursor:pointer}
 @keyframes csWave{0%,64%,100%{transform:rotate(0)} 10%{transform:rotate(24deg)} 21%{transform:rotate(-12deg)} 32%{transform:rotate(24deg)} 43%{transform:rotate(-10deg)} 54%{transform:rotate(10deg)}}
 @keyframes csSpark{0%,64%,100%{opacity:.45;transform:scale(.9)} 10%,32%{opacity:1;transform:scale(1.12)} 21%,43%{opacity:.65;transform:scale(.98)}}
 @keyframes csBob{0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-2px) rotate(-1.2deg)}}
-@media (prefers-reduced-motion:reduce){.cal-sophie,.cal-sophie img{animation:none}}
+.still .cal-sophie,.still .cal-sophie img{animation:none}
 .calfoot.lift .cal-sophie{margin-top:-52px}
 .cal-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:4px}
 .cal-leg .sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--copper)}
@@ -369,7 +375,32 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
 .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}.listhead .group-title{margin:0}.listhead .gtools{margin:0;gap:8px}
 .sub .nw,.lc .lab,.lc-t .d{white-space:nowrap}
 @media (max-width:379px){.vlinks a{padding:0 10px}.vl-n{min-width:56px;font-size:12px;letter-spacing:-.6px}.lc-t{font-size:19px}.lc-w{gap:3px}}
-.modlg{padding-bottom:0}.modlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--paper);margin:-18px 0 0;padding:14px 0 8px}
+.av{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:var(--btn);background:var(--card) url(couple.jpg?v=2) no-repeat;background-size:178.6% auto}.av.s{background-position:13.6% 40.3%}.av.y{background-position:100% 3.9%}
+.mb{display:block;width:100%;position:relative;margin:26px 0 14px;padding:18px 14px 12px;text-align:left;background:#FFF8E7;border:var(--soft);border-radius:6px 18px 18px 18px;cursor:pointer;font-size:15px}
+.mb::before{content:'';position:absolute;top:-10px;left:22px;width:86px;height:21px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.45) 0 5px,transparent 5px 11px),var(--mizu);transform:rotate(-3deg);border-radius:2px;opacity:.92}
+.mb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.mb-h .new{background:var(--coral);border-radius:999px;padding:3px 11px;font-size:13px}
+.mb-m{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.mb-m .t{min-width:0;flex:1}
+.mb-m .x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.5;overflow-wrap:anywhere}
+.mb-m .w,.m .w{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.mb-m.un .x::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#E07F72;margin-right:6px;vertical-align:1px}
+.mb-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:var(--dash);color:var(--copper-t);font-size:14px}
+.msgdlg textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);border:var(--btn);border-radius:14px;padding:9px 12px;background:var(--card);resize:none}
+.msgdlg textarea::placeholder{color:var(--muted)}
+.msgrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.msgrow .btn{margin-top:8px}.msgrow span{font-size:13px;color:var(--muted)}
+.md{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:18px 0 4px}.md::before,.md::after{content:'';flex:1;border-top:var(--dash)}
+.m{display:flex;gap:8px;align-items:flex-start;margin:10px 0}.m.me{flex-direction:row-reverse}
+.m .b{min-width:0;max-width:78%}
+.m .x{display:block;width:fit-content;max-width:100%;text-align:left;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:var(--soft);border-radius:5px 18px 18px 18px;padding:8px 13px;min-height:44px}
+.m.me .x{margin-left:auto;background:var(--copper-s);border-radius:18px 5px 18px 18px;cursor:pointer}
+.m .w{padding:0 4px;margin-top:3px}.m.me .w{text-align:right}.m .w b{font-weight:400;color:var(--ink)}.m .w .new{background:var(--coral);border-radius:999px;padding:1px 8px;margin-left:6px;color:var(--ink)}
+.m .pill{margin-top:6px}.m.me .b{display:flex;flex-direction:column;align-items:flex-end}
+.m.in{animation:rise .3s cubic-bezier(.2,.7,.3,1)}
+.whopick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.whopick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:var(--btn);border-radius:18px;background:var(--card);font-size:17px;cursor:pointer}.whopick .av{width:74px;height:74px}
+.lnk{background:none;border:0;padding:12px 10px;margin:-12px -4px;font:inherit;color:var(--copper-t);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.msgdlg .edhead h2{flex:1;padding-left:44px;text-align:center}
+.modlg{padding-bottom:0}.modlg .edhead,.msgdlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--paper);margin:-18px 0 0;padding:14px 0 8px}
 .solo .calnav,.solo #edNext{display:none}.solo .edhead{justify-content:center}
 .mo{display:grid;grid-template-columns:52px 1fr 60px 60px;gap:0 8px;align-items:center;padding:6px 0;border-bottom:var(--dash)}
 .mo:last-child{border-bottom:0}
@@ -430,7 +461,8 @@ button:active,a.pill:active,.vlinks a:active,.gcal:active,.retbtn:active{transfo
 .go-n{animation:slideN .28s cubic-bezier(.2,.7,.3,1)}.go-p{animation:slideP .28s cubic-bezier(.2,.7,.3,1)}
 details.pop>:not(summary){animation:drop .24s ease-out}
 dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
-@media (prefers-reduced-motion:reduce){.go-n,.go-p,details.pop>*,dialog[open],.iconbtn.busy svg{animation:none!important}button:active,a.pill:active{transform:none}}
+/* 動畫由「設定 → 動畫效果」決定（預設開，不看手機的「減少動態效果」），關掉時 <html> 會加上 still */
+.still :is(.go-n,.go-p,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
 </style>
 </head>
 <body>
@@ -439,9 +471,10 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
   <div class="top">
     <div class="brand">
       <img class="bm" src="starlux-mark.png" alt="">
-      <div><div class="bt">老大航班</div><img class="bw" src="starlux-word.png" alt="STARLUX"></div>
+      <div><div class="bt">Crew &amp; Me</div><img class="bw" src="starlux-word.png" alt="STARLUX"></div>
     </div>
-    <div style="display:flex;gap:8px">
+    <div class="tools">
+      <button class="iconbtn" id="msgBtn" title="留言板" aria-label="留言板" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 4h10.8A2.8 2.8 0 0 1 20.200 6.800v6.600a2.800 2.800 0 0 1-2.800 2.800H11.500L7.200 20v-3.800H6.600a2.800 2.800 0 0 1-2.800-2.800V6.800A2.800 2.800 0 0 1 6.600 4z"/><path d="M12 13.100c-1.700-1.200-2.900-2.200-2.900-3.500a1.500 1.500 0 0 1 2.900-.6 1.500 1.500 0 0 1 2.900.6c0 1.300-1.200 2.300-2.900 3.500z" fill="#E07F72" stroke="none"/></svg><span class="badge" id="msgNum" hidden></span></button>
       <button class="iconbtn" id="refreshBtn" title="重新整理" aria-label="重新整理"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 17.6 17.7"/><path d="M20.4 5.6v5.9h-5.9"/></svg></button>
       <button class="iconbtn gs" id="settingsBtn" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.7" cy="7" r="2.7"/><circle cx="8.2" cy="17" r="2.7"/></svg></button>
     </div>
@@ -467,7 +500,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 <dialog id="settingsDlg">
   <form class="dlg" method="dialog" id="settingsForm" novalidate>
     <h2>設定</h2>
-    <div class="note">設定只存在這支手機。只有開啟「兩支手機連動」時，飛班、休假、待命會加密後上傳。</div>
+    <div class="note">設定只存在這支手機。只有開啟「兩支手機連動」時，飛班、休假、待命和留言會加密後上傳。</div>
 
     <label class="f">備份與還原</label>
     <div class="note">Sophie 的飛班、休假、待命存在這支手機。換手機、刪掉主畫面圖示前先備份。</div>
@@ -499,6 +532,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
     <input type="number" id="turnMin" min="10" max="600" step="5">
     </details>
 
+    <label class="f"><input type="checkbox" id="animOn"> 動畫效果（揮手、飛機、天空、落地慶祝）</label>
     <label class="f"><input type="checkbox" id="autoRefresh"> App 開著時每 15 分鐘更新 AirLabs 狀態（會消耗 API 次數；機場資料會自動更新，不用勾）</label>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -543,6 +577,17 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
   </div>
 </dialog>
 
+<dialog id="msgDlg">
+  <div class="dlg msgdlg">
+    <div class="edhead"><h2>留言板</h2><button type="button" class="iconbtn" id="msgClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="msgWho"></div>
+    <form id="msgForm"><textarea id="msgText" rows="2" maxlength="200" aria-label="留言內容"></textarea><div class="msgrow"><span id="msgLeft"></span><button class="btn" type="submit" id="msgSend">留言</button></div></form>
+    <div id="msgErr" class="errbox" role="alert"></div>
+    <div id="msgList"></div>
+    <div class="note" id="msgFoot" style="margin-top:16px"></div>
+  </div>
+</dialog>
+
 <dialog id="moDlg">
   <div class="dlg modlg">
     <div class="edhead"><button type="button" class="calnav" data-mogo="-1" aria-label="上個月">‹</button><h2 id="moTitle"></h2><button type="button" class="calnav" data-mogo="1" aria-label="下個月">›</button></div>
@@ -584,8 +629,8 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 </dialog>
 
 <script src="art.js?v=6"></script>
-<script src="fx.js?v=1"></script>
-<script src="sync.js?v=1"></script>
+<script src="fx.js?v=2"></script>
+<script src="sync.js?v=2"></script>
 <script>
 (() => {
 'use strict';
@@ -650,6 +695,8 @@ if (!settings.sby || typeof settings.sby !== 'object') settings.sby = {};
 { const tp0 = partsIn('Asia/Taipei', Date.now()), today0 = Date.UTC(tp0.y, tp0.m-1, tp0.d);
   for (const o of [settings.her, settings.off, settings.sby]) for (const k of Object.keys(o)){ const [y,m,d] = k.split('-').map(Number); if (Date.UTC(y,m-1,d) < today0 - 400*86400e3) delete o[k]; } }
 const SYNC = window.LaodaSync;   // 兩支手機連動；sync.js 沒載到時，其他功能照常
+const setAnim = () => document.documentElement.classList.toggle('still', settings.anim === false);
+setAnim();
 const saveSettings = () => { store.set('settings', settings); if (SYNC) SYNC.touched(); };
 
 let dayOffset = 0;          // 0=今天 1=明天 ...
@@ -1573,7 +1620,7 @@ function herNotice(){
   // 有標記但從沒備份、或超過 30 天沒備份時提醒
   const marks = trips.length + Object.keys(settings.off).length + Object.keys(settings.sby).length, bakAt = store.get('bak', 0);
   const tip = marks && now - bakAt > 30*86400e3 ? `<div class="baktip"><span>標記只存在這支手機，${bakAt ? '超過 30 天沒備份了' : '還沒備份過'}</span><button type="button" class="pill sm" data-bak="1">備份</button></div>` : '';
-  return head + out + herCalendar(trips, tk) + (SYNC && SYNC.state() ? `<div class="baktip"><span id="syncLine" role="status">${esc(syncText())}</span><button type="button" class="pill sm" data-sync="1">連動</button></div>` : tip) + more;
+  return head + out + msgCard() + herCalendar(trips, tk) + (SYNC && SYNC.state() ? `<div class="baktip"><span id="syncLine" role="status">${esc(syncText())}</span><button type="button" class="pill sm" data-sync="1">連動</button></div>` : tip) + more;
 }
 // 只重畫 Sophie 區塊（天氣回來時用，不動下方航班列表）
 function renderHerOnly(){
@@ -2083,6 +2130,7 @@ document.addEventListener('click', e => {
   }
   const ch = e.target.closest('[data-cheer]');
   if (ch){ const i = landedInfo(herTrip(ch.dataset.cheer), Date.now()); if ($('herDlg').open) $('herDlg').close(); if (i) playCheer(i); return; }
+  if (e.target.closest('[data-msg]')){ openMsg(); return; }
   if (e.target.closest('[data-month]')){ openMonth(); return; }
   const oe = e.target.closest('[data-offedit]');
   if (oe){ offEdit = offEdit ? null : 'fly'; renderHerOnly(); return; }
@@ -2114,6 +2162,7 @@ function openSettings(){
   $('layoverH').value = settings.layoverH;
   $('turnMin').value = settings.turnMin;
   $('autoRefresh').checked = !!settings.autoRefresh;
+  $('animOn').checked = settings.anim !== false;
   $('remindMin').value = settings.remindMin;
   $('turnMaxH').value = settings.turnMaxH;
   $('dutySureH').value = settings.dutySureH;
@@ -2137,6 +2186,7 @@ $('settingsForm').addEventListener('submit', e => {
     settings.layoverH = Math.max(1, +$('layoverH').value || 10);
     settings.turnMin = Math.max(10, +$('turnMin').value || 40);
     settings.autoRefresh = $('autoRefresh').checked;
+    settings.anim = $('animOn').checked; setAnim();
     settings.remindMin = Math.max(0, +$('remindMin').value || 0);
     settings.turnMaxH = Math.max(1, +$('turnMaxH').value || 3);
     settings.dutySureH = Math.max(4, +$('dutySureH').value || 11);
@@ -2206,6 +2256,69 @@ function bakRead(text){
 }
 $('bakBtn').onclick = openBak;
 
+/* ---------- 留言板（跟著兩支手機連動一起加密同步） ---------- */
+// jx.msg：{me:這支手機是誰, list:[{i:編號, w:誰, t:時間, x:內容, d:已刪除, p:還沒送出}], un:[還沒看的編號]}。Y＝YOKA、S＝Sophie
+const MSG = Object.assign({me:'', list:[], un:[]}, store.get('msg', {}));
+const WHO = {Y:'YOKA', S:'Sophie'};
+MSG.list = Array.isArray(MSG.list) ? MSG.list.filter(m => m && m.i && WHO[m.w] && m.t > 0) : []; if (!Array.isArray(MSG.un)) MSG.un = []; if (!WHO[MSG.me]) MSG.me = '';
+let msgNew = new Set(), msgIn = new Set(), msgSel = '';   // msgNew：這次打開時還沒看過的、msgSel：點選準備刪除的
+const msgSave = () => store.set('msg', MSG);
+const msgOn = () => !!(SYNC && SYNC.state() && SYNC.state().on);
+const msgAll = () => MSG.list.filter(m => !m.d).reverse();   // 新的在前
+const msgTo = () => MSG.me ? WHO[MSG.me === 'Y' ? 'S' : 'Y'] : '對方';
+const msgDay = k => k === todayKey() ? '今天' : k === keyAdd(todayKey(), -1) ? '昨天' : (k.slice(0,4) !== todayKey().slice(0,4) ? k.slice(0,4) + '/' : '') + keyLabel(k).replace(/（.*/, '');
+const msgTime = t => tmHtml(fmt(partsIn(TPE_TZ, t)));
+function msgCard(){
+  const list = msgAll(); if (!msgOn() && !list.length) return '';
+  const un = MSG.un.length;
+  return `<button type="button" class="mb" data-msg="1"><span class="mb-h">留言板${un ? `<span class="new">${un} 則新留言</span>` : ''}</span>${
+    list.slice(0, 2).map(m => `<span class="mb-m${MSG.un.includes(m.i) ? ' un' : ''}"><span class="av ${m.w === 'Y' ? 'y' : 's'}"></span><span class="t"><span class="x">${esc(m.x)}</span><span class="w">${WHO[m.w]}・${msgDay(tpeKey(m.t))} ${msgTime(m.t)}</span></span></span>`).join('')
+    || `<span class="mb-m"><span class="t">還沒有留言，寫第一句話給${MSG.me ? ' ' + msgTo() : '對方'}吧 ♥</span></span>`}<span class="mb-f"><span>${list.length > 2 ? `看全部 ${list.length} 則` : '寫留言'}</span><span aria-hidden="true">›</span></span></button>`;
+}
+function msgBadge(){
+  const n = MSG.un.length; $('msgBtn').hidden = !msgOn() && !msgAll().length;
+  $('msgNum').hidden = !n; $('msgNum').textContent = n > 99 ? '99+' : n; $('msgBtn').setAttribute('aria-label', n ? `留言板，${n} 則新留言` : '留言板');
+}
+const msgPut = (id, h) => { const e = $(id); if (e.dataset.h !== h) e.innerHTML = e.dataset.h = h; };   // 內容沒變就不重畫，免得手指按到一半被換掉
+function msgDraw(){
+  const on = msgOn(), s = SYNC && SYNC.state(), pick = on && !MSG.me;
+  msgPut('msgWho', pick ? `<div class="note">第一次用，先選這支手機是誰的：</div><div class="whopick"><button type="button" data-me="Y"><span class="av y"></span>YOKA</button><button type="button" data-me="S"><span class="av s"></span>Sophie</button></div>` : on ? '' : '<div class="note">連動停止了，以前的留言都還在。重新連上才能再留言。</div>');
+  $('msgForm').hidden = !on || pick; $('msgText').placeholder = `寫一句話給 ${msgTo()}…`;
+  let day = '', h = '';
+  for (const m of msgAll()){
+    const k = tpeKey(m.t), me = m.w === MSG.me;
+    if (k !== day){ day = k; const d = msgDay(k), l = keyLabel(k); h += `<div class="md">${/^\d/.test(d) ? esc(d + l.slice(l.indexOf('（'))) : `${d}・${esc(l)}`}</div>`; }
+    h += `<div class="m ${me ? 'me' : 'you'}${msgIn.has(m.i) ? ' in' : ''}"><span class="av ${m.w === 'Y' ? 'y' : 's'}"></span><div class="b">${me && on ? `<button type="button" class="x" data-mi="${esc(m.i)}">${esc(m.x)}</button>` : `<div class="x">${esc(m.x)}</div>`}<div class="w"><b>${WHO[m.w]}</b> ${msgTime(m.t)}${m.p ? (s && s.err ? '・還沒送出' : '・傳送中…') : ''}${msgNew.has(m.i) ? '<span class="new">新</span>' : ''}</div>${me && on && msgSel === m.i ? `<button type="button" class="pill sm" data-mdel="${esc(m.i)}">刪除這則</button>` : ''}</div></div>`;
+  }
+  if (!h && on && !pick) h = '<div class="note" style="text-align:center;margin:22px 0 6px">還沒有留言 ♥</div>';
+  msgPut('msgList', h); msgIn.clear();
+  const away = Math.abs(new Date().getTimezoneOffset() + 480) > 1;   // 手機不在台灣時區，提醒時間是台北的
+  $('msgErr').textContent = s && s.err && MSG.list.some(m => m.p) ? `還沒送出：${s.err}` : '';
+  msgPut('msgFoot', pick || !on ? '' : `${away ? '<b>時間都是台北時間。</b>' : ''}點自己的留言可以刪除。${MSG.list.length > 280 ? '留言太多時，會自動拿掉最舊的。' : ''}<br>這支手機是 ${WHO[MSG.me]}・<button type="button" class="lnk" data-me="">更改</button>`);
+}
+function msgRefresh(){ msgBadge(); if ($('msgDlg').open) msgDraw(); renderHerOnly(); }
+function openMsg(){
+  msgNew = new Set(MSG.un); MSG.un = []; msgSave(); msgSel = ''; msgDraw(); msgBadge();
+  $('msgDlg').showModal(); $('msgDlg').querySelector('.dlg').scrollTop = 0; renderHerOnly(); if (SYNC) SYNC.run();
+}
+$('msgBtn').onclick = openMsg;
+$('msgClose').onclick = () => $('msgDlg').close();
+$('msgDlg').addEventListener('close', () => { msgNew.clear(); });
+const msgFit = () => { const t = $('msgText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 3, 180) + 'px'; };   // 輸入框跟著字數長高
+$('msgText').addEventListener('input', () => { msgFit(); const n = $('msgText').value.length; $('msgLeft').textContent = n > 150 ? `${n}／200 字` : ''; });
+$('msgText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('msgForm').requestSubmit(); });
+$('msgForm').addEventListener('submit', e => {
+  e.preventDefault(); const x = $('msgText').value.trim(); if (!x || !MSG.me || !SYNC.say(x, MSG.me)) return;
+  $('msgText').value = ''; $('msgLeft').textContent = ''; msgFit();
+});
+$('msgDlg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.me != null){ MSG.me = b.dataset.me; msgSave(); msgDraw(); renderHerOnly(); }
+  else if (b.dataset.mi){ msgSel = msgSel === b.dataset.mi ? '' : b.dataset.mi; msgDraw(); }
+  else if (b.dataset.mdel){ msgSel = ''; SYNC.unsay(b.dataset.mdel); }
+});
+setInterval(() => { if ($('msgDlg').open && document.visibilityState === 'visible' && msgOn()) SYNC.run(); }, 8e3);   // 開著留言板時勤一點看有沒有新的
+
 /* ---------- 兩支手機連動（同步本身在 sync.js） ---------- */
 function syncText(){
   const s = SYNC.state(); if (!s) return '';
@@ -2216,15 +2329,15 @@ function syncText(){
   return s.note ? `${s.note}・${at}` : `連動已開啟・${at} 同步`;
 }
 function syncDraw(){   // 整個視窗重畫（狀態改變時只改文字，見 syncStatus）
-  const s = SYNC.state(), on = s && s.on; $('syncErr').textContent = '';
+  const s = SYNC.state(), on = s && s.on; $('syncErr').textContent = ''; msgBadge();
   $('syncBody').dataset.on = on ? 1 : 0;
   $('syncBody').innerHTML = on ? `<div class="note" id="syncNow" role="status">${esc(syncText())}</div>
-    <div class="baksec"><b>讓另一支手機加入</b><div class="note">把配對碼傳給對方，貼到對方 App 的「設定 → 兩支手機連動」。拿到配對碼的人就能看到、修改這份月曆，<b>只傳給對方就好</b>。</div>
+    <div class="baksec"><b>讓另一支手機加入</b><div class="note">把配對碼傳給對方，貼到對方 App 的「設定 → 兩支手機連動」。拿到配對碼的人就能看到、修改這份月曆和留言，<b>只傳給對方就好</b>。</div>
       <button class="btn" type="button" data-sy="share">傳配對碼</button> <button class="btn ghost" type="button" data-sy="copy">複製</button></div>
     <details class="baksec"><summary>換配對碼或停止連動</summary>
       <div class="note">配對碼外流時換一組，舊的馬上失效，另一支手機要用新的重新加入。</div><button class="btn ghost" type="button" data-sy="rekey">換一組配對碼</button>
-      <div class="note" style="margin-top:14px">停止後，手機上的標記都會留著。</div><button class="btn ghost" type="button" data-sy="leave">只停這支手機</button> <button class="btn ghost" type="button" data-sy="wipe">停止並刪掉雲端資料</button></details>`
-  : `${s && s.gone ? '<div class="note"><b>另一支手機停止了連動。</b>這支手機的標記都還在。</div>' : ''}<div class="note">連上後，兩支手機共用同一份月曆：誰改了飛班、休假、待命，另一支打開 App 就會跟著變。內容在手機上加密後才上傳，雲端看不到班表。</div>
+      <div class="note" style="margin-top:14px">停止後，手機上的標記和留言都會留著。</div><button class="btn ghost" type="button" data-sy="leave">只停這支手機</button> <button class="btn ghost" type="button" data-sy="wipe">停止並刪掉雲端資料</button></details>`
+  : `${s && s.gone ? '<div class="note"><b>另一支手機停止了連動。</b>這支手機的標記都還在。</div>' : ''}<div class="note">連上後，兩支手機共用同一份月曆：誰改了飛班、休假、待命，另一支打開 App 就會跟著變，還可以互相留言。內容在手機上加密後才上傳，雲端看不到。</div>
     <div class="baksec"><b>我有配對碼</b><textarea id="syCode" rows="3" placeholder="把收到的整段訊息貼在這裡" aria-label="配對碼" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn" type="button" data-sy="peek">連上</button><div id="syAsk"></div></div>
     <details class="baksec"><summary>建立新的連動（只要一支手機做一次）</summary><label class="f" for="syPid">Firebase 專案 ID</label><input type="text" id="syPid" placeholder="例：laoda-flights-1a2b3" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-sy="start">建立連動</button></details>`;
 }
@@ -2239,7 +2352,7 @@ async function syncDo(b){
   if (sure && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = sure; return; }
   $('syncErr').textContent = ''; const old = b.textContent; b.disabled = true;
   const share = async copy => {
-    const text = `老大航班配對碼。整段複製，貼到 App 的「設定 → 兩支手機連動」：\n${await SYNC.code()}`;
+    const text = `Crew & Me 配對碼。整段複製，貼到 App 的「設定 → 兩支手機連動」：\n${await SYNC.code()}`;
     if (!copy && navigator.share){ try { await navigator.share({text}); return; } catch(e){ if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); b.textContent = '已複製，貼給對方'; setTimeout(() => { b.textContent = old; }, 2500); }
     catch(e){ $('syncErr').textContent = '沒辦法複製，請長按選取：' + await SYNC.code(); }
@@ -2270,10 +2383,19 @@ const SYNC_HOST = {
   write(k, r){ for (const f of ['her','off','sby']) delete settings[f][k]; if (r && r.h) settings.her[k] = r.h; if (r && r.o) settings[r.o][k] = true; },
   fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
   changed(){ store.set('settings', settings); if ($('moDlg').open) moShow(true); const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
-  status: syncStatus,
+  status(){ syncStatus(); if ($('msgDlg').open) msgDraw(); msgBadge(); },
+  msgs: () => MSG.list,
+  // fresh：剛從另一支手機來的
+  setMsgs(list, fresh){
+    const gone = new Set(list.filter(m => m.d).map(m => m.i)), ids = fresh.filter(m => m.w !== MSG.me).map(m => m.i), seen = $('msgDlg').open && document.visibilityState === 'visible';
+    MSG.list.length < list.length && list.slice(-3).forEach(m => { if (!m.d && !MSG.list.some(o => o.i === m.i)) msgIn.add(m.i); });
+    MSG.list = list; MSG.un = MSG.un.filter(i => !gone.has(i)); if (seen) ids.forEach(i => msgNew.add(i)); else MSG.un.push(...ids);
+    msgSave(); msgRefresh();
+  },
+  sent(ids){ let n = 0; for (const m of MSG.list) if (m.p && ids.has(m.i)){ delete m.p; n++; } if (n){ msgSave(); if ($('msgDlg').open) msgDraw(); } },
 };
 $('bakSave').onclick = async () => {
-  const name = `laoda-backup-${todayKey()}.txt`, file = new File([bakText()], name, {type:'text/plain'});
+  const name = `crew-and-me-${todayKey()}.txt`, file = new File([bakText()], name, {type:'text/plain'});
   if (navigator.canShare && navigator.canShare({files:[file]})){
     try { await navigator.share({files:[file]}); bakDone('備份完成'); return; }
     catch(e){ if (e.name === 'AbortError') return; }   // 自己按取消
@@ -2327,6 +2449,7 @@ routes = store.get('routes', null);
 live = store.get('live', null);
 setupAuto();
 if (SYNC && window.crypto && crypto.subtle) SYNC.init(SYNC_HOST);
+msgBadge();
 render();
 refresh(false, false);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // 沒網路時也能打開

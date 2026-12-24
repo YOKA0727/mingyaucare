@@ -1,8 +1,8 @@
 # mingyaucare
 
-## 老大航班（`starlux/`）
+## Crew & Me（`starlux/`，2026-12-24 以前叫「老大航班」）
 
-這是 YOKA 自用的星宇航空航班 PWA，用來看 Sophie 的飛班。
+這是 YOKA 自用的星宇航空航班 PWA，用來看 Sophie 的飛班。名稱只用英文（YOKA 選的）。
 
 - **網址**：GitHub Pages `https://yoka0727.github.io/mingyaucare/starlux/`
 - **分支**：
@@ -40,15 +40,20 @@
 
 - 有飛班的日子主圖縮成橫幅（`body.duty`），點橫幅看大圖；倒數放在信封最上面。
 - 會變的天空與落地慶祝在 `starlux/fx.js`（只管畫面），她在哪裡、幾點、天氣由 `index.html` 的 `herNow()`、`renderSky()` 決定。天色靠 `sky-mask.png` 疊在 `crew2.jpg` 上，**換主圖時遮罩和 `fx.js` 裡 Sophie 的輪廓（`HER`）要一起重做**。
+- 動畫由「設定 → 動畫效果」決定（`settings.anim`，預設開），**不看手機的「減少動態效果」**（YOKA 2026-12-24 要求）。關掉時 `<html>` 有 `still`，新動畫的停用規則寫在 `.still` 底下。
+- App 圖示是 `crew-me-180.png`、`crew-me-512.png`（`crew2.jpg` 的完整縮圖，不裁切）。換圖示要用新檔名，並更新 `index.html`、`manifest.json` 的版號；iPhone 要刪掉重新加入主畫面才會變，**刪掉圖示會清掉手機裡的資料**，要先備份或連動。
 - 落地慶祝只在機場公布已抵達（或座標已在桃園地面）時放，不用時間猜；每班自動放一次，記在 `jx.cheer`。
 
 ### 兩支手機連動（`starlux/sync.js`）
 
-- YOKA 和 Sophie 共同編輯同一份月曆（Sophie 同意，2026-12-24）。只同步飛班、休假、待命，其他設定不傳。
+- YOKA 和 Sophie 共同編輯同一份月曆（Sophie 同意，2026-12-24）。只同步飛班、休假、待命和留言，其他設定不傳。
 - 用 YOKA 的 Firebase 免費方案（Firestore）。內容在手機上加密（AES-GCM）才上傳，鑰匙只在配對碼裡。**專案 ID 和配對碼都不寫進程式碼，配對碼不要在聊天裡索取。**
 - 安全規則在 `starlux/firestore.rules`，要貼到 Firebase 控制台發布才有效；改了檔案要請 YOKA 重貼。
 - 每天各記一個最後修改時間，同一天後改的算數。`bk`（回台日）是自動算的，不算改動。
-- 手機標記整個不見時，改從雲端拿回，不會當成全部刪除。
+- 手機標記或留言整個不見時，改從雲端拿回，不會當成全部刪除。
+- 加密用的 `laoda-flights`、`jx.` 開頭的存檔名稱都不要跟著改名，改了兩支手機會連不上、資料會不見。
+- 平常每 30 秒只問雲端版本（`head`），有變才下載；開著留言板時每 8 秒問一次。
+- 留言板（`msgDlg`，程式在 `msgCard`／`msgDraw`／`openMsg`）：留言存在 `jx.msg`，和月曆放在同一份加密內容裡，所以不用改安全規則。每則有自己的編號和時間，刪除會留記號（`d`）；最多約 300 則，超過拿掉最舊的（`trim`）。每支手機第一次用時選自己是 YOKA 還是 Sophie。**App 關著時不會跳通知。**
 
 ### 程式重點
 
