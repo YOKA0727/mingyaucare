@@ -325,6 +325,7 @@ button.cd{cursor:pointer}
 .adv summary{font-size:14px;color:var(--muted);cursor:pointer;padding:13px 0}
 .baksec{margin-top:14px;padding-top:12px;border-top:var(--dash)}
 .baksec textarea{display:block;width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;border:var(--btn);border-radius:14px;padding:8px 12px;background:var(--paper);color:var(--ink)}
+.baksec summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between}.baksec summary::after{content:'›';font-size:20px;color:var(--muted);transition:transform .2s}.baksec[open] summary::after{transform:rotate(90deg)}.baksec input[type=text]{width:100%;min-height:46px}.baksec .btn[data-sure]{background:var(--coral)}
 .baktip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 4px 0;font-size:13px;color:var(--muted)}
 .vlinks{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12px}
 .vrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -383,7 +384,7 @@ dialog::backdrop{background:rgba(64,75,78,.45)}
 @media (max-width:359px){.edtwo{grid-template-columns:1fr;gap:0}}
 #edDlg input::placeholder{color:var(--muted);opacity:.75;font-size:15px;font-family:"Huninn",sans-serif}
 #edDlg input[type=date],#edDlg input[type=time]{width:100%;min-width:0;max-width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:var(--btn);border-radius:14px;padding:0 12px;-webkit-appearance:none;appearance:none}
-#edErr:empty{display:none}#edErr{margin-top:12px;background:var(--coral);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5}
+#edErr:empty,.errbox:empty{display:none}#edErr,.errbox{margin-top:12px;background:var(--coral);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5}
 .edfoot{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}
 .foot a{color:inherit;text-underline-offset:2px}
 .tm{font-family:var(--num);letter-spacing:-.2px}
@@ -451,10 +452,11 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 <dialog id="settingsDlg">
   <form class="dlg" method="dialog" id="settingsForm" novalidate>
     <h2>設定</h2>
-    <div class="note">所有設定只存在這支手機的瀏覽器裡，不會上傳到其他地方。</div>
+    <div class="note">設定只存在這支手機。只有開啟「兩支手機連動」時，飛班、休假、待命會加密後上傳。</div>
 
     <label class="f">備份與還原</label>
-    <div class="note">Sophie 的飛班、休假、待命標記只存在這支手機。換手機、刪掉主畫面圖示前先備份。</div>
+    <div class="note">Sophie 的飛班、休假、待命存在這支手機。換手機、刪掉主畫面圖示前先備份。</div>
+    <button class="btn ghost" id="syncBtn" type="button" style="margin-top:8px">兩支手機連動</button>
     <button class="btn ghost" id="bakBtn" type="button" style="margin-top:8px">備份／還原標記</button>
 
     <label class="f" for="apiKey">AirLabs API Key（選填，用來看後天以後的班表）</label>
@@ -517,6 +519,15 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
   </div>
 </dialog>
 
+<dialog id="syncDlg">
+  <div class="dlg">
+    <h2>兩支手機連動</h2>
+    <div id="syncBody"></div>
+    <div id="syncErr" class="errbox" role="alert"></div>
+    <button class="btn ghost" type="button" onclick="this.closest('dialog').close()">關閉</button>
+  </div>
+</dialog>
+
 <dialog id="edDlg">
   <div class="dlg">
     <div class="edhead"><button type="button" class="calnav" data-edgo="-1" aria-label="前一天">‹</button><h2 id="edTitle"></h2><button type="button" class="calnav" data-edgo="1" aria-label="後一天">›</button></div>
@@ -550,6 +561,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 
 <script src="art.js?v=6"></script>
 <script src="fx.js?v=1"></script>
+<script src="sync.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -613,7 +625,8 @@ if (!settings.sby || typeof settings.sby !== 'object') settings.sby = {};
 // 飛班、休假、待命的標記都保留 400 天，月曆可以往回翻
 { const tp0 = partsIn('Asia/Taipei', Date.now()), today0 = Date.UTC(tp0.y, tp0.m-1, tp0.d);
   for (const o of [settings.her, settings.off, settings.sby]) for (const k of Object.keys(o)){ const [y,m,d] = k.split('-').map(Number); if (Date.UTC(y,m-1,d) < today0 - 400*86400e3) delete o[k]; } }
-const saveSettings = () => store.set('settings', settings);
+const SYNC = window.LaodaSync;   // 兩支手機連動；sync.js 沒載到時，其他功能照常
+const saveSettings = () => { store.set('settings', settings); if (SYNC) SYNC.touched(); };
 
 let dayOffset = 0;          // 0=今天 1=明天 ...
 let routes = null;          // {out:[], back:[], fetchedAt}
@@ -1536,7 +1549,7 @@ function herNotice(){
   // 有標記但從沒備份、或超過 30 天沒備份時提醒
   const marks = trips.length + Object.keys(settings.off).length + Object.keys(settings.sby).length, bakAt = store.get('bak', 0);
   const tip = marks && now - bakAt > 30*86400e3 ? `<div class="baktip"><span>標記只存在這支手機，${bakAt ? '超過 30 天沒備份了' : '還沒備份過'}</span><button type="button" class="pill sm" data-bak="1">備份</button></div>` : '';
-  return head + out + herCalendar(trips, tk) + tip + more;
+  return head + out + herCalendar(trips, tk) + (SYNC && SYNC.state() ? `<div class="baktip"><span id="syncLine" role="status">${esc(syncText())}</span><button type="button" class="pill sm" data-sync="1">連動</button></div>` : tip) + more;
 }
 // 只重畫 Sophie 區塊（天氣回來時用，不動下方航班列表）
 function renderHerOnly(){
@@ -1952,6 +1965,7 @@ document.addEventListener('click', e => {
   const br = e.target.closest('[data-brush]');
   if (br){ offEdit = br.dataset.brush; renderHerOnly(); return; }
   const od = e.target.closest('[data-offday]');
+  if (e.target.closest('[data-sync]')){ openSync(); return; }
   if (od && offEdit){ const k = od.dataset.offday, had = settings[offEdit][k]; delete settings.off[k]; delete settings.sby[k]; if (!had) settings[offEdit][k] = true; saveSettings(); renderHerOnly(); return; }
   const hd = e.target.closest('[data-hday]');
   if (hd){ openHerDay(hd.dataset.hday); return; }
@@ -2018,18 +2032,23 @@ function bakText(){
   for (const k of ['her','off','sby','pinned','overrides',...Object.keys(BAK_NUM)]) o[k] = settings[k];
   return JSON.stringify(o);   // 不含 API Key
 }
+const isKey = k => /^\d{4}-\d{2}-\d{2}$/.test(k), isF = f => /^JX\d{1,4}[A-Z]?$/.test(f), isC = c => /^[A-Z]{3}$/.test(c);
+// 別處來的飛班（備份、另一支手機）：只收格式正確的欄位
+function cleanHer(h){
+  if (!h || !isF(h.f) || !isC(h.dest)) return null;
+  const n = {f:h.f, dest:h.dest, mode: h.mode === 'night' ? 'night' : 'turn'};
+  if (isKey(h.bk)) n.bk = h.bk;
+  if (/^\d{2}:\d{2}$/.test(h.t)){ n.t = h.t; if (+h.dur > 0 && +h.dur < 1440) n.dur = +h.dur; if (h.x) n.x = 1; }
+  if (h.ret && isF(h.ret.f) && isKey(h.ret.d) && /^\d{2}:\d{2}$/.test(h.ret.t)) n.ret = {f:h.ret.f, d:h.ret.d, t:h.ret.t, dur:+h.ret.dur || null, x: h.ret.x ? 1 : 0};
+  return n;
+}
 // 只收格式正確的內容，其他一律丟掉
 function bakParse(text){
   let j; try { j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch(e){ return null; }
   if (!j || j.app !== 'laoda-flights') return null;
-  const isKey = k => /^\d{4}-\d{2}-\d{2}$/.test(k), isF = f => /^JX\d{1,4}[A-Z]?$/.test(f), isC = c => /^[A-Z]{3}$/.test(c), ents = o => o && typeof o === 'object' ? Object.entries(o) : [];
+  const ents = o => o && typeof o === 'object' ? Object.entries(o) : [];
   const o = {at: Date.parse(j.at) || 0, her:{}, off:{}, sby:{}, pinned:(Array.isArray(j.pinned) ? j.pinned : []).filter(isC), overrides:{}, num:{}};
-  for (const [k, h] of ents(j.her)) if (isKey(k) && h && isF(h.f) && isC(h.dest)){
-    const n = o.her[k] = {f:h.f, dest:h.dest, mode: h.mode === 'night' ? 'night' : 'turn'};
-    if (isKey(h.bk)) n.bk = h.bk;
-    if (/^\d{2}:\d{2}$/.test(h.t)){ n.t = h.t; if (+h.dur > 0 && +h.dur < 1440) n.dur = +h.dur; if (h.x) n.x = 1; }
-    if (h.ret && isF(h.ret.f) && isKey(h.ret.d) && /^\d{2}:\d{2}$/.test(h.ret.t)) n.ret = {f:h.ret.f, d:h.ret.d, t:h.ret.t, dur:+h.ret.dur || null, x: h.ret.x ? 1 : 0};
-  }
+  for (const [k, h] of ents(j.her)) if (isKey(k)){ const n = cleanHer(h); if (n) o.her[k] = n; }
   for (const f of ['off','sby']) for (const [k, v] of ents(j[f])) if (isKey(k) && v) o[f][k] = true;
   for (const [c, v] of ents(j.overrides)) if (isC(c) && (v === 'long' || v === 'short')) o.overrides[c] = v;
   for (const k in BAK_NUM) if (Number.isFinite(j[k]) && j[k] >= 0) o.num[k] = j[k];
@@ -2060,6 +2079,73 @@ function bakRead(text){
   if (bakIn) $('bakGo').onclick = () => { const n = bakMerge(bakIn); $('bakAsk').innerHTML = ''; $('bakText').value = ''; render(); bakShow(`已加入 ${n.her} 個飛班、${n.off} 天休假、${n.sby} 天待命${n.kept ? `；${n.kept} 筆同一天已有標記，保留原本的` : ''}`); };
 }
 $('bakBtn').onclick = openBak;
+
+/* ---------- 兩支手機連動（同步本身在 sync.js） ---------- */
+function syncText(){
+  const s = SYNC.state(); if (!s) return '';
+  if (s.gone) return '另一支手機停止了連動，這支的標記都還在';
+  const at = s.at ? (tpeKey(s.at) === todayKey() ? '' : keyLabel(tpeKey(s.at))) + fmt(partsIn(TPE_TZ, s.at)) : '';
+  if (s.err) return `${s.dirty ? '改動還沒傳出去' : '還沒同步'}：${s.err}`;
+  if (s.dirty) return '正在同步…';
+  return s.note ? `${s.note}・${at}` : `兩支手機已連動・${at} 同步`;
+}
+function syncDraw(){   // 整個視窗重畫（狀態改變時只改文字，見 syncStatus）
+  const s = SYNC.state(), on = s && s.on; $('syncErr').textContent = '';
+  $('syncBody').dataset.on = on ? 1 : 0;
+  $('syncBody').innerHTML = on ? `<div class="note" id="syncNow" role="status">${esc(syncText())}</div>
+    <div class="baksec"><b>讓另一支手機加入</b><div class="note">把配對碼傳給對方，貼到對方 App 的「設定 → 兩支手機連動」。拿到配對碼的人就能看到、修改這份月曆，<b>只傳給對方就好</b>。</div>
+      <button class="btn" type="button" data-sy="share">傳配對碼</button> <button class="btn ghost" type="button" data-sy="copy">複製</button></div>
+    <details class="baksec"><summary>換配對碼或停止連動</summary>
+      <div class="note">配對碼外流時換一組，舊的馬上失效，另一支手機要用新的重新加入。</div><button class="btn ghost" type="button" data-sy="rekey">換一組配對碼</button>
+      <div class="note" style="margin-top:14px">停止後，手機上的標記都會留著。</div><button class="btn ghost" type="button" data-sy="leave">只停這支手機</button> <button class="btn ghost" type="button" data-sy="wipe">停止並刪掉雲端資料</button></details>`
+  : `${s && s.gone ? '<div class="note"><b>另一支手機停止了連動。</b>這支手機的標記都還在。</div>' : ''}<div class="note">連上後，兩支手機共用同一份月曆：誰改了飛班、休假、待命，另一支打開 App 就會跟著變。內容在手機上加密後才上傳，雲端看不到班表。</div>
+    <div class="baksec"><b>我有配對碼</b><textarea id="syCode" rows="3" placeholder="把收到的整段訊息貼在這裡" aria-label="配對碼" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn" type="button" data-sy="peek">連上</button><div id="syAsk"></div></div>
+    <details class="baksec"><summary>建立新的連動（只要一支手機做一次）</summary><label class="f" for="syPid">Firebase 專案 ID</label><input type="text" id="syPid" placeholder="例：laoda-flights-1a2b3" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" type="button" data-sy="start">建立連動</button></details>`;
+}
+function syncStatus(){
+  const l = $('syncLine'), n = $('syncNow'), s = SYNC.state(); if (l) l.textContent = syncText(); if (n) n.textContent = syncText();
+  if (!s || !s.on ? $('syncBody').dataset.on === '1' && $('syncDlg').open : false) syncDraw();
+  if (s && s.gone && !l) renderHerOnly();
+}
+let syncPeek = null;
+async function syncDo(b){
+  const act = b.dataset.sy, sure = {rekey:'再按一次，舊的配對碼就失效', leave:'再按一次停止', wipe:'再按一次刪掉雲端資料'}[act];
+  if (sure && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = sure; return; }
+  $('syncErr').textContent = ''; const old = b.textContent; b.disabled = true;
+  const share = async copy => {
+    const text = `老大航班配對碼。整段複製，貼到 App 的「設定 → 兩支手機連動」：\n${await SYNC.code()}`;
+    if (!copy && navigator.share){ try { await navigator.share({text}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); b.textContent = '已複製，貼給對方'; setTimeout(() => { b.textContent = old; }, 2500); }
+    catch(e){ $('syncErr').textContent = '沒辦法複製，請長按選取：' + await SYNC.code(); }
+  };
+  try {
+    if (act === 'share' || act === 'copy') await share(act === 'copy');
+    else if (act === 'start'){ b.textContent = '連線中…'; await SYNC.start($('syPid').value.trim()); syncDraw(); render(); }
+    else if (act === 'peek'){
+      b.textContent = '連線中…'; const p = syncPeek = await SYNC.peek($('syCode').value); b.textContent = old;
+      if (!p.diff.length){ await SYNC.join(p, false); syncDraw(); render(); }
+      else $('syAsk').innerHTML = `<div class="note" style="margin-top:12px">有 ${p.diff.length} 天兩支手機標的不一樣：${p.diff.sort().slice(0, 6).map(keyLabel).join('、')}${p.diff.length > 6 ? '…' : ''}。這幾天要用哪一支的？其他天都會留下。</div><button class="btn" type="button" data-sy="theirs">用對方的</button> <button class="btn ghost" type="button" data-sy="mine">用這支手機的</button>`;
+    }
+    else if (act === 'theirs' || act === 'mine'){ await SYNC.join(syncPeek, act === 'mine'); syncDraw(); render(); }
+    else if (act === 'rekey'){ await SYNC.rekey(); syncDraw(); $('syncErr').textContent = ''; $('syncNow').innerHTML = '<b>已換成新的配對碼，請重新傳給對方。</b>'; }
+    else if (act === 'leave' || act === 'wipe'){ await SYNC.stop(act === 'wipe'); syncDraw(); render(); }
+  } catch(e){ b.textContent = old; $('syncErr').textContent = e.say || '沒有成功，請再試一次'; }
+  b.disabled = false;
+}
+function openSync(){ if ($('settingsDlg').open) $('settingsDlg').close(); syncDraw(); $('syncDlg').showModal(); }
+$('syncBtn').onclick = openSync;
+if (!SYNC || !window.crypto || !crypto.subtle) $('syncBtn').style.display = 'none';
+$('syncDlg').addEventListener('click', e => { const b = e.target.closest('[data-sy]'); if (b) syncDo(b); });
+$('syncDlg').addEventListener('close', () => { if (SYNC.state() && SYNC.state().gone){ SYNC.clearGone(); render(); } });
+const SYNC_HOST = {
+  store, clean(r){ if (!r || typeof r !== 'object') return null; const h = cleanHer(r.h), o = r.o === 'off' || r.o === 'sby' ? r.o : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
+  keys: () => [...new Set(['her','off','sby'].flatMap(f => Object.keys(settings[f])))],
+  read(k){ const h = settings.her[k], o = settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
+  write(k, r){ for (const f of ['her','off','sby']) delete settings[f][k]; if (r && r.h) settings.her[k] = r.h; if (r && r.o) settings[r.o][k] = true; },
+  fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
+  changed(){ store.set('settings', settings); const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
+  status: syncStatus,
+};
 $('bakSave').onclick = async () => {
   const name = `laoda-backup-${todayKey()}.txt`, file = new File([bakText()], name, {type:'text/plain'});
   if (navigator.canShare && navigator.canShare({files:[file]})){
@@ -2114,6 +2200,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 routes = store.get('routes', null);
 live = store.get('live', null);
 setupAuto();
+if (SYNC && window.crypto && crypto.subtle) SYNC.init(SYNC_HOST);
 render();
 refresh(false, false);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // 沒網路時也能打開
