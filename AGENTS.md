@@ -1,6 +1,6 @@
 # 給 Codex 和其他程式代理的說明
 
-這個 repo 的主要專案是 `starlux/`（老大航班 PWA）。
+這個 repo 的主要專案是 `starlux/`（Crew & Me 航班 PWA）。
 
 ## 產生插圖時
 

@@ -86,7 +86,7 @@ const CSS = `
 @keyframes chFly{from{transform:translate3d(-105%,16px,0)}to{transform:translate3d(105vw,-22px,0)}}
 @keyframes chWave{from{transform:skewY(-1.6deg)}to{transform:skewY(1.6deg)}}
 @keyframes chPop{from{transform:translateY(75%)}}
-@media (prefers-reduced-motion:reduce){.sk *,.sk-tint,.sk-far,.cheer,.cheer *{animation:none!important}.ch-p,.ch-fly,.sk-shoot,.sk-bolt{display:none!important}}
+.still .sk *,.still .sk-tint,.still .sk-far,.still .cheer,.still .cheer *{animation:none!important}.still .ch-p,.still .ch-fly,.still .sk-shoot,.still .sk-bolt{display:none!important}
 `;
 const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
