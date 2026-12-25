@@ -773,6 +773,18 @@ function tpeRoute(kind, key, f, lvl){
     _lvl:lvl, _kind:kind, _approx:approx, _tpe: lvl === 'live' ? f : null, _depMs: kind === 'D' ? at : other, _arrMs: kind === 'D' ? other : at };
 }
 const fromHist = a => ({n:a[0], ap:a[1], t:a[2], dur:a[3], term:a[4], x:a[5]});
+// 某天「平常會飛」的班次，只給推估用。2、3 開頭的四位數班號（例：JX3031）整份紀錄只出現過一天的，
+// 當成臨時改號，不算固定班次：那天原班號（JX31）也有飛就拿掉，沒有就換回原班號平常的時刻
+function regular(kind, key){
+  const id = 'r' + kind + key; if (id in tpeMemo) return tpeMemo[id];
+  const list = tpe.history[key][kind], ds = Object.keys(tpe.history).sort().reverse();
+  const days = (n, ap) => ds.map(d => tpe.history[d][kind].find(a => a[0] === n && a[1] === ap)).filter(Boolean);
+  return tpeMemo[id] = list.flatMap(a => {
+    const m = /^JX[23](\d{3})$/.exec(a[0]); if (!m || days(a[0], a[1]).length > 1) return [a];
+    const n = 'JX' + +m[1], own = days(n, a[1])[0];
+    return !own ? [a] : list.some(b => b[0] === n && b[1] === a[1]) ? [] : [own];
+  });
+}
 // 某個台北日期的官方班次。live＝官方清單；past＝歷史紀錄；week＝用上週同一天推估；daily＝近幾天每天都飛的推估
 function tpeDay(kind, key){
   if (!tpe) return null;
@@ -782,10 +794,10 @@ function tpeDay(kind, key){
   else if (tpe.history[key] && key < tpe.last){ lvl = 'past'; rows = tpe.history[key][kind].map(fromHist); }
   else if (key > tpe.last){
     // 固定規律：看近五週同一個星期幾。最近一次有飛就算有；三週以上紀錄裡六成有飛的也算（避免單次停飛就漏掉）
-    const obs = [1,2,3,4,5].map(w => tpe.history[keyShift(key,-7*w)]).filter(Boolean);
+    const obs = [1,2,3,4,5].map(w => keyShift(key,-7*w)).filter(d => tpe.history[d]);
     if (obs.length){
       lvl = 'week'; const cnt = {}, latest = {};
-      obs.forEach((h, i) => { for (const a of h[kind]){ const c = a[0]+a[1]; cnt[c] = (cnt[c]||0) + 1; if (!latest[c]) latest[c] = {a, i}; } });
+      obs.forEach((d, i) => { for (const a of regular(kind, d)){ const c = a[0]+a[1]; cnt[c] = (cnt[c]||0) + 1; if (!latest[c]) latest[c] = {a, i}; } });
       rows = Object.keys(cnt).filter(c => latest[c].i === 0 || (obs.length >= 3 && cnt[c]/obs.length >= 0.6)).map(c => fromHist(latest[c].a));
     }
     else {
@@ -793,7 +805,7 @@ function tpeDay(kind, key){
       const ds = Object.keys(tpe.history);
       if (ds.length >= 3){
         const cnt = {}, lastSeen = {};
-        for (const d of ds.sort()) for (const a of tpe.history[d][kind]){ const c = a[0]+a[1]; cnt[c] = (cnt[c]||0) + 1; lastSeen[c] = a; }
+        for (const d of ds.sort()) for (const a of regular(kind, d)){ const c = a[0]+a[1]; cnt[c] = (cnt[c]||0) + 1; lastSeen[c] = a; }
         rows = Object.keys(cnt).filter(c => cnt[c] === ds.length).map(c => fromHist(lastSeen[c]));
       }
     }
@@ -805,7 +817,7 @@ function tpePattern(kind, n, ap){
   if (!tpe) return null;
   const id = 'p'+kind+n+ap; if (id in tpeMemo) return tpeMemo[id];
   const seen = Array(7).fill(0), hit = Array(7).fill(0), ds = Object.keys(tpe.history).filter(d => d < tpe.last || tpe.full.has(d));
-  for (const d of ds){ const wd = new Date(d + 'T00:00:00Z').getUTCDay(); seen[wd]++; if (tpe.history[d][kind].some(a => a[0] === n && a[1] === ap)) hit[wd]++; }
+  for (const d of ds){ const wd = new Date(d + 'T00:00:00Z').getUTCDay(); seen[wd]++; if (regular(kind, d).some(a => a[0] === n && a[1] === ap)) hit[wd]++; }
   const flew = hit.reduce((a,b) => a+b, 0);
   if (!flew) return tpeMemo[id] = null;
   if (seen.some(x => !x)) return tpeMemo[id] = {sure:false, text:`規律觀察中（機場 ${ds.length} 天紀錄裡飛了 ${flew} 天，滿一週才看得出來）`};
@@ -853,7 +865,7 @@ function returnList(x){
   };
   const addR = (r, arrMs, exact, sure) => add(fno(r), tpeKey(arrMs), fmt(partsIn(TPE_TZ, arrMs)), +r.duration || null, exact, sure);
   const seen = {};
-  if (tpe) for (const d of Object.keys(tpe.history).sort()) for (const a of tpe.history[d].A) if (a[1] === x.dest) seen[a[0]] = a;
+  if (tpe) for (const d of Object.keys(tpe.history).sort()) for (const a of regular('A', d)) if (a[1] === x.dest) seen[a[0]] = a;
   for (let i = 0; i <= 9; i++){
     const key = keyShift(k0, i), day = tpeDay('A', key);
     if (day) for (const r of day.list) if (r.dep_iata === x.dest) addR(r, r._arrMs, !r._approx, tpeExact(day) ? 2 : 1);
