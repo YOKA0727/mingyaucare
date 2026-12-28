@@ -28,12 +28,14 @@
   --copper-t:#7A5440; --gold-t:#665A3B; --muted:#566063;   /* 文字用的深一階，淺色底上也看得清楚 */
   --line:3px solid var(--ink); --line2:2.5px solid var(--ink);
   --soft:1.5px solid rgba(64,75,78,.2); --btn:1.5px solid rgba(64,75,78,.5); --dash:1.5px dashed rgba(64,75,78,.3);
+  --sheet:var(--paper) url(paper.webp) 0 0/200px;
   --card:#FFFFFF; --num:"Michroma","Huninn",sans-serif; --r:24px;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Huninn","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
-body{padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+html{background:var(--paper)}
+html,body{margin:0;color:var(--ink);font-family:"Huninn","PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--sheet);padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
 /* 打開 App：先是紙色，整頁排好再一起淡入，不會一塊一塊跳出來。程式出錯時 1.5 秒後照樣顯示 */
 body>.wrap{transition:opacity .24s ease-out}
 .boot>.wrap{opacity:0;transition:none;animation:bootShow .01s 1.5s forwards}
@@ -89,8 +91,8 @@ button{font-family:inherit;color:inherit}
 .sf-title .hand{font-size:34px;line-height:1;transform:rotate(-3deg);display:inline-block}
 .sf-title .q{font-size:15px;color:var(--copper-t)}
 .sf{position:relative;padding-top:104px;margin-bottom:18px}
-.ticket{position:absolute;left:14px;right:22px;top:0;height:126px;background:var(--paper);border:var(--line);border-radius:14px;padding:12px 18px;transform:rotate(-2.5deg);overflow:hidden;z-index:1}
-.notch{position:absolute;top:46px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:var(--line)}
+.ticket{position:absolute;left:14px;right:22px;top:0;height:126px;background:linear-gradient(to top,rgba(122,84,64,.16),transparent 26px),var(--sheet);border:var(--line);border-radius:14px;padding:12px 18px;transform:rotate(-2.5deg);overflow:hidden;z-index:1}
+.notch{position:absolute;top:46px;width:22px;height:22px;border-radius:50%;background:var(--sheet);border:var(--line)}
 .notch.l{left:-13px} .notch.r{right:-13px}
 .tk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"Courier Prime",monospace;font-weight:700;font-size:13px;color:var(--muted)}
 .tk-name{letter-spacing:4px;white-space:nowrap;display:flex;align-items:center}
@@ -100,12 +102,14 @@ button{font-family:inherit;color:inherit}
 .tk-city{font-size:13px;color:var(--muted);margin-top:2px}
 .tk-mid{flex:1;display:flex;justify-content:center;align-items:center;position:relative;margin:0 10px 14px}
 .tk-mid::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:3px dashed rgba(64,75,78,.3)}
-.tk-mid svg{position:relative;background:var(--paper);padding:0 4px}
+.tk-mid svg{position:relative;background:#FDFAF3;padding:0 4px}
 .spin{position:absolute;left:-36px;top:104px;z-index:3;transform:rotate(-58deg);pointer-events:none}
-.env{position:relative;z-index:2;background:var(--copper-s);border:var(--line);border-radius:20px;padding:58px 16px 16px;overflow:hidden}
-.env .flap{position:absolute;left:0;top:0;width:100%;height:52px}
-.env .stamp{position:absolute;right:14px;top:14px;width:58px;height:58px;padding:3px;background:var(--paper);border:2.5px dashed var(--ink);border-radius:8px;transform:rotate(6deg);display:grid;place-items:center;z-index:1}
-.env .stamp svg{border-radius:4px;display:block}
+.env{position:relative;z-index:2;background:var(--copper-s) url(kraft.webp) 0 0/200px;border:var(--line);border-radius:20px;padding:58px 16px 16px;overflow:hidden}
+.env .flap{position:absolute;left:0;top:0;width:100%;height:56px}
+.env .stamp{position:absolute;right:12px;top:9px;width:62px;height:62px;transform:rotate(6deg);display:grid;place-items:center;z-index:1}
+.env .stamp .edge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.env .stamp>:not(.edge){position:relative;display:block;border-radius:2px;overflow:hidden}
+.env .pmk{position:absolute;right:9px;top:22px;width:112px;height:48px;z-index:1;transform:rotate(-7deg);opacity:.6;pointer-events:none}
 .kv{display:flex;gap:10px;margin-top:8px;font-size:15px;align-items:baseline;flex-wrap:wrap}
 .kv .k{min-width:34px;color:var(--muted)}
 .kv b{font-weight:400;font-size:13px;font-family:var(--num);color:var(--copper-t)}
@@ -215,7 +219,8 @@ button.cd{cursor:pointer}
 .lc-t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;font-size:22px;line-height:1.2}
 .lc-t .d{font-size:13px;color:var(--ink);opacity:1}
 .lc-w{flex:none;display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;line-height:1.3}
-.lc-w .ic{font-size:26px;line-height:1}
+.pin-i{width:11px;height:14px;vertical-align:-2px;margin-right:4px}
+.wx{display:block;flex:none;width:40px;height:40px;background:url(wx.webp) 0 0/160px 120px no-repeat}
 .lc-w b{font-weight:400;font-size:17px}
 .tk-mid.fly{min-height:22px}
 .tk-mid.fly::after{content:'';position:absolute;left:0;top:50%;width:calc(var(--p) * 100%);border-top:3px solid var(--copper)}
@@ -238,7 +243,7 @@ button.cd{cursor:pointer}
 .sf-empty{border:1.5px dashed rgba(64,75,78,.45);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.7}
 
 /* 日期列（往下滑時固定在上方） */
-.daybar{position:sticky;top:0;z-index:5;background:var(--paper);margin:0 -16px 14px;padding:10px 16px 8px;border-bottom:var(--soft)}
+.daybar{position:sticky;top:0;z-index:5;background:var(--sheet);margin:0 -16px 14px;padding:10px 16px 8px;border-bottom:var(--soft)}
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;font-size:14px;padding:6px 16px;min-height:44px}
@@ -368,10 +373,24 @@ input[type=checkbox]{accent-color:var(--copper);width:18px;height:18px;vertical-
 .ovrow{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-top:var(--dash);font-size:14px}
 .ovrow:first-child{border-top:0}
 .ovrow select{font-size:16px;padding:4px 6px;border-radius:10px;border:var(--btn);background:var(--paper);color:var(--ink);font-family:inherit;min-height:44px}
-dialog{border:0;border-radius:24px;padding:0;background:var(--paper);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88vh}
+dialog{border:0;border-radius:24px;padding:0;background:var(--sheet);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88vh}
 dialog::backdrop{background:rgba(64,75,78,.45)}
 dialog:focus{outline:none}
+/* 用看的視窗（她那天的飛班、加入行事曆）從下面滑上來，往下拉或點外面就關；要打字的視窗留在中間，才不會被鍵盤擋住 */
+dialog.sheet{width:min(560px,100vw);max-width:none;max-height:92vh;max-height:92dvh;margin:auto auto 0;border-radius:26px 26px 0 0;overflow:hidden}
+.sheet .grab{height:16px;display:grid;place-items:center}
+.sheet .grab::before{content:'';width:40px;height:5px;border-radius:9px;background:rgba(64,75,78,.24)}
+.sheet .dlg{max-height:calc(92vh - 16px);max-height:calc(92dvh - 16px);padding-top:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom));overscroll-behavior:none}
+dialog.sheet[open]{animation:sheetUp .34s cubic-bezier(.22,.9,.3,1)}
+dialog.sheet[open]::backdrop{animation:fadeIn .3s}
+dialog.sheet.out{animation:none;transform:translateY(105%);transition:transform .22s cubic-bezier(.4,0,.9,.6)}
+dialog.sheet.out::backdrop{opacity:0;transition:opacity .22s}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}}
 #newVer{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;margin:0;white-space:nowrap;background:var(--ink);border-color:var(--ink);box-shadow:0 6px 18px rgba(64,75,78,.28)}#newVer[hidden]{display:none}
+.undo{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:2px 8px 2px 20px;border-radius:999px;background:var(--ink);color:#FFFCF6;font-size:15px;white-space:nowrap;box-shadow:0 6px 18px rgba(64,75,78,.28)}
+.undo[hidden]{display:none}.undo span{overflow:hidden;text-overflow:ellipsis}
+.undo button{flex:none;min-height:44px;padding:0 12px;border:0;background:none;font:inherit;color:#F5D9A6;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .dlg{padding:18px;overflow:auto;max-height:88vh}
 .dlg h2{margin:0 0 4px;font-size:20px;font-weight:400}
 .dlg .search{margin:12px 0 4px}
@@ -381,6 +400,9 @@ dialog:focus{outline:none}
 .pill.gcount{min-height:0;border:0;padding:3px 9px;font-size:12px}
 .hero .band .pill{min-height:34px;border:0}
 .env .count{margin-top:20px}.env .kv.done-out{margin-top:11px}
+.lnks{display:flex;flex-wrap:wrap;justify-content:space-evenly;margin:6px -8px -10px}
+.lnks>*{display:inline-flex;align-items:center;min-height:44px;padding:0 9px;border:0;background:none;font:inherit;font-size:14px;color:var(--copper-t);cursor:pointer;white-space:nowrap;text-decoration:underline;text-decoration-color:rgba(122,84,64,.4);text-underline-offset:5px;-webkit-tap-highlight-color:transparent}
+.lnks>:active{opacity:.55}
 .env .row{display:grid;grid-template-columns:1fr 1fr}.env .row .pill{justify-content:center}.env .row .pill:last-child:nth-child(odd){grid-column:1/-1}
 .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 14px}.listhead .group-title{margin:0}.listhead .gtools{margin:0;gap:8px}
 .sub .nw,.lc .lab,.lc-t .d{white-space:nowrap}
@@ -410,7 +432,7 @@ dialog:focus{outline:none}
 .whopick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.whopick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:var(--btn);border-radius:18px;background:var(--card);font-size:17px;cursor:pointer}.whopick .av{width:74px;height:74px}
 .lnk{background:none;border:0;padding:12px 10px;margin:-12px -4px;font:inherit;color:var(--copper-t);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .msgdlg .edhead h2{flex:1;padding-left:44px;text-align:center}
-.modlg{padding-bottom:0}.modlg .edhead,.msgdlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--paper);margin:-18px 0 0;padding:14px 0 8px}
+.modlg{padding-bottom:0}.modlg .edhead,.msgdlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--sheet);margin:-18px 0 0;padding:14px 0 8px}
 .solo .calnav,.solo #edNext{display:none}.solo .edhead{justify-content:center}
 .mo{display:grid;grid-template-columns:52px 1fr 60px 60px;gap:0 8px;align-items:center;padding:6px 0;border-bottom:var(--dash)}
 .mo:last-child{border-bottom:0}
@@ -422,7 +444,7 @@ dialog:focus{outline:none}
 .mob.off.on{background:var(--green)}.mob.sby.on{background:var(--yellow)}
 .moh{grid-column:2/-1;font-size:13px;line-height:1.5;color:var(--muted)}.moh:empty{display:none}
 .moh>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 2px}.moh>div>span{display:flex;flex-wrap:wrap;gap:0 10px}.moh>div:has(button){min-height:44px}.moh .warn{color:var(--copper-t);flex-basis:100%}#moDlg input::placeholder{color:var(--muted);opacity:.6;font:400 14px "Huninn",sans-serif}.moh .pill{flex:0 0 auto}
-.mofoot{position:sticky;bottom:0;background:var(--paper);border-top:var(--dash);padding:0 0 14px;margin-top:4px}
+.mofoot{position:sticky;bottom:0;background:var(--sheet);border-top:var(--dash);padding:0 0 14px;margin-top:4px}
 @media (max-width:359px){.mo{grid-template-columns:48px 1fr 50px 50px;gap:0 6px}}
 .edhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.edhead h2{margin:0;font-size:21px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
@@ -454,10 +476,17 @@ button.pill::after,a.pill::after,summary.pill::after{content:'';position:absolut
 .donebox>summary::after{content:'›';position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:20px;transition:transform .15s}
 .donebox[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
 .donebox .flight{margin-top:7px}.donebox .flight:not(.hercard) .fth{opacity:.6}
+/* 厚度：紙做的東西（信封、紙條、便條）有一點影子；主要按鈕有邊，按下去會陷下去 */
+.env{box-shadow:0 12px 20px -15px rgba(122,84,64,.75)}
+.env .count,.env .lc{box-shadow:0 1px 0 rgba(122,84,64,.14),0 5px 10px -7px rgba(122,84,64,.5)}
+.mb{box-shadow:0 9px 16px -13px rgba(122,84,64,.7)}
+.btn,.env .row .pill{box-shadow:0 2.5px 0 rgba(64,75,78,.16)}
+.btn:not(.ghost),.env .row .pill.copper{border-color:#6F4C38;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),0 2.5px 0 #6F4C38}
 /* 觸感：按下去會縮一點、換日期淡入、展開時滑出 */
 button,summary,a,label,select{-webkit-tap-highlight-color:transparent}
 button,a.pill,.vlinks a,.gcal,.retbtn{transition:transform .14s ease,background-color .18s ease,color .18s ease;touch-action:manipulation}
 button:active,a.pill:active,.vlinks a:active,.gcal:active,.retbtn:active{transform:scale(.95)}
+.btn:active,.env .row .pill:active{transform:translateY(2.5px);box-shadow:none}
 .iconbtn:active{transform:scale(.9)}
 .grp>summary,.flight>summary,.donebox>summary,.sf-more>summary,.sfrow{transition:background-color .18s ease}
 .grp>summary:active,.flight>summary:active,.donebox>summary:active,.sf-more>summary:active,.sfrow:active{background:rgba(232,224,198,.45);transform:none}
@@ -472,7 +501,7 @@ button:active,a.pill:active,.vlinks a:active,.gcal:active,.retbtn:active{transfo
 details.pop>:not(summary){animation:drop .24s ease-out}
 dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 /* 動畫由「設定 → 動畫效果」決定（預設開，不看手機的「減少動態效果」），關掉時 <html> 會加上 still */
-.still :is(.go-n,.go-p,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
+.still dialog.sheet,.still dialog.sheet::backdrop{animation:none;transition:none}.still :is(.go-n,.go-p,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
 </style>
 </head>
 <body>
@@ -519,6 +548,7 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 </main>
 
 <button type="button" class="btn" id="newVer" hidden>有新版本，點這裡更新</button>
+<div class="undo" id="undo" role="status" hidden><span id="undoTxt"></span><button type="button" id="undoBtn">復原</button></div>
 
 <dialog id="settingsDlg" tabindex="-1">
   <form class="dlg" method="dialog" id="settingsForm" novalidate>
@@ -625,15 +655,17 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
   </div>
 </dialog>
 
-<dialog id="calDlg" tabindex="-1">
+<dialog id="calDlg" class="sheet" tabindex="-1">
+  <div class="grab"></div>
   <div class="dlg">
     <h2>加入行事曆</h2>
     <div id="calBody"></div>
-    <button class="btn ghost" type="button" onclick="this.closest('dialog').close()">關閉</button>
+    <div style="text-align:center"><button class="btn ghost" id="calClose" type="button">關閉</button></div>
   </div>
 </dialog>
 
-<dialog id="herDlg" tabindex="-1">
+<dialog id="herDlg" class="sheet" tabindex="-1">
+  <div class="grab"></div>
   <div class="dlg herdlg"><div id="herDlgBody"></div><div style="text-align:center"><button class="btn ghost" id="herDlgClose" type="button">關閉</button></div></div>
 </dialog>
 <dialog id="rawDlg" tabindex="-1">
@@ -1181,13 +1213,13 @@ function trackOf(kind, r, code, depMs, arrMs, estArr){
 }
 function posNote(tk){
   if (!tk) return '';
-  const f = tk.f, p = partsIn(TPE_TZ, f.t), fix = `${fmt(p)} 定位`;
+  const f = tk.f, p = partsIn(TPE_TZ, f.t), at = tmHtml(fmt(p)), fix = `${at} 定位`;
   const bits = [];
-  if (tk.landed) bits.push(tk.guess ? `最後訊號 ${fmt(p)}，應該已降落` : '已在目的地機場地面');
+  if (tk.landed) bits.push(tk.guess ? `最後訊號 ${at}，應該已降落` : '已在目的地機場地面');
   else if (tk.taxi) bits.push('飛機還在地面');
-  else { bits.push(tk.age > 25*60e3 ? `最後訊號 ${fmt(p)}，之後為推算` : fix); if (f.alt > 0) bits.push(`${Math.round(f.alt*0.3048/100)*100} 公尺高`); if (f.gs > 0) bits.push(`時速 ${Math.round(f.gs*1.852/10)*10} 公里`); bits.push(`剩 ${Math.round(tk.left/10)*10} 公里`); }
+  else { bits.push(tk.age > 25*60e3 ? `最後訊號 ${at}，之後為推算` : fix); if (f.alt > 0) bits.push(`${Math.round(f.alt*0.3048/100)*100} 公尺高`); if (f.gs > 0) bits.push(`時速 ${Math.round(f.gs*1.852/10)*10} 公里`); bits.push(`剩 ${Math.round(tk.left/10)*10} 公里`); }
   if (f.reg) bits.push(esc(f.reg));
-  return `<div class="fp-note">📍 ${bits.join('・')}</div>`;
+  return `<div class="fp-note"><svg class="pin-i" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 18.500C4 13.500 2 10.700 2 7.800a6 6 0 0 1 12 0c0 2.900-2 5.700-6 10.700Z" fill="#F2A497" stroke="#7A5440" stroke-width="1.600" stroke-linejoin="round"/><circle cx="8" cy="7.800" r="2.200" fill="#FFFCF6"/></svg>${bits.join('・')}</div>`;
 }
 // 實際要用的時間：飛機座標 > 機場的預計／實際時間 > 表定
 function herTimes(t){
@@ -1249,19 +1281,22 @@ const COORD = {
   CNX:[18.77,98.96], HKT:[8.11,98.32], SIN:[1.36,103.99], KUL:[2.75,101.71], PEN:[5.30,100.28], CGK:[-6.13,106.66], DPS:[-8.75,115.17],
 };
 // WMO 天氣代碼 → 圖示與文字（Open-Meteo）
+// 天氣圖示是蠟筆風的小圖（wx.webp，每格 120px，照 WX_ICONS 的順序排成 4×3）
+const WX_ICONS = ['sun','moon','sun-cloud','cloud-sun','cloud-moon','cloud','fog','shower','rain','snow','storm','temp'];
+const wxIcon = n => { const i = WX_ICONS.indexOf(n); return `<i class="wx" style="background-position:${-(i % 4)*40}px ${-(i >> 2)*40}px" aria-hidden="true"></i>`; };
 function wxLabel(code, day){
-  if (code === 0) return [day ? '☀️' : '🌙', '晴'];
-  if (code === 1) return [day ? '🌤️' : '🌙', '晴時多雲'];
-  if (code === 2) return ['⛅', '多雲'];
-  if (code === 3) return ['☁️', '陰'];
-  if (code === 45 || code === 48) return ['🌫️', '霧'];
-  if (code >= 51 && code <= 57) return ['🌦️', '毛毛雨'];
-  if (code >= 61 && code <= 67) return ['🌧️', '下雨'];
-  if (code >= 71 && code <= 77) return ['❄️', '下雪'];
-  if (code >= 80 && code <= 82) return ['🌦️', '陣雨'];
-  if (code === 85 || code === 86) return ['🌨️', '陣雪'];
-  if (code >= 95) return ['⛈️', '雷雨'];
-  return ['🌡️', ''];
+  if (code === 0) return [day ? 'sun' : 'moon', '晴'];
+  if (code === 1) return [day ? 'sun-cloud' : 'moon', '晴時多雲'];
+  if (code === 2) return [day ? 'cloud-sun' : 'cloud-moon', '多雲'];
+  if (code === 3) return ['cloud', '陰'];
+  if (code === 45 || code === 48) return ['fog', '霧'];
+  if (code >= 51 && code <= 57) return [day ? 'shower' : 'rain', '毛毛雨'];
+  if (code >= 61 && code <= 67) return ['rain', '下雨'];
+  if (code >= 71 && code <= 77) return ['snow', '下雪'];
+  if (code >= 80 && code <= 82) return [day ? 'shower' : 'rain', '陣雨'];
+  if (code === 85 || code === 86) return ['snow', '陣雪'];
+  if (code >= 95) return ['storm', '雷雨'];
+  return ['temp', ''];
 }
 const WX_TTL = 30 * 60e3;
 const wxCache = store.get('wx', {}), wxBusy = new Set();
@@ -1292,8 +1327,13 @@ function localCard(dest, now){
   const tz = tzOf(dest); if (!tz) return '';
   const p = partsIn(tz, now), w = wxFor(dest);
   const wl = w ? wxLabel(w.c, w.day) : null;
-  return `<div class="lc"><div><div class="lab muted">${esc(nameOf(dest))}現在</div><div class="lc-t">${tmHtml(fmt(p))}<span class="d"> ${tzDiffText(tz, now)}</span></div></div>${w ? `<div class="lc-w"><span class="ic">${wl[0]}</span><span><b>${Math.round(w.t)}°C</b><br><span class="lab muted">${wl[1]}</span></span></div>` : ''}</div>`;
+  return `<div class="lc"><div><div class="lab muted">${esc(nameOf(dest))}現在</div><div class="lc-t">${tmHtml(fmt(p))}<span class="d"> ${tzDiffText(tz, now)}</span></div></div>${w ? `<div class="lc-w">${wxIcon(wl[0])}<span><b>${Math.round(w.t)}°C</b><br><span class="lab muted">${wl[1]}</span></span></div>` : ''}</div>`;
 }
+// 信封的蓋子：深一階的紙加一點影子
+const FLAP = `<svg class="flap" viewBox="0 0 358 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L179 52 L358 0Z" fill="#7A5440" opacity=".09"/><g fill="none" stroke="#7A5440" stroke-linejoin="round"><path d="M0 5 L179 57 L358 5" stroke-width="7" opacity=".07"/><path d="M0 3 L179 55 L358 3" stroke-width="4" opacity=".09"/></g><path d="M0 0 L179 52 L358 0" fill="none" stroke="#404B4E" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+// 郵票的齒孔邊和郵戳（日期是這段航程的出發日）
+const STAMP_EDGE = `<svg class="edge" viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0H2.07a2.5 2.5 0 0 0 5 0H11.21a2.5 2.5 0 0 0 5 0H20.36a2.5 2.5 0 0 0 5 0H29.5a2.5 2.5 0 0 0 5 0H38.64a2.5 2.5 0 0 0 5 0H47.79a2.5 2.5 0 0 0 5 0H56.93a2.5 2.5 0 0 0 5 0H64V2.07a2.5 2.5 0 0 0 0 5V11.21a2.5 2.5 0 0 0 0 5V20.36a2.5 2.5 0 0 0 0 5V29.5a2.5 2.5 0 0 0 0 5V38.64a2.5 2.5 0 0 0 0 5V47.79a2.5 2.5 0 0 0 0 5V56.93a2.5 2.5 0 0 0 0 5V64H61.93a2.5 2.5 0 0 0 -5 0H52.79a2.5 2.5 0 0 0 -5 0H43.64a2.5 2.5 0 0 0 -5 0H34.5a2.5 2.5 0 0 0 -5 0H25.36a2.5 2.5 0 0 0 -5 0H16.21a2.5 2.5 0 0 0 -5 0H7.07a2.5 2.5 0 0 0 -5 0H0V61.93a2.5 2.5 0 0 0 0 -5V52.79a2.5 2.5 0 0 0 0 -5V43.64a2.5 2.5 0 0 0 0 -5V34.5a2.5 2.5 0 0 0 0 -5V25.36a2.5 2.5 0 0 0 0 -5V16.21a2.5 2.5 0 0 0 0 -5V7.07a2.5 2.5 0 0 0 0 -5Z" fill="#FFFDF8" stroke="#404B4E" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const postmark = d => `<svg class="pmk" viewBox="0 0 112 48" aria-hidden="true"><g fill="none" stroke="#404B4E" stroke-width="1.600" stroke-linecap="round"><circle cx="24" cy="24" r="22"/><path d="M8.200 16.500A17.500 17.500 0 0 1 39.800 16.500M39.800 31.500A17.500 17.500 0 0 1 8.200 31.500M3.300 16.500H44.700M3.300 31.500H44.700" stroke-width="1.100"/><path d="M48 11q5.200-4.500 10.400 0t10.400 0t10.400 0t10.400 0t10.400 0t10.400 0M48 19q5.200-4.500 10.400 0t10.400 0t10.400 0t10.400 0t10.400 0t10.400 0M48 27q5.200-4.500 10.400 0t10.400 0t10.400 0t10.400 0t10.400 0t10.400 0M48 35q5.200-4.500 10.400 0t10.400 0t10.400 0t10.400 0t10.400 0t10.400 0"/></g><use href="#plane" x="18" y="7.300" width="12.500" height="8.300"/><path d="M24 33.400q.500 2.900 3.300 3.400-2.800.500-3.300 3.400-.500-2.900-3.300-3.400 2.800-.500 3.300-3.400z" fill="#404B4E"/><text x="24" y="28" text-anchor="middle" font-family="'Courier Prime',monospace" font-weight="700" font-size="12" fill="#404B4E">${esc(String(d).split(' ')[0])}</text></svg>`;
 const PIN_SVG = `<svg class="spin" width="96" height="34" viewBox="0 0 96 34" aria-hidden="true"><g stroke="#404B4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 20 H84 a8 8 0 0 0 0 -16 H24"/><path d="M14 26 H80"/></g><rect x="4" y="14" width="16" height="16" rx="4" fill="#C3CBCD" stroke="#404B4E" stroke-width="3"/></svg>`;
 // 今天（台北）的日期 key 與日期加減
 const todayKey = () => dateKeyOf(partsIn(TPE_TZ, Date.now()));
@@ -1393,14 +1433,15 @@ function herCard(t, dlg){   // dlg：從月曆打開的那張，多一顆「編�
       </div>
       ${PIN_SVG}
       <div class="env">
-        <svg class="flap" viewBox="0 0 358 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 L179 54 L358 2" fill="none" stroke="#404B4E" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-        <div class="stamp">${ART.stampSvg(x.dest, country, 46)}</div>
+        ${FLAP}
+        <div class="stamp">${STAMP_EDGE}${ART.stampSvg(x.dest, country, 46)}</div>${postmark(tkDate)}
         <div class="count"><div><div class="lab muted">${st}</div><div class="big ${ms ? '' : 'done'}">${ms ? bigCount(ms) : stBig || '♥'}</div></div><div style="text-align:right" class="lab">${backTxt}<br>記得去接她 <span style="color:#E07F72">♥</span></div>${bar}</div>
         ${alertHtml}
         ${rows}
         ${x.r._lvl === 'pick' || (!m0Done && r && isGuess(r.r)) ? `<div class="fp-note" style="margin:6px 2px 0">${x.r._lvl === 'pick' ? '這班是自己輸入的' : '回程是推估的'}，機場公布後會自動換成正式時間</div>` : ''}${renum.length ? `<div class="fp-note" style="margin:6px 2px 0">${renum.join('；')}，當成同一班</div>` : ''}
         ${showLc ? localCard(x.dest, now) : ''}
-        <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button>${!m0Done ? retPicker(k, x) : FX && landedInfo(t, now) ? `<button type="button" class="pill" data-cheer="${k}">再慶祝一次 ♥</button>` : ''}<a class="pill" href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" class="pill gs" data-d="${off}">看這天航班</button>` : ''}${dlg ? `<button type="button" class="pill" data-ed="${k}">編輯</button>` : ''}<button type="button" class="pill" data-hclear="${k}">取消標記</button></div>
+        <div class="row"><button type="button" class="pill copper" data-hcal="${k}">加入行事曆</button>${!m0Done ? retPicker(k, x) : FX && landedInfo(t, now) ? `<button type="button" class="pill" data-cheer="${k}">再慶祝一次 ♥</button>` : ''}</div>
+        <div class="lnks"><a href="${fa(fno(onRet ? r.r : x.r))}" target="_blank" rel="noopener">FlightAware</a>${off>=0&&off<=6&&off!==dayOffset ? `<button type="button" data-d="${off}">這天航班</button>` : ''}${dlg ? `<button type="button" data-ed="${k}">編輯</button>` : ''}<button type="button" data-hclear="${k}">取消標記</button></div>
       </div>
     </div>`;
 }
@@ -1864,7 +1905,7 @@ function draw(){
     $('retryBtn').onclick = () => refresh(true);
     return;
   }
-  $('statusLine').textContent = '機場資料 ' + tpeTime() + (tpeFail ? '・連不上網路，先顯示上次的' : Date.now() - tpe.genMs > 90*60e3 ? '（較舊）' : '');
+  $('statusLine').innerHTML = '機場資料 ' + tpeTime() + (tpeFail ? '・連不上網路，先顯示上次的' : Date.now() - tpe.genMs > 90*60e3 ? '（較舊）' : '');
   const board = buildBoard();
   const pinned = new Set(settings.pinned);
   const q = query.trim().toLowerCase();
@@ -1992,7 +2033,7 @@ function draw(){
   s.oninput = e => { if (e.isComposing || composing) return; query = e.target.value; render(); };
 }
 
-const tpeTime = () => { const p = partsIn(TPE_TZ, tpe.genMs), t = partsIn(TPE_TZ, Date.now()); return (p.d === t.d && p.m === t.m ? '' : p.m+'/'+p.d+' ') + fmt(p) + ' 更新'; };
+const tpeTime = () => { const p = partsIn(TPE_TZ, tpe.genMs), t = partsIn(TPE_TZ, Date.now()); return (p.d === t.d && p.m === t.m ? '' : p.m+'/'+p.d+' ') + tmHtml(fmt(p)) + ' 更新'; };
 
 /* ---------- 事件 ---------- */
 async function refresh(force){
@@ -2000,6 +2041,24 @@ async function refresh(force){
   triedOnce = true; render();
 }
 
+// 取消標記：下面會出現「復原」，按錯了救得回來
+let undoT = 0;
+function unmark(k){
+  const h = settings.her[k]; if (!h) return;
+  delete settings.her[k]; saveSettings(); if ($('herDlg').open) $('herDlg').close(); render();
+  const u = $('undo'), off = () => { clearTimeout(undoT); u.hidden = true; };
+  $('undoTxt').textContent = `已取消 ${keyLabel(k)}${h.dest ? nameOf(h.dest) : ''}`; u.hidden = false;
+  $('undoBtn').onclick = () => { off(); if (!settings.her[k]){ settings.her[k] = h; saveSettings(); render(); } };
+  clearTimeout(undoT); undoT = setTimeout(off, 8000);
+}
+// 換月：按箭頭，或在月曆上左右滑
+function calGo(n){ const d = new Date(Date.UTC(calYM.y, calYM.m-1+n, 1)); calYM = {y:d.getUTCFullYear(), m:d.getUTCMonth()+1}; renderHerOnly(); slide(document.querySelector('.calgrid'), n); }
+let swipe = null;
+document.addEventListener('touchstart', e => { swipe = e.touches.length === 1 && e.target.closest('.calgrid') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (!swipe) return; const t = e.changedTouches[0], x = t.clientX - swipe[0], y = t.clientY - swipe[1]; swipe = null;
+  if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y)*1.8) calGo(x < 0 ? 1 : -1);
+}, {passive:true});
 document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('select[data-hret]')) pickAt = Date.now(); });
 document.addEventListener('change', e => {
   const el = e.target; if (!el.matches || !el.matches('select[data-hret]')) return;
@@ -2012,7 +2071,7 @@ document.addEventListener('click', e => {
   const hb = e.target.closest('[data-hset],[data-hclear],[data-hcal]');
   if (hb){
     if (hb.dataset.hset){ const [k,f,dest,mode] = hb.dataset.hset.split('|'); settings.her[k] = {f, dest, mode}; saveSettings(); render(); }
-    else if (hb.dataset.hclear){ delete settings.her[hb.dataset.hclear]; saveSettings(); if ($('herDlg').open) $('herDlg').close(); render(); }
+    else if (hb.dataset.hclear) unmark(hb.dataset.hclear);
     else if (hb.dataset.hcal){ openCalDialog(hb.dataset.hcal); }
     return;
   }
@@ -2032,7 +2091,7 @@ document.addEventListener('click', e => {
   const hd = e.target.closest('[data-hday]');
   if (hd){ openHerDay(hd.dataset.hday); return; }
   const cn = e.target.closest('[data-calnav]');
-  if (cn){ const n = +cn.dataset.calnav, d = new Date(Date.UTC(calYM.y, calYM.m-1+n, 1)); calYM = {y:d.getUTCFullYear(), m:d.getUTCMonth()+1}; renderHerOnly(); slide(document.querySelector('.calgrid'), n); return; }
+  if (cn){ calGo(+cn.dataset.calnav); return; }
   const t = e.target.closest('[data-d],[data-pin]');
   if (!t) return;
   if (t.dataset.d != null){ if ($('herDlg').open) $('herDlg').close(); const go = +t.dataset.d - dayOffset; dayOffset = +t.dataset.d; render(); slide($('list'), go); if (t.closest('#herBox')) document.querySelector('.daybar').scrollIntoView({behavior:'smooth'}); }
@@ -2304,7 +2363,33 @@ function renderRaw(){
 $('rawBtn').onclick = () => { $('settingsDlg').close(); $('rawSearch').value = ''; renderRaw(); showDlg('rawDlg'); };
 $('rawSearch').oninput = renderRaw;
 $('rawClose').onclick = () => $('rawDlg').close();
-$('herDlgClose').onclick = () => $('herDlg').close();
+$('herDlgClose').onclick = () => hideSheet($('herDlg'));
+$('calClose').onclick = () => hideSheet($('calDlg'));
+function hideSheet(d){
+  if (!d.open || d.classList.contains('out')) return;
+  const end = () => { d.classList.remove('out'); d.style.transform = d.style.transition = ''; if (d.open) d.close(); };
+  if (document.documentElement.classList.contains('still')) return end();
+  d.style.transition = d.style.transform = ''; d.classList.add('out'); setTimeout(end, 230);
+}
+for (const id of ['herDlg', 'calDlg']){
+  const d = $(id), box = d.querySelector('.dlg'); let p = null;   // p：手指按下的位置，on＝正在往下拉，s＝最近幾點，用來算放手時的速度
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) hideSheet(d); });
+  d.addEventListener('touchstart', e => { p = e.touches.length === 1 && box.scrollTop <= 0 && !e.target.closest('select') ? {x:e.touches[0].clientX, y:e.touches[0].clientY, dy:0, on:false, s:[]} : null; }, {passive:true});
+  d.addEventListener('touchmove', e => {
+    if (!p) return; const x = e.touches[0].clientX - p.x, y = e.touches[0].clientY - p.y;
+    if (!p.on){
+      if (e.cancelable && (y > 0 || box.scrollHeight <= box.clientHeight)) e.preventDefault();   // 第一下就要攔，不然 iPhone 會改成捲底下的頁面
+      if (y < -3 || Math.abs(x) > Math.abs(y) + 4){ p = null; return; } if (y < 4) return; p.on = true; d.style.transition = 'none';
+    }
+    if (e.cancelable) e.preventDefault(); p.dy = Math.max(0, y); p.s.push([e.timeStamp, p.dy]); if (p.s.length > 5) p.s.shift(); d.style.transform = `translateY(${p.dy}px)`;
+  }, {passive:false});
+  const up = e => {
+    if (!p || !p.on){ p = null; return; } const v = (p.dy - p.s[0][1]) / Math.max(1, e.timeStamp - p.s[0][0]), far = p.dy > 120 || (p.dy > 30 && v > .4); p = null;
+    if (far) return hideSheet(d);
+    d.style.transition = 'transform .26s cubic-bezier(.2,.8,.3,1)'; d.style.transform = ''; setTimeout(() => { if (!p) d.style.transition = ''; }, 280);
+  };
+  d.addEventListener('touchend', up); d.addEventListener('touchcancel', up);
+}
 
 // 每分鐘重繪倒數，順便看機場資料有沒有更新（loadTpe 自己會控制間隔）
 setInterval(async () => { if (document.visibilityState === 'visible') await Promise.all([loadTpe(), Object.keys(settings.her).length ? loadPos() : null]); if (tpe && document.visibilityState === 'visible' && !$('settingsDlg').open && document.activeElement?.id !== 'search') render(); }, 60e3);

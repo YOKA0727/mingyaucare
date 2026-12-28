@@ -38,12 +38,17 @@
 ### 畫面規則
 
 - 粗框（`--line`）只給 Sophie 的登機票和信封，其他用細線（`--soft`、`--btn`、`--dash`）。
-- 手寫字只用在「Sophie's flight」標題，打字機字只用在登機票，時間和班號一律用 `--num`（程式裡用 `tmHtml()`）。
+- 手寫字只用在「Sophie's flight」標題，打字機字只用在登機票和郵戳，時間和班號一律用 `--num`（程式裡用 `tmHtml()`）。
 - 字最小 12px；淺色底上的文字用 `--muted`、`--copper-t`、`--gold-t`，對比要 4.5 以上。按鈕可按高度至少 44px。
 - 航班狀態：桃園機場只知道「已起飛」，過了預計抵達時間寫「應已抵達」，回程落地才寫「已回台」。
 
 - 有飛班的日子主圖縮成橫幅（`body.duty`），點橫幅看大圖；倒數放在信封最上面。
 - 會變的天空與落地慶祝在 `starlux/fx.js`（只管畫面），她在哪裡、幾點、天氣由 `index.html` 的 `herNow()`、`renderSky()` 決定。天色靠 `sky-mask.png` 疊在 `crew2.jpg` 上，**換主圖時遮罩和 `fx.js` 裡 Sophie 的輪廓（`HER`）要一起重做**。
+- 紙的質感：頁面、登機票、視窗用 `--sheet`（`paper.webp`），信封用 `kraft.webp`，由 `scripts/make-paper.py` 產生。影子只給紙做的東西（信封、裡面的紙條、留言便條）和主要按鈕，清單卡片維持平的。
+- 天氣圖示是 `wx.webp`（12 格，順序看 `WX_ICONS`），由 `scripts/make-wx-icons.py` 產生，不要再用系統表情符號。
+- Sophie 卡片的按鈕：主要動作最多兩顆（`.row`），其他放下面的文字連結（`.lnks`）。
+- 用看的視窗（`herDlg`、`calDlg`）是從下面滑上來的卡片（`dialog.sheet`），往下拉、點外面都能關，關閉用 `hideSheet()`。要打字的視窗留在中間，避免被 iPhone 鍵盤擋住。
+- 「取消標記」用 `unmark()`，下面會出現 8 秒的「復原」。
 - 開視窗一律用 `showDlg()`，不要直接呼叫 `showModal()`，不然 iPhone 會在第一顆按鈕外面多畫一圈框。
 - 動畫由「設定 → 動畫效果」決定（`settings.anim`，預設開），**不看手機的「減少動態效果」**（YOKA 2026-12-24 要求）。關掉時 `<html>` 有 `still`，新動畫的停用規則寫在 `.still` 底下。
 - 合照 `couple.jpg` 是 YOKA 用 GPT 畫的（2026-12-24），**不要自己用程式畫人像**。留言板兩個頭像 `ava-y.jpg`、`ava-s.jpg` 是從同一張圖各自去背做的，臉要在正中間（眼睛約在 52% 高、嘴巴約 69%）。換圖時三張一起重做，並更新 `index.html` 和 `sw.js` 的版號。
