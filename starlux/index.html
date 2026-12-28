@@ -166,8 +166,22 @@ button{font-family:inherit;color:inherit}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calt{font-size:18px;display:flex;align-items:baseline;gap:8px}
 .calt .yy{font-size:18px;color:var(--copper)}
+.calt.off{position:absolute;left:50%;top:50%;white-space:nowrap;pointer-events:none;animation:offN .13s ease-in both}
+.calt.off.p{animation-name:offP}
+.calt.in{animation:inN .38s cubic-bezier(.2,.7,.3,1) both}
+.calt.in.p{animation-name:inP}
 .calnav{width:44px;height:44px;border:var(--btn);border-radius:50%;background:var(--gold-s);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
-.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calgrid,.calwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calwk{margin-bottom:4px}
+/* 翻頁：上／下個月接在兩邊，跟著手指走。兩個月之間留 24px，剛好是卡片左右的留白 */
+.calpages{margin:0 -12px;padding:0 12px;touch-action:pan-y}
+.calpages.drag{overflow:hidden}
+.caltrack{position:relative}
+.calpages.drag .caltrack{will-change:transform}
+.calpages.drag button:active{transform:none}
+.calgrid.prev,.calgrid.next{position:absolute;top:0;width:100%}
+.calgrid.prev{right:calc(100% + 24px)}
+.calgrid.next{left:calc(100% + 24px)}
 .calwd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0 4px}
 .calwd.we{color:var(--copper-t)}
 .cd{min-height:46px;border:1.5px solid transparent;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:4px 0 3px;font-size:14px;position:relative;font-family:inherit;color:var(--ink);min-width:0}
@@ -187,14 +201,14 @@ button.cd{cursor:pointer}
 .calfoot{display:flex;align-items:flex-end;gap:6px;margin-top:6px}
 .calfoot-tx{flex:1;min-width:0;padding-bottom:6px}
 .calfoot .note{margin-top:6px;line-height:1.5}
-.cal-sophie{position:relative;display:block;height:118px;aspect-ratio:206/420;flex:0 0 auto;margin:0 6px 0 0;transform-origin:50% 100%;animation:csBob 3.2s ease-in-out infinite}
+.cal-sophie{position:relative;display:block;height:118px;aspect-ratio:206/420;flex:0 0 auto;margin:0 6px 0 0;transform-origin:50% 100%;animation:csBob 3.2s ease-in-out infinite;transition:margin-top .34s cubic-bezier(.22,.8,.3,1)}
 .cal-sophie img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cs-hand{transform-origin:28.5% 45.7%;animation:csWave 2.6s ease-in-out infinite}
 .cs-spark{transform-origin:12% 33%;animation:csSpark 2.6s ease-in-out infinite}
 @keyframes csWave{0%,64%,100%{transform:rotate(0)} 10%{transform:rotate(24deg)} 21%{transform:rotate(-12deg)} 32%{transform:rotate(24deg)} 43%{transform:rotate(-10deg)} 54%{transform:rotate(10deg)}}
 @keyframes csSpark{0%,64%,100%{opacity:.45;transform:scale(.9)} 10%,32%{opacity:1;transform:scale(1.12)} 21%,43%{opacity:.65;transform:scale(.98)}}
 @keyframes csBob{0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-2px) rotate(-1.2deg)}}
-.still .cal-sophie,.still .cal-sophie img{animation:none}
+.still .cal-sophie,.still .cal-sophie img{animation:none;transition:none}
 .calfoot.lift .cal-sophie{margin-top:-52px}
 .cal-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:4px}
 .cal-leg .sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1.5px solid var(--copper)}
@@ -495,13 +509,17 @@ button:active,a.pill:active,.vlinks a:active,.gcal:active,.retbtn:active{transfo
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes slideN{from{opacity:0;transform:translateX(26px)}}
 @keyframes slideP{from{opacity:0;transform:translateX(-26px)}}
+@keyframes offN{from{transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% - 22px),-50%)}}
+@keyframes offP{from{transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% + 22px),-50%)}}
+@keyframes inN{0%,28%{opacity:0;transform:translateX(26px)}}
+@keyframes inP{0%,28%{opacity:0;transform:translateX(-26px)}}
 @keyframes drop{from{opacity:0;transform:translateY(-8px)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 .go-n{animation:slideN .28s cubic-bezier(.2,.7,.3,1)}.go-p{animation:slideP .28s cubic-bezier(.2,.7,.3,1)}
 details.pop>:not(summary){animation:drop .24s ease-out}
 dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 /* 動畫由「設定 → 動畫效果」決定（預設開，不看手機的「減少動態效果」），關掉時 <html> 會加上 still */
-.still dialog.sheet,.still dialog.sheet::backdrop{animation:none;transition:none}.still :is(.go-n,.go-p,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
+.still dialog.sheet,.still dialog.sheet::backdrop{animation:none;transition:none}.still :is(.go-n,.go-p,.calt,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
 </style>
 </head>
 <body>
@@ -1448,10 +1466,10 @@ function herCard(t, dlg){   // dlg：從月曆打開的那張，多一顆「編�
 let calYM = null;   // 月曆目前顯示的年月
 let offEdit = null; // 編輯模式：null＝平常、'fly'＝填飛班、'off'＝標休假、'sby'＝標待命
 const DAY_ZH = {off:'休假', sby:'待命'};
+let calInfo = {}, calToday = '';   // 每天的狀態，翻頁時畫隔壁月份也用這份
 function herCalendar(trips, tk){
   if (!calYM){ const p = partsIn(TPE_TZ, Date.now()); calYM = {y:p.y, m:p.m}; }
-  const {y, m} = calYM, now = Date.now();
-  const first = new Date(Date.UTC(y,m-1,1)).getUTCDay(), days = new Date(Date.UTC(y,m,0)).getUTCDate();
+  const now = Date.now();
   // 每一天的狀態：mark＝出發日、away＝在外站、back＝回台日
   const info = {};
   for (const t of trips){
@@ -1464,7 +1482,24 @@ function herCalendar(trips, tk){
       info[kk] = {type: kk === rk ? 'back' : 'away', t};
     }
   }
-  let cells = WEEK_ZH.map((w,i) => `<div class="calwd${i===0||i===6?' we':''}">${w}</div>`).join('');
+  calInfo = info; calToday = tk;
+  return `<div class="calbox">
+    <div class="calh"><button type="button" class="calnav" data-calnav="-1" aria-label="上個月">‹</button><div class="calt">${calTitle(calYM)}</div><button type="button" class="calnav" data-calnav="1" aria-label="下個月">›</button></div>
+    <div class="caltools">${offEdit ? '' : '<button type="button" class="pill sm" data-month="1">整月填</button>'}${offEdit ? `<span class="brush"><button type="button" class="pill sm cs ${offEdit === 'fly' ? 'on' : ''}" data-brush="fly">飛班</button><button type="button" class="pill sm green ${offEdit === 'off' ? 'on' : ''}" data-brush="off">休假</button><button type="button" class="pill sm yellow ${offEdit === 'sby' ? 'on' : ''}" data-brush="sby">待命</button></span>` : ''}<button type="button" class="pill sm ${offEdit ? 'copper' : ''}" data-offedit="1">${offEdit ? '完成' : '✎ 編輯班表'}</button></div>
+    <div class="calwk">${WEEK_ZH.map((w,i) => `<div class="calwd${i===0||i===6?' we':''}">${w}</div>`).join('')}</div>
+    <div class="calpages"><div class="caltrack">${calMonth(calYM)}</div></div>
+    <div class="calfoot${calLift(calYM) ? ' lift' : ''}"><div class="calfoot-tx">
+      <div class="cal-leg"><span><i class="sw mark"></i>出發</span><span><i class="sw away"></i>在外站</span><span><i class="sw back"></i>回台</span><span><i class="sw off"></i>休假</span><span><i class="sw sby"></i>待命</span><span>☾ 過夜</span></div>
+      <div class="note">${offEdit === 'fly' ? '點日期填班號，<br>好了按「完成」' : offEdit ? `點日期標記或取消<b>${DAY_ZH[offEdit]}</b>，<br>好了按「完成」` : '點有標記的日期，<br>打開她那天的飛班 ♥'}</div>
+    </div><span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span></div>
+  </div>`;
+}
+const calDays = ({y, m}) => [new Date(Date.UTC(y,m-1,1)).getUTCDay(), new Date(Date.UTC(y,m,0)).getUTCDate()];   // 1 號是星期幾、這個月幾天
+const calTitle = ({y, m}) => `<span class="yy">${y}</span>${m} 月`;
+const calLift = c => { const [first, days] = calDays(c); return (7 - (first + days) % 7) % 7 >= 2; };   // 最後一列右邊有空位，小 Sophie 就往上站
+function calMonth({y, m}){
+  const [first, days] = calDays({y, m}), info = calInfo, tk = calToday;
+  let cells = '';
   for (let i = 0; i < first; i++) cells += '<div class="cd pad"></div>';
   for (let d = 1; d <= days; d++){
     const k = y+'-'+pad(m)+'-'+pad(d), x = info[k], isToday = k === tk;
@@ -1488,15 +1523,7 @@ function herCalendar(trips, tk){
     }
     cells += attr ? `<button type="button" class="${cls.join(' ').trim()}"${attr}><span class="n">${d}</span>${sub}</button>` : `<div class="${cls.join(' ').trim()}"><span class="n">${d}</span>${sub}</div>`;
   }
-  return `<div class="calbox">
-    <div class="calh"><button type="button" class="calnav" data-calnav="-1" aria-label="上個月">‹</button><div class="calt"><span class="yy">${y}</span>${m} 月</div><button type="button" class="calnav" data-calnav="1" aria-label="下個月">›</button></div>
-    <div class="caltools">${offEdit ? '' : '<button type="button" class="pill sm" data-month="1">整月填</button>'}${offEdit ? `<span class="brush"><button type="button" class="pill sm cs ${offEdit === 'fly' ? 'on' : ''}" data-brush="fly">飛班</button><button type="button" class="pill sm green ${offEdit === 'off' ? 'on' : ''}" data-brush="off">休假</button><button type="button" class="pill sm yellow ${offEdit === 'sby' ? 'on' : ''}" data-brush="sby">待命</button></span>` : ''}<button type="button" class="pill sm ${offEdit ? 'copper' : ''}" data-offedit="1">${offEdit ? '完成' : '✎ 編輯班表'}</button></div>
-    <div class="calgrid${offEdit ? ' editing' : ''}">${cells}</div>
-    <div class="calfoot${(7 - (first + days) % 7) % 7 >= 2 ? ' lift' : ''}"><div class="calfoot-tx">
-      <div class="cal-leg"><span><i class="sw mark"></i>出發</span><span><i class="sw away"></i>在外站</span><span><i class="sw back"></i>回台</span><span><i class="sw off"></i>休假</span><span><i class="sw sby"></i>待命</span><span>☾ 過夜</span></div>
-      <div class="note">${offEdit === 'fly' ? '點日期填班號，<br>好了按「完成」' : offEdit ? `點日期標記或取消<b>${DAY_ZH[offEdit]}</b>，<br>好了按「完成」` : '點有標記的日期，<br>打開她那天的飛班 ♥'}</div>
-    </div><span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span></div>
-  </div>`;
+  return `<div class="calgrid${offEdit ? ' editing' : ''}">${cells}</div>`;
 }
 /* ---------- 會變的天空：主圖跟著她那邊的時間和天氣 ---------- */
 const FX = window.LaodaFx;   // fx.js 沒載到時，其他功能照常
@@ -1575,7 +1602,7 @@ function herNotice(){
 // 只重畫 Sophie 區塊（天氣回來時用，不動下方航班列表）
 function renderHerOnly(){
   if (!tpe || picking()) return;
-  if ($('herBox').innerHTML) $('herBox').innerHTML = herNotice();
+  if ($('herBox').innerHTML) herDraw();
   if ($('herDlg').open && $('herDlg').dataset.k){ const t = herTrip($('herDlg').dataset.k); if (t) $('herDlgBody').innerHTML = herCard(t, true); }
   renderSky();
 }
@@ -1889,6 +1916,8 @@ let pickAt = 0;          // 回程選單打開的時間
 // 選單開著時不重畫，不然選到一半會被關掉（最多等兩分鐘）
 const picking = () => pickAt && Date.now() - pickAt < 120e3 && document.activeElement && document.activeElement.matches('select[data-hret]');
 function render(){ draw(); renderSky(); cheerCheck(); }
+// 月曆正在翻頁就先不換，翻完再補（只擋這一塊，其他照常更新）
+function herDraw(){ calMiss = !!calBusy(); if (calMiss) return; $('herBox').innerHTML = herNotice(); calBind(); }
 function draw(){
   if (composing || picking()) return;   // 重畫會換掉輸入框，打到一半的注音會消失
   const act = document.activeElement, sel = act && act.id === 'search' ? [act.selectionStart, act.selectionEnd] : null;
@@ -1911,7 +1940,7 @@ function draw(){
   const q = query.trim().toLowerCase();
   const list = board.filter(x => !q || [x.dest, nameOf(x.dest), fno(x.r), x.ret && fno(x.ret.r)].filter(Boolean).some(s => String(s).toLowerCase().includes(q)));
 
-  $('herBox').innerHTML = herNotice();
+  herDraw();
   let html = `<input class="search" id="search" type="search" placeholder="搜尋航點、班號（例：東京、JX800）" value="${esc(query)}">`;
   if (!list.length){
     html += `<div class="empty">${board.length ? '找不到符合的航班' : '這一天還查不到從台北出發的星宇航班。<br>後天以後是依機場近期紀錄推估的，過幾天再看會比較完整。'}</div>`;
@@ -2051,14 +2080,95 @@ function unmark(k){
   $('undoBtn').onclick = () => { off(); if (!settings.her[k]){ settings.her[k] = h; saveSettings(); render(); } };
   clearTimeout(undoT); undoT = setTimeout(off, 8000);
 }
-// 換月：按箭頭，或在月曆上左右滑
-function calGo(n){ const d = new Date(Date.UTC(calYM.y, calYM.m-1+n, 1)); calYM = {y:d.getUTCFullYear(), m:d.getUTCMonth()+1}; renderHerOnly(); slide(document.querySelector('.calgrid'), n); }
-let swipe = null;
-document.addEventListener('touchstart', e => { swipe = e.touches.length === 1 && e.target.closest('.calgrid') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true});
-document.addEventListener('touchend', e => {
-  if (!swipe) return; const t = e.changedTouches[0], x = t.clientX - swipe[0], y = t.clientY - swipe[1]; swipe = null;
-  if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y)*1.8) calGo(x < 0 ? 1 : -1);
-}, {passive:true});
+/* 換月：按箭頭，或在月曆上左右滑。滑的時候日期跟著手指走，放手後順著力道滑到定位 */
+const CAL_GAP = 24;      // 兩個月中間的空隙，要和 .calgrid.prev／.next 一樣
+let calHold = 0, calMiss = false, calSnap = null;   // 最近一次在翻頁的時間、有沒有漏掉重畫、正在滑的那一下
+const calBusy = () => calHold && Date.now() - calHold < 5e3;   // 手指按著或正在滑，最多算 5 秒
+const calFlush = () => { if (calMiss && !calBusy()) renderHerOnly(); };
+const calStep = ({y, m}, n) => { const d = new Date(Date.UTC(y, m-1+n, 1)); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1}; };
+const calMove = (track, x) => { track.style.transform = x ? `translate3d(${x}px,0,0)` : ''; };
+function calSides(track){   // 把上個月、下個月接在兩邊
+  track.parentNode.classList.add('drag');
+  if (track.children.length > 1) return;
+  for (const n of [-1, 1]){ const t = document.createElement('div'); t.innerHTML = calMonth(calStep(calYM, n)); const g = t.firstElementChild; g.classList.add(n < 0 ? 'prev' : 'next'); g.inert = true; track.append(g); }
+}
+// 還在滑就又被按住：停在當下的位置，回傳離定位還差多少
+function calCatch(){
+  if (!calSnap) return 0;
+  const {track, to, end} = calSnap, x = new DOMMatrix(getComputedStyle(track).transform).m41 - to;
+  end(true); return Math.abs(x) < 1 ? 0 : x;
+}
+// 滑到定位。n：1 下個月、-1 上個月、0 彈回來；x：現在的位置；v：放手時的速度（px/ms）
+function calSettle(track, n, x, v){
+  const pages = track.parentNode, box = pages.parentNode, to = -n * (track.offsetWidth + CAL_GAP);
+  const now = track.querySelector('.calgrid:not(.prev):not(.next)'), g = n ? track.querySelector(n > 0 ? '.next' : '.prev') : now, h = pages.offsetHeight;
+  const still = document.documentElement.classList.contains('still');
+  if (n){
+    calYM = calStep(calYM, n); g.inert = false; now.inert = true;   // 一開始滑，新的月份就點得到
+    for (const e of box.querySelectorAll('.calt.off')) e.remove();
+    const t = box.querySelector('.calt'), o = t.cloneNode(true), p = n < 0 ? ' p' : '';   // 舊的年月先滑出去，新的再滑進來
+    if (!still){ o.className = 'calt off' + p; o.setAttribute('aria-hidden', 'true'); t.after(o); setTimeout(() => o.remove(), 150); }
+    t.className = 'calt'; void t.offsetWidth; t.className = 'calt in' + p; t.innerHTML = calTitle(calYM);
+    box.querySelector('.calfoot').classList.toggle('lift', calLift(calYM));
+  }
+  let timer = 0;
+  const end = caught => {
+    clearTimeout(timer); calSnap = null; calHold = 0;
+    g.classList.remove('prev', 'next'); for (const c of [...track.children]) if (c !== g) c.remove();
+    track.style.cssText = pages.style.cssText = ''; pages.classList.remove('drag');
+    if (!caught) calFlush();
+  };
+  if (still) return end();
+  const ms = Math.round(Math.min(380, Math.max(240, 3.2 * Math.abs(to - x) / Math.max(.1, Math.abs(v))))), ease = `${ms}ms cubic-bezier(.22,.8,.3,1)`;
+  calHold = Date.now(); calSnap = {track, to, end};
+  calMove(track, x); pages.style.height = h + 'px'; void track.offsetWidth;
+  track.style.transition = `transform ${ease}`; pages.style.transition = `height ${ease}`;
+  track.style.transform = `translate3d(${to}px,0,0)`; pages.style.height = g.offsetHeight + 'px';
+  timer = setTimeout(end, ms + 30);
+}
+function calGo(n){
+  const track = document.querySelector('.caltrack'); if (!track) return;
+  const x = calCatch(); calSides(track); calSettle(track, n, x, 0);
+}
+function calBind(){
+  const pages = $('herBox').querySelector('.calpages'); if (!pages) return;
+  const track = pages.firstElementChild; let p = null, swiped = 0;   // p：這次滑動。on＝確定是左右滑，s＝手指最近 0.1 秒的位置，用來算放手時的速度；swiped：剛滑完放手的時間
+  const mine = l => [...l].find(t => t.identifier === p.id);
+  const drop = () => { p = null; calHold = 0; setTimeout(calFlush, 80); };   // 沒有翻頁：等點擊處理完，再補漏掉的重畫
+  pages.addEventListener('touchstart', e => {
+    if (p && mine(e.touches)) return;   // 已經有一根手指在滑，第二根不理
+    const t = e.changedTouches[0], x = calCatch();
+    p = {id:t.identifier, x0:t.clientX, sx:t.clientX, sy:t.clientY, base:x, x, on:false, far:false, s:[[e.timeStamp, t.clientX]], W:track.offsetWidth + CAL_GAP}; swiped = 0; calHold = Date.now();
+    if (x){ calSides(track); calMove(track, x); }
+  }, {passive:true});
+  pages.addEventListener('touchmove', e => {
+    if (p && !track.isConnected) drop();   // 滑到一半整張月曆被換掉，這次作廢
+    const t = p && mine(e.touches); if (!t) return;
+    const dx = t.clientX - p.sx, dy = t.clientY - p.sy;
+    p.s.push([e.timeStamp, t.clientX]); while (p.s.length > 2 && e.timeStamp - p.s[0][0] > 100) p.s.shift();
+    if (!p.on){
+      if (Math.abs(dy) > 7 && Math.abs(dy) >= Math.abs(dx)){ const x = p.x; if (x){ p = null; calSettle(track, 0, x, 0); } else drop(); return; }   // 直的：讓頁面捲
+      if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
+      p.on = true; p.sx = t.clientX; calSides(track);
+    }
+    if (Math.abs(t.clientX - p.x0) >= 20) p.far = true;   // 不到 20px 算點日期時手指滑到
+    if (e.cancelable) e.preventDefault();
+    calHold = Date.now(); p.x = Math.max(-p.W, Math.min(p.W, p.base + t.clientX - p.sx)); calMove(track, p.x);
+  }, {passive:false});
+  const up = e => {
+    if (!p || mine(e.touches)) return;
+    const q = p; if (!track.isConnected || !q.on && !q.x) return drop();
+    p = null; if (!q.on) return calSettle(track, 0, q.x, 0);
+    const z = q.s[q.s.length - 1], v = (z[1] - q.s[0][1]) / Math.max(1, e.timeStamp - q.s[0][0]);
+    let n = Math.abs(q.x) > q.W * .25 ? (q.x < 0 ? 1 : -1) : 0;                      // 慢慢拖：超過四分之一就換
+    // 用甩的：往回甩就不換；上一下還沒滑完又甩，再多換一個月
+    if (Math.abs(v) > .18 && q.far) n = q.x * v < 0 && !(q.base && (q.x - q.base) * v > 0) ? 0 : v < 0 ? 1 : -1;
+    if (q.far) swiped = Date.now();
+    calSettle(track, e.type === 'touchend' ? n : 0, q.x, v);
+  };
+  pages.addEventListener('click', e => { if (Date.now() - swiped < 500){ swiped = 0; e.stopPropagation(); e.preventDefault(); } }, true);   // 滑完放手時手機可能多送一次點擊，不算
+  pages.addEventListener('touchend', up); pages.addEventListener('touchcancel', up);
+}
 document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('select[data-hret]')) pickAt = Date.now(); });
 document.addEventListener('change', e => {
   const el = e.target; if (!el.matches || !el.matches('select[data-hret]')) return;
