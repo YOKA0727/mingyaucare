@@ -1,5 +1,5 @@
-// 讓 Crew & Me 沒網路時也能打開。
-// 網頁和程式：先抓最新的，連不上或太慢才用上次存的，所以改版後重開就是新版，不用改這個檔。
+// 讓 Crew & Me 一點就開，沒網路也能用。
+// 網頁和程式：先給手機裡存好的，馬上有畫面；同時在背景比對網站上的版本，不一樣就整組換好，再通知畫面更新。平常改版不用改這個檔。
 // 圖片、字型：先用存好的，背景更新。
 // 航班資料、天氣、兩支手機連動都不經過這裡。
 const CACHE = 'laoda-v1', PAGE = 'index.html';
@@ -13,15 +13,36 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('laoda-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
-// 先抓網路，失敗或超過 3.5 秒就用存好的
-async function fresh(e, url, key, opt){
-  const c = await caches.open(CACHE);
-  const net = fetch(url, {cache:'no-cache'}).then(async r => { if (r.ok) await c.put(key, r.clone()); return r; });
-  e.waitUntil(net.catch(() => {}));
-  const old = await c.match(key, opt);
-  if (!old) return net;
-  const r = await Promise.race([net.catch(() => null), new Promise(ok => setTimeout(ok, 3500))]);
-  return r && r.ok ? r : old;
+// 把網頁和它用到的程式一起抓回來比，有一個不同就整組換掉，不會變成新網頁配舊程式。
+// wait：剛打開的舊版還在讀程式，等它讀完再換
+let checking = null;
+function check(wait){
+  return checking || (checking = (async () => {
+    const c = await caches.open(CACHE);
+    const get = async u => { const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) throw new Error(u); return {u, r, t: await r.clone().text()}; };
+    const page = await get(PAGE); if (!page.t.includes('name="jx-app"')) throw new Error('抓到的不是這個 App');   // 例如機場 Wi-Fi 的登入頁
+    const all = [page, ...await Promise.all([...page.t.matchAll(/<script src="([^"]+)"/g)].map(m => get(m[1])))];
+    const kept = async u => { const r = await c.match(u); return r ? r.text() : null; };
+    const old = await Promise.all(all.map(x => kept(x.u)));
+    if (all.every((x, i) => x.t === old[i])) return false;
+    await new Promise(ok => setTimeout(ok, wait));
+    await Promise.all(all.map(x => c.put(x.u, x.r)));
+    return old[0] != null && await kept(PAGE) === page.t;   // 第一次存不算改版；沒存成功也不要叫畫面更新
+  })().finally(() => { checking = null; }));
+}
+const checkTell = async wait => { if (await check(wait).catch(() => false)) for (const w of await self.clients.matchAll({includeUncontrolled:true})) w.postMessage('new-version'); };
+self.addEventListener('message', e => { if (e.data === 'check') e.waitUntil(checkTell(0)); });
+
+async function open(e){
+  const old = await (await caches.open(CACHE)).match(PAGE);
+  e.waitUntil(checkTell(1200));
+  return old || fetch(e.request);
+}
+async function script(req){
+  const c = await caches.open(CACHE), old = await c.match(req.url);
+  if (old) return old;
+  try { const r = await fetch(req); if (r.ok) await c.put(req.url, r.clone()); return r; }
+  catch(e){ return await c.match(req.url, {ignoreSearch:true}) || Response.error(); }
 }
 async function stored(e, req){
   const c = await caches.open(CACHE), old = await c.match(req);
@@ -35,8 +56,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (u.origin === self.location.origin){
     if (!u.pathname.startsWith(base)) return;
-    if (req.mode === 'navigate'){ if (u.pathname === base || u.pathname === base + PAGE) e.respondWith(fresh(e, PAGE, PAGE)); }
-    else if (u.pathname.endsWith('.js')) e.respondWith(fresh(e, req.url, req.url, {ignoreSearch:true}));
+    if (req.mode === 'navigate'){ if (u.pathname === base || u.pathname === base + PAGE) e.respondWith(open(e)); }
+    else if (u.pathname.endsWith('.js')) e.respondWith(script(req));
     else if (/\.(jpg|png|json)$/.test(u.pathname)) e.respondWith(stored(e, req));
   } else if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') e.respondWith(stored(e, req));
 });
