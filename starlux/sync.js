@@ -106,8 +106,9 @@ function mergeMsgs(remote){
 }
 
 /* ---------- 記錄哪一天改過 ---------- */
-// 內容指紋。bk（回台日）是手機自己算出來記著的，不算改動，免得兩支手機來回互傳
-function print(r){ if (!r) return ''; const h = r.h, t = h && h.ret; return JSON.stringify([r.o || '', h ? [h.f, h.dest, h.mode, h.t || '', +h.dur || 0, h.x ? 1 : 0, t ? [t.f, t.d, t.t] : 0] : 0]); }
+// 內容指紋。bk（回台日）是手機自己算出來記著的，不算改動，免得兩支手機來回互傳。
+// 新增欄位要像 m（時間是自己改的）這樣有值才加，不然舊紀錄會全部被當成剛改過
+function print(r){ if (!r) return ''; const h = r.h, t = h && h.ret; return JSON.stringify([r.o || '', h ? [h.f, h.dest, h.mode, h.t || '', +h.dur || 0, h.x ? 1 : 0, t ? [t.f, t.d, t.t] : 0, ...(h.m ? [1] : [])] : 0]); }
 function stamp(t){
   let n = 0; const now = Date.now();
   for (const k of new Set([...host.keys(), ...Object.keys(S.days)])){

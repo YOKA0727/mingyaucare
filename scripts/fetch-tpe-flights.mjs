@@ -86,11 +86,11 @@ const flights = jx.map(r => {
   return f;
 }).sort((a, b) => (a.d + a.t + a.n).localeCompare(b.d + b.t + b.n));
 
-// 每個日期的表定班次累積起來，讓 App 推算三天以後的班次。格式：[班號, 航點, 表定時間, 飛行分鐘, 航廈, 飛行時間是否為表定值]
+// 每個日期的表定班次累積起來，讓 App 推算三天以後的班次。格式：[班號, 航點, 表定時間, 飛行分鐘, 航廈, 飛行時間是否為表定值, 1＝取消（沒取消就沒有這一格）]
 const history = { ...(prev?.history || {}) };
 const days = [...new Set(flights.map(f => f.d))].sort();
 for (const d of days) {
-  const pick = k => flights.filter(f => f.d === d && f.k === k).map(f => [f.n, f.ap, f.t, f.dur ?? null, f.term ?? null, f.x ?? 0]);
+  const pick = k => flights.filter(f => f.d === d && f.k === k).map(f => [f.n, f.ap, f.t, f.dur ?? null, f.term ?? null, f.x ?? 0, ...(f.st === 'cancelled' ? [1] : [])]);
   const next = { D: pick('D'), A: pick('A') }, old = history[d];
   // 來源偶爾只給半天資料（例如剛換日），比之前少很多時保留舊的
   if (!old || next.D.length + next.A.length >= 0.8 * (old.D.length + old.A.length)) history[d] = next;
