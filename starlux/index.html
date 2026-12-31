@@ -448,23 +448,54 @@ dialog.sheet.out::backdrop{opacity:0;transition:opacity .22s}
 .msgdlg .edhead h2{flex:1;padding-left:44px;text-align:center}
 .modlg{padding-bottom:0}.modlg .edhead,.msgdlg .edhead{position:sticky;top:-18px;z-index:1;background:var(--sheet);margin:-18px 0 0;padding:14px 0 8px}
 .solo .calnav,.solo #edNext{display:none}.solo .edhead{justify-content:center}
-.mo{display:grid;grid-template-columns:52px 1fr 60px 60px;gap:0 8px;align-items:center;padding:6px 0;border-bottom:var(--dash)}
-.mo:last-child{border-bottom:0}
-.mod{font:400 17px var(--num);display:flex;align-items:baseline;gap:3px}.mod i{font:normal 13px "Huninn",sans-serif;color:var(--muted)}.mod.we i{color:var(--copper-t)}
-.mo.now .mod{color:var(--copper-t)}
-#moDlg .moin{min-width:0}#moDlg .moin input{width:100%;min-width:0;min-height:44px;font:400 17px var(--num);color:var(--ink);border:var(--btn);border-radius:14px;background:var(--card);padding:0 10px;margin:0}
-.moin.on input{background:var(--copper-s)}
-.mob{min-height:44px;border:var(--btn);border-radius:14px;background:var(--card);font-size:15px;padding:0;cursor:pointer}
-.mob.off.on{background:var(--green)}.mob.sby.on{background:var(--yellow)}
-.moh{grid-column:2/-1;font-size:13px;line-height:1.5;color:var(--muted)}.moh:empty{display:none}
-.moh>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 2px}.moh>div>span{display:flex;flex-wrap:wrap;gap:0 10px}.moh>div:has(button){min-height:44px}.moh .warn{color:var(--copper-t);flex-basis:100%}#moDlg input::placeholder{color:var(--muted);opacity:.6;font:400 14px "Huninn",sans-serif}.moh .pill{flex:0 0 auto}
-.mofoot{position:sticky;bottom:0;background:var(--sheet);border-top:var(--dash);padding:0 0 14px;margin-top:4px}
-@media (max-width:359px){.mo{grid-template-columns:48px 1fr 50px 50px;gap:0 6px}}
+/* 整月填：上面點日期，下面打班號或選航點。視窗靠上，iPhone 鍵盤跳出來還看得到整個月和欄位（--kb 鍵盤大約的高度、--w 這個月幾列、--r 每列的高度） */
+#moDlg{margin-top:8px;margin-bottom:auto;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);--kb:336px}
+#moDlg .dlg{position:relative;padding:4px 16px 14px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);touch-action:manipulation}
+.modlg .edhead{position:relative;top:0;margin:0;padding:0 0 2px}.modlg .calwd{padding:0}
+#moCal{margin:0 -16px;padding:0 16px}#moCal .calgrid:not(.prev):not(.next){position:relative}
+#moCal .calgrid{--r:clamp(29px,calc((100dvh - var(--kb) - 246px) / var(--w,6)),46px)}
+#moCal .cd{min-height:var(--r);height:var(--r);padding:1px 0;gap:0;justify-content:center;cursor:pointer}
+#moCal .cd.pad{height:0}
+#moCal .cd .n{line-height:calc(var(--r)*.42)}#moCal .cd .c{min-height:12px}
+#moCal .cd .c.ty{font:400 12px/12px var(--num);letter-spacing:-.4px;color:var(--copper-t)}
+#moCal .cd.ask::before{content:'!';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:var(--copper);color:var(--paper);font-size:12px;line-height:15px}
+.moring{position:absolute;left:0;top:0;border:2.5px solid var(--copper);border-radius:14px;pointer-events:none;z-index:1;transition:transform .26s cubic-bezier(.3,.9,.3,1),opacity .2s;box-shadow:0 0 0 3px rgba(144,102,77,.16)}
+#moCal .cd.pop{animation:moPop .34s ease-in-out}
+@keyframes moPop{0%,100%{transform:none}35%{transform:scale(.86)}72%{transform:scale(1.07)}}
+.edno input.fly::placeholder{color:transparent}.mofly{position:absolute;z-index:3;pointer-events:none;font:400 19px/1 var(--num);color:var(--copper-t)}
+.moday,.mostack{display:grid;margin-top:6px}.moday>*,.mostack>*{grid-area:1/1;min-width:0}
+.monow{display:flex;align-items:center;gap:10px;height:40px}
+.monow b{font-weight:400;font-size:19px;white-space:nowrap}.monow b small{font-size:14px}
+.monow .tx{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;line-height:1.35;color:var(--muted)}
+.monow .tx i,.modone i{font-style:normal;display:block;white-space:nowrap}.monow .tx .warn{color:var(--copper-t)}
+.monow .ck{width:15px;height:15px;vertical-align:-2px;margin-right:3px;color:var(--copper-t)}
+.monow .pill{flex:0 0 auto}.monow .pill::after{content:'';position:absolute;inset:-5px 0}
+#moDlg .edno{flex-wrap:nowrap}#moDlg .edno input{flex:1 1 0;margin:0}#moDlg .edno .edsel{flex:0 0 116px;padding:0 10px 0 12px}
+#moF:focus{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(144,102,77,.16)}
+#moF.has::placeholder{font-size:inherit;color:var(--ink);opacity:1}#moF.has:focus::placeholder{color:var(--muted)}
+.moday.ty .mobtn,.moday:not(.ty) .mopick{visibility:hidden}
+.mobtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mobtn button{min-height:44px;border:var(--btn);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;padding:0;cursor:pointer}
+.mobtn .off{background:var(--green)}.mobtn .sby{background:var(--yellow)}.mobtn [aria-pressed="true"]{border:2px solid var(--copper);box-shadow:0 0 0 2px rgba(144,102,77,.16)}
+.mopick{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;font-size:14px;color:var(--muted)}
+.mopick::-webkit-scrollbar{display:none}.mopick .say{flex:0 0 auto}.mopick .pill{flex:0 0 auto}
+.mochip{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;min-height:44px;padding:0 12px;border:var(--btn);border-radius:14px;background:var(--card);color:var(--ink);font-size:15px;line-height:42px;cursor:pointer;white-space:nowrap}
+.mochip b,.mochip i{font:400 16px var(--num)}.mochip i{font-size:13px;color:var(--muted)}
+.mochip.on{background:var(--copper-s);border-color:var(--copper)}.mochip.no{border-style:dashed}
+.modone{display:flex;align-items:center;justify-content:space-between}.modone b{display:block;font-weight:400;font-size:21px;line-height:1.5}.modone p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.modone .cal-sophie{height:128px;margin:0 10px 0 0}.modone .warn{color:var(--copper-t)}
+.moday.done>:not(.modone),.moday:not(.done)>.modone{visibility:hidden}.moday:not(.done)>.modone{display:none}
+.moday.shake{animation:moShake .28s}
+@keyframes moShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.mofoot{display:flex;gap:8px;margin-top:12px}.mofoot .btn{margin-top:0;white-space:nowrap}.mofoot #moSave{flex:1}
+@media (max-width:389px){.monow .dt{display:none}.monow,.monow .tx{gap:6px}.monow .pill{padding:5px 10px}}
+@media (max-width:340px){.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:14px}#moDlg .edno .edsel{flex-basis:104px;padding:0 4px 0 10px}}
+@media (max-height:720px){#moDlg{--kb:260px}.modlg .edhead{padding:0}.modlg .calnav{width:40px;height:40px;min-height:0;position:relative}.modlg .calnav::after{content:'';position:absolute;inset:-3px}.modlg .calwd{line-height:16px}.moday{margin-top:2px}.monow{height:36px}}
 .edhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.edhead h2{margin:0;font-size:21px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 .seg button{min-height:46px;border:var(--btn);border-radius:14px;background:var(--card);font-size:16px;cursor:pointer;padding:0}
 .seg .on.fly{background:var(--copper);color:var(--paper)}.seg .on.off{background:var(--green)}.seg .on.sby{background:var(--yellow)}.seg .on.none{background:var(--gold-s)}
-.edno{display:flex;align-items:center;gap:8px}.edno b{font:400 19px var(--num)}.edno input{flex:0 1 130px;min-width:0;font:400 19px var(--num)}
+.edno{display:flex;align-items:center;gap:8px}.edno b{font:400 19px var(--num)}.edno input{flex:0 1 130px;min-width:0;font:400 19px var(--num)}.edno input::placeholder{font-size:15px}
 .edno .or{font-size:13px;color:var(--muted);flex:0 0 auto}
 .edsel{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:var(--btn);border-radius:14px;padding:0 12px}
 .edno .edsel{flex:1 1 0;min-width:0}
@@ -519,7 +550,7 @@ button:active,a.pill:active,.vlinks a:active,.gcal:active,.retbtn:active{transfo
 details.pop>:not(summary){animation:drop .24s ease-out}
 dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 /* 動畫由「設定 → 動畫效果」決定（預設開，不看手機的「減少動態效果」），關掉時 <html> 會加上 still */
-.still dialog.sheet,.still dialog.sheet::backdrop{animation:none;transition:none}.still :is(.go-n,.go-p,.calt,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
+.still dialog.sheet,.still dialog.sheet::backdrop,.still .moring{animation:none;transition:none}.still :is(.go-n,.go-p,.calt,#moCal .cd,.moday,details.pop>*,dialog[open],.iconbtn.busy svg,.m.in){animation:none!important}.still :is(button,a.pill):active{transform:none}
 </style>
 </head>
 <body>
@@ -656,10 +687,15 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.3,1)}
 
 <dialog id="moDlg" tabindex="-1">
   <div class="dlg modlg">
-    <div class="edhead"><button type="button" class="calnav" data-mogo="-1" aria-label="上個月">‹</button><h2 id="moTitle"></h2><button type="button" class="calnav" data-mogo="1" aria-label="下個月">›</button></div>
-    <div class="edhint">飛班填去程班號，休假、待命直接點。回程會自動帶，不對再改。</div>
-    <div id="moList"></div>
-    <div class="mofoot"><div id="moErr" class="errbox" role="alert"></div><button class="btn" id="moSave" type="button"></button> <button class="btn ghost" id="moClose" type="button">關閉</button></div>
+    <div class="edhead"><button type="button" class="calnav" data-mogo="-1" aria-label="上個月">‹</button><h2 class="calt" id="moTitle"></h2><button type="button" class="calnav" data-mogo="1" aria-label="下個月">›</button></div>
+    <div class="calwk" id="moWk"></div>
+    <div class="calpages" id="moCal"><div class="caltrack"></div></div>
+    <div class="moday" id="moDay"><div>
+      <div class="monow"><b id="moD"></b><div class="tx" id="moInfo" aria-live="polite"></div></div>
+      <div class="edno"><b>JX</b><input type="text" id="moF" inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="6" aria-label="航班號碼" placeholder="航班號碼"><span class="or">或</span><select class="edsel" id="moAp" aria-label="用航點選班次"></select></div>
+      <div class="mostack"><div class="mobtn"><button type="button" class="off" data-mk="off">休假</button><button type="button" class="sby" data-mk="sby">待命</button><button type="button" id="moSkip"></button></div><div class="mopick" id="moPick"></div></div>
+    </div><div class="modone" id="moDone"></div></div>
+    <div class="mofoot"><button class="btn" id="moSave" type="button"></button><button class="btn ghost" id="moClose" type="button">關閉</button></div>
   </div>
 </dialog>
 
@@ -1663,7 +1699,7 @@ function edDraw(){
   const by = {}; for (const o of allOut()) (by[REGION(o.dest)] = by[REGION(o.dest)] || []).push(o);
   const opts = REGION_ORDER.filter(c => by[c]).map(c => `<optgroup label="${esc(c)}">${by[c].sort((a,b) => nameOf(a.dest).localeCompare(nameOf(b.dest), 'zh-Hant') || a.t.localeCompare(b.t)).map(o => `<option value="${esc(o.f)}">${esc(nameOf(o.dest))} ${esc(o.t)} ${esc(o.f)}</option>`).join('')}</optgroup>`).join('');
   $('edBody').innerHTML = `<label class="f" for="edF">去程班號</label>
-    <div class="edno"><b>JX</b><input type="text" id="edF" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="例：800" value="${esc(ed.f.replace(/^JX/, ''))}">${opts ? `<span class="or">或</span><select class="edsel" id="edPick" aria-label="用航點選班次"><option value="">選航點</option>${opts}</select>` : ''}</div>
+    <div class="edno"><b>JX</b><input type="text" id="edF" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="航班號碼" value="${esc(ed.f.replace(/^JX/, ''))}">${opts ? `<span class="or">或</span><select class="edsel" id="edPick" aria-label="用航點選班次"><option value="">選航點</option>${opts}</select>` : ''}</div>
     <div id="edInfo"></div><div id="edRetBox"></div>`;
   edInfo(true);
 }
@@ -1754,13 +1790,15 @@ $('edDlg').addEventListener('change', e => {
 });
 
 /* ---------- 整月填：一次編輯一個月 ---------- */
-// 還沒儲存的改動放在 mo.d：{日期:{type:'fly'|'off'|'sby'|'none', f, mode}}，換月份也留著；沒改的日子完全不動
-let mo = null, moWait = 0;
+// 上面點日期，下面打班號、選航點，或按休假、待命；填好一天自動跳到下一個空白的日子
+// mo：d 還沒儲存的改動 {日期:{type:'fly'|'off'|'sby'|'none', f, mode}}，換月份也留著，沒改的日子完全不動
+//     k 正在填哪天、n 打到一半的班號、last 剛填好的那天、cut 剛清空的（可以復原）、trips／away 這個月的飛班和在外站的日子
+let mo = null;
 const moSaved = k => settings.her[k] ? {type:'fly', f:settings.her[k].f} : {type: settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : 'none', f:''};
 const moOf = k => mo.d[k] || moSaved(k);
 function moSet(k, v){
-  const o = moSaved(k);
-  if (v.type === o.type && v.f === o.f && !v.mode) delete mo.d[k]; else mo.d[k] = v;   // 改回原樣就當沒改
+  const o = moSaved(k), h = settings.her[k], same = v.type === o.type && v.f === o.f, x = same && v.mode && !h.ret ? tripRow(k, h, h) : null;
+  if (same && (!v.mode || (x && modeOf(x, h) === v.mode))) delete mo.d[k]; else mo.d[k] = v;   // 改回原樣就當沒改
 }
 // 這天的飛班：去程、回程、是不是查得到
 function moTrip(k){
@@ -1774,43 +1812,135 @@ function moTrip(k){
   h.mode = d.mode || (x.cls === 'long' ? 'night' : 'turn'); if (d.mode === 'night' && x.tight && x.night) h.ret = retOf(x.night);
   return {h, x, ret:autoRet(x, h), can: x.turn && x.night, gone: tpeExact(day) && !inDay(day, h.f, h.dest), near: nearNo(day, h.f, h.dest)};
 }
-function openMonth(){ mo = {y:calYM.y, m:calYM.m, d:{}}; moDraw(); showDlg('moDlg'); const n = $('moList').querySelector('.now'), box = $('moDlg').querySelector('.dlg'); box.scrollTop = 0; if (n && !n.matches(':first-child')) box.scrollTop = Math.max(0, n.offsetTop - box.offsetTop - 120); }
-function moDraw(){
-  const {y, m} = mo, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), tk = todayKey();
-  $('moTitle').textContent = `${y} 年 ${m} 月`;
-  let h = '';
-  for (let d = 1; d <= days; d++){
-    const k = y+'-'+pad(m)+'-'+pad(d), wd = new Date(Date.UTC(y, m-1, d)).getUTCDay();
-    h += `<div class="mo${k === tk ? ' now' : ''}" data-k="${k}"><span class="mod${wd === 0 || wd === 6 ? ' we' : ''}">${d}<i>${WEEK_ZH[wd]}</i></span><label class="moin"><input type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="班號" aria-label="${esc(keyLabel(k))}去程班號"></label><button type="button" class="mob off" data-mot="off">休假</button><button type="button" class="mob sby" data-mot="sby">待命</button><div class="moh"></div></div>`;
-  }
-  $('moList').innerHTML = h; moShow(true);
+function openMonth(){
+  mo = {y:calYM.y, m:calYM.m, d:{}, k:'', n:'', last:'', cut:null, trips:{}, away:{}};
+  $('moWk').innerHTML = WEEK_ZH.map((w, i) => `<div class="calwd${i === 0 || i === 6 ? ' we' : ''}">${w}</div>`).join('');
+  moCalc(); const tk = todayKey(); if (moKeys(mo).includes(tk) && !moNext(keyAdd(tk, -1))) Object.assign(mo, calStep(mo, 1));   // 這個月從今天起都填好了，直接開下個月
+  showDlg('moDlg'); moDraw(); moStart(); moShow(true); $('moDlg').querySelector('.dlg').scrollTop = 0;
 }
-// 更新每一列的說明和按鈕；不重建輸入框，打字才不會被打斷。done：不是正在打字
-function moShow(done){
-  clearTimeout(moWait);
-  const {y, m} = mo, first = y+'-'+pad(m)+'-01', trips = {}, away = {};
-  // 從前 10 天開始看，上個月底出發、這個月才回來的也算
+const moKeys = ym => { const [, days] = calDays(ym); return [...Array(days)].map((_, i) => ym.y+'-'+pad(ym.m)+'-'+pad(i + 1)); };
+const moBack = t => !t || !t.h ? '' : t.x ? (t.ret && t.ret.arrMs ? tpeKey(t.ret.arrMs) : '') : t.h.bk || (t.h.ret && t.h.ret.d) || '';   // 哪天回台；查不到班表的舊班用當時記下的（和首頁月曆一樣）
+// 這個月每天的飛班，和因此在外站、回台的日子。從前 10 天開始看，上個月底出發、這個月才回來的也算
+function moInfo(ym){
+  const first = ym.y+'-'+pad(ym.m)+'-01', trips = {}, away = {};
   for (let i = -10, k = keyAdd(first, i); k.slice(0,7) <= first.slice(0,7); i++, k = keyAdd(first, i)){
-    const t = moTrip(k); trips[k] = t; if (!t || !t.x || !t.ret || !t.ret.arrMs) continue;
-    const rk = tpeKey(t.ret.arrMs);
+    const t = moTrip(k), rk = moBack(t); trips[k] = t; if (!rk) continue;
     for (let j = 1, kk = keyAdd(k, 1); kk <= rk && j < 20; j++, kk = keyAdd(k, j)) away[kk] = {t, back: kk === rk};
   }
-  for (const el of $('moList').children){
-    const k = el.dataset.k, v = moOf(k), t = trips[k], inp = el.querySelector('input'), a = away[k];
-    if (document.activeElement !== inp) inp.value = v.type === 'fly' ? v.f.replace(/^JX/, '') : '';
-    inp.parentNode.classList.toggle('on', v.type === 'fly' && !!v.f);
-    for (const b of el.querySelectorAll('.mob')){ const on = v.type === b.dataset.mot; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-    let h = '';
-    if (t && t.bad){ if (done || document.activeElement !== inp) h = `<div><span class="warn">${t.back ? `這是從${esc(nameOf(t.back))}回來的班，請填去程` : '查不到這個班號'}</span>${t.back ? '' : '<button type="button" class="pill sm" data-moown="1">自己填</button>'}</div>`; }
-    else if (t && t.none) h = `<div>${esc(nameOf(t.h.dest))}，${tpeExact(tpeDay('D', k)) ? `機場清單沒有這班${t.near ? `，有 ${esc(t.near)}` : ''}` : k < todayKey() ? '這天沒有留下機場紀錄' : '班表還查不到'}</div>`;
-    else if (t){
-      const rk = t.ret && t.ret.arrMs ? tpeKey(t.ret.arrMs) : '', same = rk === k, back = rk ? `${same ? '' : keyLabel(rk).replace(/（.*/, '') + ' '}${tmHtml(fmt(partsIn(TPE_TZ, t.ret.arrMs)))} 回台` : '回程還查不到';
-      const clash = a && !(a.back && a.t.ret.arrMs < t.x.depMs);
-      h = `<div><span><span>${esc(nameOf(t.h.dest))} ${tmHtml(fmt(partsIn(TPE_TZ, t.x.depMs)))}</span><span>${back}</span>${clash ? '<b class="warn">前一班還沒回來，請確認</b>' : t.gone ? `<b class="warn">機場清單沒有這班${t.near ? `，有 ${esc(t.near)}` : ''}</b>` : t.near ? `<b class="warn">推估是 ${esc(t.near)}，請確認</b>` : ''}</span>${!rk ? '<button type="button" class="pill sm" data-moown="1">選回程</button>' : t.can ? `<button type="button" class="pill sm" data-momode="${modeOf(t.x, t.h) === 'night' ? 'turn">改當天' : 'night">改過夜'}</button>` : ''}</div>`;
-    } else if (a && v.type === 'none') h = a.back ? `${tmHtml(fmt(partsIn(TPE_TZ, a.t.ret.arrMs)))} 從${esc(nameOf(a.t.h.dest))}回台` : `在${esc(nameOf(a.t.h.dest))}`;
-    const box = el.querySelector('.moh'); if (box.innerHTML !== h) box.innerHTML = h;
+  return {trips, away};
+}
+const moCalc = () => Object.assign(mo, moInfo(mo));
+// 月曆上的一天：樣式、下面的小字、給語音讀的說明
+function moCell(k, {trips, away}){
+  const v = moOf(k), t = trips[k], a = away[k], tk = todayKey(), c = ['cd']; let tx = '', say = '空白';
+  if (v.type === 'fly'){ tx = t && t.h ? t.h.dest : v.f.slice(2); say = nameOf(tx); c.push('mark'); if (t && (t.none ? t.h.mode : t.x && modeOf(t.x, t.h)) === 'night') c.push('night'); if (moAsk(k, trips, away)) c.push('ask'); }
+  else if (a){ tx = a.back ? '回台' : a.t.h.dest; say = a.back ? tx : '在' + nameOf(tx); c.push(a.back ? 'back' : 'away'); if (v.type !== 'none') c.push('offdot', v.type + 'd'); }
+  else if (v.type !== 'none'){ say = tx = DAY_ZH[v.type]; c.push(v.type); }
+  if (k === tk) c.push('today'); if (k < tk) c.push('past');
+  return {cls:c.join(' '), tx, say: keyLabel(k) + ' ' + say};
+}
+const moGrid = ym => { const info = moInfo(ym), [first, days] = calDays(ym); return `<div class="calgrid" style="--w:${Math.ceil((first + days) / 7)}">${'<div class="cd pad"></div>'.repeat(first)}${moKeys(ym).map((k, i) => { const c = moCell(k, info); return `<button type="button" class="${c.cls}" data-mok="${k}" aria-label="${esc(c.say)}"><span class="n">${i + 1}</span><span class="c">${esc(c.tx)}</span></button>`; }).join('')}</div>`; };
+const moPg = {ym: () => ({y:mo.y, m:mo.m}), month: moGrid,
+  turn(ym, n, still){ moTake(); mo.y = ym.y; mo.m = ym.m; calTurnTitle($('moTitle'), calTitle(ym), n, still); moStart(); moBar(); },
+  done(){ moShow(true); }};
+function moDraw(){ calCatch(); $('moTitle').innerHTML = calTitle(mo); $('moCal').firstElementChild.innerHTML = moGrid(mo); }   // 整張重畫
+// 從第一個空白的日子開始填（這個月就從今天起）
+function moStart(){ moCalc(); mo.n = mo.last = ''; mo.cut = null; const tk = todayKey(); mo.k = moNext(moKeys(mo).includes(tk) ? keyAdd(tk, -1) : ''); }
+const moNext = k => moKeys(mo).find(d => d > k && moOf(d).type === 'none' && !mo.away[d]) || '';   // 下一個還空著的日子
+// 要請人確認的地方：前一班還沒回來、機場清單沒有這班、推估是別的班號
+function moAsk(k, trips, away){
+  const t = trips[k], a = away[k]; if (!t) return ''; if (t.bad) return '查不到這個班號';
+  if (t.none) return tpeExact(tpeDay('D', k)) ? (t.near ? `機場是 ${t.near}？` : '機場清單沒有這班') : k < todayKey() ? '' : '班表還查不到';
+  if (a && !(a.back && (!a.t.ret || a.t.ret.arrMs < t.x.depMs))) return '前一班還沒回來';
+  return t.near ? `${t.gone ? '機場' : '推估'}是 ${t.near}？` : t.gone ? '機場清單沒有這班' : '';
+}
+// 打到一半的數字可能是哪幾班：那天有飛的在前面，其他日子飛過的放後面。on：那天有飛（名單不完整時不判斷）
+function moCand(n){
+  const day = tpeDay('D', mo.k), full = day && day.lvl !== 'daily', m = {};
+  for (const o of allOut()) m[o.f] = Object.assign({on: !full}, o);
+  if (day) for (const r of day.list) m[fno(r)] = {f:fno(r), dest:r.arr_iata, t:fmt(partsIn(TPE_TZ, r._depMs)), on:true};
+  return Object.values(m).filter(o => o.f.startsWith('JX' + n)).sort((a, b) => b.on - a.on || a.f.length - b.f.length || a.f.localeCompare(b.f));
+}
+function moShow(jump){   // 更新每一天和下面的說明；不重建格子，框框才滑得過去
+  const grid = $('moCal').querySelector('.calgrid:not(.prev):not(.next)'); let on = 0, ring = grid.querySelector('.moring');
+  if (!ring){ ring = document.createElement('i'); ring.className = 'moring'; ring.setAttribute('aria-hidden', 'true'); grid.prepend(ring); jump = true; }
+  for (const el of grid.querySelectorAll('[data-mok]')){
+    const k = el.dataset.mok, c = moCell(k, mo), ty = k === mo.k && mo.n, cls = c.cls + (el.classList.contains('pop') ? ' pop' : ''), t = el.lastElementChild;
+    if (el.className !== cls) el.className = cls; t.className = ty ? 'c ty' : 'c'; t.textContent = ty ? mo.n : c.tx;
+    el.setAttribute('aria-label', c.say); if (k === mo.k) el.setAttribute('aria-current', 'date'); else el.removeAttribute('aria-current');
+    if (k === mo.k){ if (jump) ring.style.transition = 'none'; Object.assign(ring.style, {width:el.offsetWidth + 'px', height:el.offsetHeight + 'px', transform:`translate(${el.offsetLeft}px,${el.offsetTop}px)`}); on = 1; if (jump){ void ring.offsetWidth; ring.style.transition = ''; } }
   }
-  const n = Object.keys(mo.d).length; $('moSave').textContent = n ? `儲存（改了 ${n} 天）` : '儲存'; $('moSave').disabled = !n; $('moClose').textContent = '關閉'; delete $('moClose').dataset.sure;
+  ring.style.opacity = on;
+  moBar();
+}
+const moShort = k => keyLabel(k).replace(/（.*/, ''), moExact = () => mo.n ? moCand(mo.n).find(o => o.f === 'JX' + mo.n) : null;
+// 那天的來回時間，和要請人確認的地方；最多配一顆按鈕
+function moLine(d, last){
+  const t = mo.trips[d]; if (!t || !t.h) return t ? `<i class="warn">${moAsk(d, mo.trips, mo.away)}</i>` : '';
+  const x = t.x, rk = moBack(t), day = tpeDay('D', d), tm = ms => tmHtml(fmt(partsIn(TPE_TZ, ms))), btn = (a, s) => `<button type="button" class="pill sm" data-${a}="${d}">${s}</button>`;
+  const w = moAsk(d, mo.trips, mo.away) || (x && day && day.lvl === 'week' && !inDay(day, t.h.f, t.h.dest) ? `近期週${keyLabel(d).slice(-2, -1)}沒有這班` : '');   // 只有同一個星期幾有紀錄時才判斷
+  return `<span><i>${last ? `<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="填好了"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="dt">${moShort(d)} </span>` : ''}${esc(nameOf(t.h.dest).replace(/（.*/, ''))}${x ? ' ' + tm(x.depMs) : t.h.t ? ' ' + tmHtml(t.h.t) : ''}</i>`
+    + (w ? `<i class="warn">${esc(w)}</i>` : `<i>${rk ? `${rk === d ? '' : moShort(rk) + ' '}${x ? tm(t.ret.arrMs) + ' ' : ''}回台` : x ? '回程還查不到' : '沒有機場紀錄'}</i>`) + '</span>'
+    + (x && !rk ? btn('moown', '選回程') : t.can ? btn('momode', modeOf(x, t.h) === 'night' ? '改當天' : '改過夜') : last ? '' : btn('moown', '改回程'));
+}
+// 月曆下面：正在填哪天、欄位、按鈕；打字時按鈕換成可能的班次
+function moBar(){
+  const k = mo.k, v = k ? moOf(k) : {}, a = mo.away[k], f = $('moF'), box = $('moDay'), n = Object.keys(mo.d).length;
+  box.classList.toggle('done', !k); box.classList.toggle('ty', !!(k && mo.n));
+  if (!k){   // 填完了：收鍵盤，小 Sophie 出來揮手
+    const ks = moKeys(mo), tk = todayKey(), left = ks.filter(d => (!ks.includes(tk) || d >= tk) && moOf(d).type === 'none' && !mo.away[d]).length, s = document.querySelector('.calfoot .cal-sophie');
+    if (document.activeElement === f) f.blur();
+    $('moDone').innerHTML = `<div><b>${left ? '填到月底了' : `${mo.m} 月都填好了 ♥`}</b><p>${left ? `還有 ${left} 天空白` : '記得按儲存'}<br>要改就點月曆上那一天</p></div>${s ? s.outerHTML : ''}`;
+  }
+  if (f.value !== mo.n) f.value = mo.n;
+  f.placeholder = v.type === 'fly' ? v.f.slice(2) : '航班號碼'; f.classList.toggle('has', v.type === 'fly');
+  for (const b of box.querySelectorAll('.mobtn [data-mk]')) b.setAttribute('aria-pressed', b.dataset.mk === v.type);
+  const full = k && v.type !== 'none', sk = $('moSkip'); sk.textContent = full ? '清空' : '跳過'; sk.dataset.mk = full ? 'del' : 'next';
+  $('moD').innerHTML = k ? keyLabel(k).replace(/（.*/, '<small>$&</small>') : '';
+  const info = full ? moLine(k) : mo.cut && mo.cut.k === k ? `<span>已清空${esc(mo.cut.say)}</span><button type="button" class="pill sm" data-mk="back">復原</button>`
+    : a ? `<span>${a.back ? `${a.t.ret ? tmHtml(fmt(partsIn(TPE_TZ, a.t.ret.arrMs))) + ' ' : ''}從${esc(nameOf(a.t.h.dest))}回台` : `在${esc(nameOf(a.t.h.dest))}`}</span>`
+    : mo.last && moOf(mo.last).type === 'fly' ? moLine(mo.last, true) : n ? '' : '<span>填好會自動跳到下一天</span>';
+  if ($('moInfo').dataset.h !== info){ $('moInfo').innerHTML = info; $('moInfo').dataset.h = info; }
+  let low = '';
+  if (k && mo.n){
+    const ch = o => `<button type="button" class="mochip${o.f === 'JX' + mo.n ? ' on' : ''}${o.on ? '' : ' no'}" data-mof="${esc(o.f)}"><b>${esc(o.f.slice(2))}</b>${esc(nameOf(o.dest))}<i>${o.on ? esc(o.t) : '這天沒飛？'}</i></button>`;
+    const l = moCand(mo.n), back = l.length ? '' : isBackNo('JX' + mo.n), to = back ? moCand('').filter(o => o.on && o.dest === back).sort((a, b) => (+b.f.slice(2) === mo.n - 1) - (+a.f.slice(2) === mo.n - 1)) : [];
+    low = l.length ? l.slice(0, 12).map(ch).join('') : back ? `<span class="say">這是回程，去程是</span>${to.map(ch).join('') || esc(nameOf(back))}` : `<span class="say">查不到 JX${mo.n}</span><button type="button" class="pill" data-moown="${k}">自己填時間</button>`;
+  }
+  if ($('moPick').dataset.h !== low){ $('moPick').innerHTML = low; $('moPick').dataset.h = low; $('moPick').scrollLeft = 0; }
+  $('moSave').textContent = n ? `儲存（改了 ${n} 天）` : '儲存'; $('moSave').disabled = !n && !moExact(); $('moClose').textContent = '關閉'; delete $('moClose').dataset.sure;
+  const sel = $('moAp'), id = k + '|' + (tpe ? tpe.genMs : ''); if (sel.dataset.id === id) return; sel.dataset.id = id;   // 選航點：列那天有飛的，還查不到就列全部
+  const by = {}; if (k){ const l = moCand(''), on = l.filter(o => o.on); for (const o of on.length ? on : l) (by[REGION(o.dest)] = by[REGION(o.dest)] || []).push(o); }
+  sel.innerHTML = '<option value="">選航點</option>' + REGION_ORDER.filter(c => by[c]).map(c => `<optgroup label="${esc(c)}">${by[c].sort((a, b) => nameOf(a.dest).localeCompare(nameOf(b.dest), 'zh-Hant') || a.t.localeCompare(b.t)).map(o => `<option value="${esc(o.f)}">${esc(nameOf(o.dest))} ${esc(o.t)} ${esc(o.f)}</option>`).join('')}</optgroup>`).join('');
+}
+const moCellOf = k => $('moCal').querySelector(`[data-mok="${k}"]`), moReplay = (el, c) => { if (el){ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); } };
+const moPop = (k, ms) => { const el = moCellOf(k); if (el){ el.style.animationDelay = ms + 'ms'; moReplay(el, 'pop'); } }, moShake = () => moReplay($('moDay'), 'shake');
+// 打好的班號飛進月曆那一格，看得出來填到哪一天了
+function moFly(k, no){
+  const el = moCellOf(k), box = $('moDlg').querySelector('.dlg'); if (!el || !no || document.documentElement.classList.contains('still')) return 0;
+  const a = $('moF').getBoundingClientRect(), b = el.getBoundingClientRect(), o = box.getBoundingClientRect(), g = document.createElement('i');
+  g.className = 'mofly'; g.textContent = no; g.style.left = a.left - o.left + 13 + 'px'; g.style.top = a.top - o.top + box.scrollTop + a.height/2 - 10 + 'px'; box.append(g);
+  const r = g.getBoundingClientRect(), x = b.left + b.width/2 - r.left - r.width/2, y = b.top + b.height*.68 - r.top - r.height/2;
+  g.animate([{transform:'none', opacity:1}, {opacity:1, offset:.7}, {transform:`translate(${x}px,${y}px) scale(.6)`, opacity:0}], {duration:300, easing:'cubic-bezier(.45,.1,.3,1)'}).onfinish = () => { g.remove(); $('moF').classList.remove('fly'); };
+  $('moF').classList.add('fly');   // 數字飛走之前，欄位先不要出現提示字，才不會疊在一起
+  return 200;
+}
+function moFill(v){ const k = mo.k; moSet(k, v); mo.n = ''; mo.last = k; mo.cut = null; moCalc(); }
+// 填好這一天，跳到下一個空白的日子
+function moPut(v){
+  const k = mo.k, wait = v.type === 'fly' ? moFly(k, mo.n && v.f.slice(2)) : 0;
+  moFill(v); mo.k = moNext(k); moShow(); moPop(k, wait);
+  if (v.type === 'fly') Object.keys(mo.away).filter(d => mo.away[d].t === mo.trips[k]).sort().forEach((d, i) => moPop(d, wait + 70*(i + 1)));
+}
+// 要離開這一天了：打完、但因為還有更長的班號（JX2、JX201）而沒自動填的，也算數
+function moTake(){ const o = mo.k && moExact(); if (o) moFill({type:'fly', f:o.f}); mo.n = ''; return !!o; }
+function moKey(c){
+  const k = mo.k, v = moOf(k);
+  if (c === 'del'){ mo.cut = {k, d:mo.d[k], say: v.type === 'fly' ? ` ${v.f}` : DAY_ZH[v.type]}; moSet(k, {type:'none', f:''}); mo.last = ''; moCalc(); moShow(); }
+  else if (c === 'back'){ if (mo.cut.d) mo.d[k] = mo.cut.d; else delete mo.d[k]; mo.cut = null; moCalc(); moShow(); moPop(k, 0); }
+  else if (c === 'next'){ mo.last = ''; mo.cut = null; mo.k = moNext(k); moShow(); }
+  else if (v.type === c) moKey('del');   // 再按一次就取消
+  else moPut({type:c, f:''});
 }
 function moCommit(){
   const left = {};
@@ -1823,35 +1953,46 @@ function moCommit(){
   }
   mo.d = left; saveSettings(); calYM = {y:mo.y, m:mo.m}; render();
   const ks = Object.keys(left).sort();
-  if (!ks.length){ $('moDlg').close(); return; }
-  moShow(true); $('moErr').textContent = `其他天都存好了。${ks.map(k => keyLabel(k) + left[k].f).join('、')} 還沒存：請改班號，或按「自己填」。`;
+  if (!ks.length) return $('moDlg').close();
+  const [y, m] = ks[0].split('-').map(Number); mo.y = y; mo.m = m; moDraw(); moCalc(); mo.k = ks[0]; mo.n = left[ks[0]].f.slice(2); moShow();   // 查不到的班號留著，請人改或自己填
 }
-$('moDlg').addEventListener('input', e => {
-  const row = e.target.closest('.mo'); if (!row) return; $('moErr').textContent = '';
-  const f = edNo(e.target.value); moSet(row.dataset.k, f ? {type:'fly', f} : {type:'none', f:''});
-  clearTimeout(moWait); moShow(false); moWait = setTimeout(() => moShow(true), 900);
+calBind($('moCal'), moPg);
+$('moF').addEventListener('input', e => {
+  const old = mo.n; mo.n = e.target.value.normalize('NFKC').replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+  const l = mo.n ? moCand(mo.n) : []; if (l.length === 1 && l[0].f === 'JX' + mo.n && mo.n.length > old.length) moPut({type:'fly', f:l[0].f}); else moShow();   // 只剩一班而且打完了，直接填
 });
-$('moDlg').addEventListener('change', e => { if (e.target.closest('.mo')) moShow(true); });
+// 收鍵盤：打完的就填。等一下再看，先讓「點了下面的班次」生效
+$('moF').addEventListener('change', () => setTimeout(() => { const o = $('moDlg').open && !$('edDlg').open && mo.k && moExact(); if (o) moPut({type:'fly', f:o.f}); }, 250));
+$('moF').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); const o = moExact(); if (o) moPut({type:'fly', f:o.f}); else if (mo.n) moShake(); else moKey('next'); }
+  else if (e.key === 'Backspace' && !e.target.value && moOf(mo.k).type !== 'none'){ e.preventDefault(); moKey('del'); }
+});
+$('moAp').addEventListener('pointerdown', () => { if (mo.n){ mo.n = ''; moShow(); } });   // 改用選的：打到一半的數字不算
+$('moAp').addEventListener('change', e => { const f = e.target.value; e.target.value = ''; if (f && mo.k){ mo.n = ''; moPut({type:'fly', f}); } });
+$('moDlg').addEventListener('mousedown', e => { if (document.activeElement === $('moF') && e.target.closest('.moday button,#moCal,.calnav')) e.preventDefault(); });   // 鍵盤開著時點日期、休假，鍵盤不收
 $('moDlg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const row = b.closest('.mo'), k = row && row.dataset.k;
-  if (b.dataset.mogo){ const t = new Date(Date.UTC(mo.y, mo.m - 1 + +b.dataset.mogo, 1)); mo.y = t.getUTCFullYear(); mo.m = t.getUTCMonth() + 1; $('moErr').textContent = ''; moDraw(); slide($('moList'), +b.dataset.mogo); $('moDlg').querySelector('.dlg').scrollTop = 0; }
-  else if (b.dataset.mot){ const inp = row.querySelector('input'); if (document.activeElement === inp) inp.blur(); const on = moOf(k).type === b.dataset.mot; moSet(k, {type: on ? 'none' : b.dataset.mot, f:''}); $('moErr').textContent = ''; moShow(true); }
-  else if (b.dataset.momode){ moSet(k, {type:'fly', f:moOf(k).f, mode:b.dataset.momode}); moShow(true); }
-  else if (b.dataset.moown){ openEd(k); $('edDlg').classList.add('solo');
-    if (mo.d[k]){ ed.type = 'fly'; Object.assign(ed, {f:mo.d[k].f, dest:'', t:'', dur:null, x:0, man:false, ret:'', row:null}); edDraw(); } }
-  else if (b.id === 'moSave') moCommit();
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.momode || b.dataset.moown;
+  if (b.dataset.mogo) calGo(+b.dataset.mogo, $('moCal').querySelector('.caltrack'));
+  else if (b.dataset.mok){ if (!moTake()) mo.last = ''; mo.k = b.dataset.mok; moShow(); }
+  else if (b.dataset.mk) moKey(b.dataset.mk);
+  else if (b.dataset.mof) moPut({type:'fly', f:b.dataset.mof});
+  else if (b.dataset.momode){ const t = mo.trips[k]; moSet(k, {type:'fly', f:moOf(k).f, mode: modeOf(t.x, t.h) === 'night' ? 'turn' : 'night'}); moCalc(); if (k !== mo.k) mo.k = moNext(k); moShow(); Object.keys(mo.away).filter(d => mo.away[d].t === mo.trips[k]).sort().forEach((d, i) => moPop(d, 70*i)); }
+  else if (b.dataset.moown){ const d = mo.d[k], f = k === mo.k && mo.n ? 'JX' + mo.n : d ? d.f : ''; openEd(k); $('edDlg').classList.add('solo');
+    if (f){ ed.type = 'fly'; Object.assign(ed, {f, dest:'', t:'', dur:null, x:0, man:false, ret: d && d.f === f && d.mode === 'night' ? 'night' : '', row:null}); edDraw(); } }
+  else if (b.id === 'moSave'){ if (mo.n && !moExact()) return moShake(); moTake(); moCommit(); }   // 打到一半的先打完
   else if (b.id === 'moClose') moLeave();
 });
-function moLeave(){
-  const n = Object.keys(mo.d).length, b = $('moClose');
-  if (n && !b.dataset.sure){ b.dataset.sure = 1; b.textContent = `${n} 天還沒儲存，再按一次放棄`; return; }
-  $('moDlg').close(); $('moErr').textContent = '';
+function moLeave(ask){   // 有沒存的先問；ask：按返回鍵或 Esc，只提醒，不會直接丟掉
+  if (moTake()) moShow(); const n = Object.keys(mo.d).length, b = $('moClose');
+  if (!n || (b.dataset.sure && !ask)) return $('moDlg').close();
+  moBar(); b.dataset.sure = 1; b.textContent = '不存，關閉'; const w = `<i class="warn">改了 ${n} 天，還沒儲存</i>`; $('moInfo').innerHTML = $('moInfo').dataset.h = w; if (!mo.k) $('moDone').querySelector('p').innerHTML = w; moShake();
 }
-$('moDlg').addEventListener('cancel', e => { e.preventDefault(); moLeave(); });
+$('moDlg').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); moLeave(true); } });   // 只攔 cancel 的話，連按兩次還是會關
+$('moDlg').addEventListener('cancel', e => { e.preventDefault(); moLeave(true); });
 $('edDlg').addEventListener('close', () => {   // 從「自己填」「選回程」回來：單日已經存好的，就不算未儲存
   $('edDlg').classList.remove('solo'); if (!$('moDlg').open) return;
-  const d = mo.d[ed.k], h = settings.her[ed.k]; if (d && ed.saved && (h ? h.f : '') === ed.f) delete mo.d[ed.k];
-  moShow(true); if (!Object.values(mo.d).some(d => d.type === 'fly')) $('moErr').textContent = '';
+  const d = mo.d[ed.k], h = settings.her[ed.k]; if (ed.saved){ if (d && (h ? h.f : '') === ed.f) delete mo.d[ed.k]; mo.n = ''; mo.last = ed.k; }
+  moCalc(); if (ed.saved && ed.k === mo.k) mo.k = moNext(ed.k); moShow();
 });
 
 /* ---------- 行事曆 ---------- */
@@ -1917,7 +2058,7 @@ let pickAt = 0;          // 回程選單打開的時間
 const picking = () => pickAt && Date.now() - pickAt < 120e3 && document.activeElement && document.activeElement.matches('select[data-hret]');
 function render(){ draw(); renderSky(); cheerCheck(); }
 // 月曆正在翻頁就先不換，翻完再補（只擋這一塊，其他照常更新）
-function herDraw(){ calMiss = !!calBusy(); if (calMiss) return; $('herBox').innerHTML = herNotice(); calBind(); }
+function herDraw(){ calMiss = !!calBusy(); if (calMiss) return; $('herBox').innerHTML = herNotice(); calBind($('herBox').querySelector('.calpages'), calHer); }
 function draw(){
   if (composing || picking()) return;   // 重畫會換掉輸入框，打到一半的注音會消失
   const act = document.activeElement, sel = act && act.id === 'search' ? [act.selectionStart, act.selectionEnd] : null;
@@ -2080,7 +2221,8 @@ function unmark(k){
   $('undoBtn').onclick = () => { off(); if (!settings.her[k]){ settings.her[k] = h; saveSettings(); render(); } };
   clearTimeout(undoT); undoT = setTimeout(off, 8000);
 }
-/* 換月：按箭頭，或在月曆上左右滑。滑的時候日期跟著手指走，放手後順著力道滑到定位 */
+/* 換月：按箭頭，或在月曆上左右滑。滑的時候日期跟著手指走，放手後順著力道滑到定位。首頁和「整月填」的月曆共用
+   每個月曆的 .calpages 帶著自己的 pg：ym() 目前年月、month(ym) 畫那個月、turn(ym, n) 剛決定換月、done() 滑到定位 */
 const CAL_GAP = 24;      // 兩個月中間的空隙，要和 .calgrid.prev／.next 一樣
 let calHold = 0, calMiss = false, calSnap = null;   // 最近一次在翻頁的時間、有沒有漏掉重畫、正在滑的那一下
 const calBusy = () => calHold && Date.now() - calHold < 5e3;   // 手指按著或正在滑，最多算 5 秒
@@ -2090,7 +2232,7 @@ const calMove = (track, x) => { track.style.transform = x ? `translate3d(${x}px,
 function calSides(track){   // 把上個月、下個月接在兩邊
   track.parentNode.classList.add('drag');
   if (track.children.length > 1) return;
-  for (const n of [-1, 1]){ const t = document.createElement('div'); t.innerHTML = calMonth(calStep(calYM, n)); const g = t.firstElementChild; g.classList.add(n < 0 ? 'prev' : 'next'); g.inert = true; track.append(g); }
+  for (const n of [-1, 1]){ const t = document.createElement('div'); const P = track.parentNode.pg; t.innerHTML = P.month(calStep(P.ym(), n)); const g = t.firstElementChild; g.classList.add(n < 0 ? 'prev' : 'next'); g.inert = true; track.append(g); }
 }
 // 還在滑就又被按住：停在當下的位置，回傳離定位還差多少
 function calCatch(){
@@ -2100,23 +2242,16 @@ function calCatch(){
 }
 // 滑到定位。n：1 下個月、-1 上個月、0 彈回來；x：現在的位置；v：放手時的速度（px/ms）
 function calSettle(track, n, x, v){
-  const pages = track.parentNode, box = pages.parentNode, to = -n * (track.offsetWidth + CAL_GAP);
+  const pages = track.parentNode, to = -n * (track.offsetWidth + CAL_GAP);
   const now = track.querySelector('.calgrid:not(.prev):not(.next)'), g = n ? track.querySelector(n > 0 ? '.next' : '.prev') : now, h = pages.offsetHeight;
   const still = document.documentElement.classList.contains('still');
-  if (n){
-    calYM = calStep(calYM, n); g.inert = false; now.inert = true;   // 一開始滑，新的月份就點得到
-    for (const e of box.querySelectorAll('.calt.off')) e.remove();
-    const t = box.querySelector('.calt'), o = t.cloneNode(true), p = n < 0 ? ' p' : '';   // 舊的年月先滑出去，新的再滑進來
-    if (!still){ o.className = 'calt off' + p; o.setAttribute('aria-hidden', 'true'); t.after(o); setTimeout(() => o.remove(), 150); }
-    t.className = 'calt'; void t.offsetWidth; t.className = 'calt in' + p; t.innerHTML = calTitle(calYM);
-    box.querySelector('.calfoot').classList.toggle('lift', calLift(calYM));
-  }
+  if (n){ g.inert = false; now.inert = true; pages.pg.turn(calStep(pages.pg.ym(), n), n, still); }   // 一開始滑，新的月份就點得到
   let timer = 0;
   const end = caught => {
     clearTimeout(timer); calSnap = null; calHold = 0;
     g.classList.remove('prev', 'next'); for (const c of [...track.children]) if (c !== g) c.remove();
     track.style.cssText = pages.style.cssText = ''; pages.classList.remove('drag');
-    if (!caught) calFlush();
+    if (!caught){ if (pages.pg.done) pages.pg.done(n); calFlush(); }
   };
   if (still) return end();
   const ms = Math.round(Math.min(380, Math.max(240, 3.2 * Math.abs(to - x) / Math.max(.1, Math.abs(v))))), ease = `${ms}ms cubic-bezier(.22,.8,.3,1)`;
@@ -2126,12 +2261,20 @@ function calSettle(track, n, x, v){
   track.style.transform = `translate3d(${to}px,0,0)`; pages.style.height = g.offsetHeight + 'px';
   timer = setTimeout(end, ms + 30);
 }
-function calGo(n){
-  const track = document.querySelector('.caltrack'); if (!track) return;
+// 年月標題：舊的先滑出去，新的再滑進來
+function calTurnTitle(t, html, n, still){
+  for (const e of t.parentNode.querySelectorAll('.calt.off')) e.remove();
+  const o = t.cloneNode(true), p = n < 0 ? ' p' : '';
+  if (!still){ o.removeAttribute('id'); o.className = 'calt off' + p; o.setAttribute('aria-hidden', 'true'); t.after(o); setTimeout(() => o.remove(), 150); }
+  t.className = 'calt'; void t.offsetWidth; t.className = 'calt in' + p; t.innerHTML = html;
+}
+const calHer = {ym: () => calYM, month: ym => calMonth(ym), turn(ym, n, still){ const box = $('herBox'); calYM = ym; calTurnTitle(box.querySelector('.calt'), calTitle(ym), n, still); box.querySelector('.calfoot').classList.toggle('lift', calLift(ym)); }};
+function calGo(n, track){
+  if (!track) return;
   const x = calCatch(); calSides(track); calSettle(track, n, x, 0);
 }
-function calBind(){
-  const pages = $('herBox').querySelector('.calpages'); if (!pages) return;
+function calBind(pages, pg){
+  if (!pages) return; pages.pg = pg;
   const track = pages.firstElementChild; let p = null, swiped = 0;   // p：這次滑動。on＝確定是左右滑，s＝手指最近 0.1 秒的位置，用來算放手時的速度；swiped：剛滑完放手的時間
   const mine = l => [...l].find(t => t.identifier === p.id);
   const drop = () => { p = null; calHold = 0; setTimeout(calFlush, 80); };   // 沒有翻頁：等點擊處理完，再補漏掉的重畫
@@ -2201,7 +2344,7 @@ document.addEventListener('click', e => {
   const hd = e.target.closest('[data-hday]');
   if (hd){ openHerDay(hd.dataset.hday); return; }
   const cn = e.target.closest('[data-calnav]');
-  if (cn){ calGo(+cn.dataset.calnav); return; }
+  if (cn){ calGo(+cn.dataset.calnav, $('herBox').querySelector('.caltrack')); return; }
   const t = e.target.closest('[data-d],[data-pin]');
   if (!t) return;
   if (t.dataset.d != null){ if ($('herDlg').open) $('herDlg').close(); const go = +t.dataset.d - dayOffset; dayOffset = +t.dataset.d; render(); slide($('list'), go); if (t.closest('#herBox')) document.querySelector('.daybar').scrollIntoView({behavior:'smooth'}); }
@@ -2432,7 +2575,7 @@ const SYNC_HOST = {
   read(k){ const h = settings.her[k], o = settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
   write(k, r){ for (const f of ['her','off','sby']) delete settings[f][k]; if (r && r.h) settings.her[k] = r.h; if (r && r.o) settings[r.o][k] = true; },
   fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
-  changed(){ store.set('settings', settings); if ($('moDlg').open) moShow(true); const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
+  changed(){ store.set('settings', settings); if ($('moDlg').open){ moCalc(); moShow(); } const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
   status(){ syncStatus(); if ($('msgDlg').open) msgDraw(); msgBadge(); },
   msgs: () => MSG.list,
   // fresh：剛從另一支手機來的
