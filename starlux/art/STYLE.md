@@ -97,6 +97,6 @@ Sophie 在 App 裡出現時要保持同一個樣子：
 
 1. 產好的圖先給 YOKA 看預覽，確認 OK 後再放進 repo。
 2. 去掉文字和標籤，裁成規格尺寸，存成上面的檔名。
-3. 在 `starlux/art.js` 的 `CITY_IMG` 加上「機場代碼 → 檔名代碼」。
+3. 在 `starlux/art.js` 的 `CITY_IMG` 加上「機場代碼 → 檔名代碼」，再跑一次 `python3 scripts/make-orbs.py`，做出軌道和月曆用的城市星球。
 4. 更新 `CITIES.md` 的狀態欄。
 5. 預覽 OK 才推到 main 上線。
