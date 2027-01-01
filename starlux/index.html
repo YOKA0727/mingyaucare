@@ -20,7 +20,8 @@
   window.jxLook = function(v){
     look = v; var dark = v === 'dark' || (v !== 'light' && mq.matches);
     h.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name=theme-color]').content = dark ? '#061925' : '#BFD2DA';   // 手機最上面那條，接著天空的顏色
+    document.querySelector('meta[name=theme-color]').content = dark ? '#061925' : '#BFD2DA';   // 手機最上面那條，接著天空的顏色（之後由 tint() 換）
+    if (window.jxTint) jxTint();
   };
   jxLook(look);
   if (mq.addEventListener) mq.addEventListener('change', function(){ jxLook(look); });
@@ -37,22 +38,22 @@
 @font-face{font-family:"MichromaS";src:url(michroma.woff2) format("woff2");size-adjust:87%;font-display:swap}
 :root{--num:"Michroma","PingFang TC","Noto Sans TC",sans-serif;--tc:"MichromaS","PingFang TC","Noto Sans TC",sans-serif;--navh:calc(56px + max(8px,env(safe-area-inset-bottom) - 10px))}
 [data-theme=dark]{color-scheme:dark;
---bg:#08202D;--sheet:#0D2938;--ink:#FFF8F2;--ink2:#B4C1C7;--gold:#F9C78B;--on-gold:#08202D;--line:rgba(249,199,139,.34);--hair:rgba(255,248,242,.13);--field:rgba(255,248,242,.06);--field-l:rgba(255,248,242,.34);--tap:rgba(249,199,139,.12);--back:rgba(2,10,15,.66);
+--bg:#08202D;--top:#061925;--topm:#35233D;--sheet:#0D2938;--ink:#FFF8F2;--ink2:#B4C1C7;--gold:#F9C78B;--on-gold:#08202D;--line:rgba(249,199,139,.34);--hair:rgba(255,248,242,.13);--field:rgba(255,248,242,.06);--field-l:rgba(255,248,242,.34);--tap:rgba(249,199,139,.12);--back:rgba(2,10,15,.66);
 --star:#FFF3E2;--star-o:.9;--foil:linear-gradient(97deg,#E0AE7D 0%,#F9C78B 24%,#FFEBD3 47%,#F9C78B 66%,#DDA777 100%);--foiln:var(--foil);
 --sky:radial-gradient(85% 34% at 50% 101%,rgba(249,199,139,.30),rgba(176,128,97,.10) 55%,transparent 75%),radial-gradient(70% 46% at 82% 30%,rgba(72,50,79,.55),transparent 72%),linear-gradient(#061925,#0B2736 52%,#164153);
 --limb:0 -1px 0 rgba(255,231,207,.95),0 -3px 9px rgba(249,199,139,.6),0 -18px 48px rgba(249,199,139,.26);
---orb:inset -9px -10px 20px rgba(6,25,37,.72),inset 3px 3px 7px rgba(255,255,255,.5);--orbs:inset -4px -4px 8px rgba(6,25,37,.42);--halo:0 0 26px rgba(249,199,139,.28);--pl2:#CBD5DA;
+--orb:inset -9px -10px 20px rgba(6,25,37,.72),inset 3px 3px 7px rgba(255,255,255,.5);--orbs:inset -4px -4px 8px rgba(6,25,37,.42);--halo:0 0 26px rgba(249,199,139,.28);--say2:rgba(13,41,56,.5);--pl2:#CBD5DA;
 --pri:linear-gradient(#FBD5A6,#F0B67B);--pri-t:#0F2D3C;--nav:rgba(8,32,45,.88);--off:#24485A;--off-t:#DCE8EC;--sby-t:#F9C78B;--mine:rgba(249,199,139,.10);--warn:#F9C78B;--warn-t:#08202D;--bad:#F2A48F;--bad-t:#2B0F0A;--err:rgba(242,164,143,.16);--err-l:rgba(242,164,143,.6);
 --tk:linear-gradient(135deg,#14384A,#0E2B3A);--tk-sh:0 14px 34px rgba(0,10,16,.45);
 --env:linear-gradient(168deg,#4B3553 0%,#3B2743 46%,#2E1D36 100%);--envl:rgba(249,199,139,.42);--envt:#FFF8F2;--f0:#5A4263;--f1:#432E4C;--wax:radial-gradient(circle at 34% 26%,#FFE2BC,#E2AE7C 30%,#B98356 66%,#8E5C38);
 --pap:linear-gradient(170deg,#FFF6EB,#F4E3D1);--pap-t:#0F2D3C;--pap-m:#5C4F47;--pap-g:#794425;--pap-l:rgba(121,68,37,.28);--pap-sh:0 6px 14px rgba(10,4,14,.34);
 --mbg:linear-gradient(#35233D,#291A31 46%,#201628);--say:rgba(20,10,26,.42);--say-m:#CDBFCB;--me:linear-gradient(170deg,#17404F,#103142);--me-t:#FFF8F2;--me-m:#BFD0D6}
 [data-theme=light]{color-scheme:light;
---bg:#FFF8F2;--sheet:#FFFCF8;--ink:#0F2D3C;--ink2:#43545D;--gold:#794425;--on-gold:#FFF8F2;--line:rgba(160,97,76,.42);--hair:rgba(15,45,60,.12);--field:#FFFFFF;--field-l:rgba(15,45,60,.38);--tap:rgba(121,68,37,.09);--back:rgba(15,45,60,.42);
+--bg:#FFF8F2;--top:#BFD2DA;--topm:#EFD6BF;--sheet:#FFFCF8;--ink:#0F2D3C;--ink2:#43545D;--gold:#794425;--on-gold:#FFF8F2;--line:rgba(160,97,76,.42);--hair:rgba(15,45,60,.12);--field:#FFFFFF;--field-l:rgba(15,45,60,.38);--tap:rgba(121,68,37,.09);--back:rgba(15,45,60,.42);
 --star:#A9714F;--star-o:.5;--foil:linear-gradient(97deg,#6F3D21 0%,#8C5032 27%,#A3654A 48%,#82492C 69%,#6F3D21 100%);--foiln:linear-gradient(97deg,#6F3D21,#874C2E 46%,#6F3D21);
 --sky:radial-gradient(90% 38% at 50% 101%,rgba(255,214,170,.85),rgba(249,199,139,.22) 58%,transparent 78%),linear-gradient(#BFD2DA 0%,#DCE2E2 40%,#F7E8DB 78%,#FDEEDF 100%);
 --limb:0 -1px 0 rgba(176,112,76,.75),0 -4px 12px rgba(224,160,112,.45),0 -20px 46px rgba(249,199,139,.5);
---orb:inset -8px -9px 18px rgba(121,68,37,.34),inset 3px 3px 6px rgba(255,255,255,.7);--orbs:inset -4px -4px 8px rgba(121,68,37,.3);--halo:0 8px 20px rgba(121,68,37,.22);--pl2:#43545D;
+--orb:inset -8px -9px 18px rgba(121,68,37,.34),inset 3px 3px 6px rgba(255,255,255,.7);--orbs:inset -4px -4px 8px rgba(121,68,37,.3);--halo:0 8px 20px rgba(121,68,37,.22);--say2:rgba(255,252,248,.5);--pl2:#43545D;
 --pri:#0F2D3C;--pri-t:#FFF8F2;--nav:rgba(255,250,245,.92);--off:#DCE7E4;--off-t:#2F4F4D;--sby-t:#794425;--mine:rgba(249,199,139,.20);--warn:#794425;--warn-t:#FFF8F2;--bad:#A33A2A;--bad-t:#FFF8F2;--err:rgba(163,58,42,.09);--err-l:rgba(163,58,42,.5);
 --tk:linear-gradient(135deg,#FFFEFC,#FDF1E6);--tk-sh:0 12px 28px rgba(121,68,37,.16);
 --env:linear-gradient(168deg,#F8E8D8 0%,#F0D7C0 52%,#E6C5A9 100%);--envl:rgba(140,82,51,.42);--envt:#0F2D3C;--f0:#FDF2E6;--f1:#F0D8C1;--wax:radial-gradient(circle at 34% 26%,#D79A78,#A9653F 34%,#85472A 70%,#5F3019);
@@ -60,8 +61,9 @@
 --mbg:linear-gradient(#EFD6BF,#F8E8DA 40%,#FFF6EE);--say:rgba(255,252,248,.82);--say-m:#5F4A3E;--me:linear-gradient(170deg,#D8E5E8,#C9DADF);--me-t:#0F2D3C;--me-m:#3D535E}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--tc);letter-spacing:.03em;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
+/* --t：手機最上面那條的顏色，接著畫面最上緣（tint() 會換）。iOS 26 起看的是 html、body 的底色，所以頁面自己的底色改用漸層疊上去 */
+html{background:var(--t,var(--top));-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(var(--bg),var(--bg)) var(--t,var(--top));color:var(--ink);font:400 15px/1.5 var(--tc);letter-spacing:.03em;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
 button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 b,strong{font-weight:500}a{color:inherit}[hidden]{display:none!important}
@@ -99,14 +101,16 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400}.btn:disabled{opacity:.55}.btn[data-sure]{background:var(--bad);color:var(--bad-t);border-color:transparent}
 .pill{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-size:14px;white-space:nowrap;text-decoration:none;position:relative;cursor:pointer;color:var(--gold)}
 .pill.sm{min-height:36px;padding:0 13px;font-size:13px}.pill.sm::after{content:"";position:absolute;inset:-5px 0}
-.retbtn{overflow:visible;cursor:pointer}.retbtn select{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}.retbtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+/* 選單是透明的，蓋在按鈕上。overflow:hidden 不能拿掉：WebKit 會把選項整行的寬度算進頁面，今天頁就能左右滑 */
+.retbtn{overflow:hidden;cursor:pointer}.retbtn select{overflow:hidden;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}.retbtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 .lnk{min-height:44px;padding:0 6px;color:var(--gold);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* ---- 今天 ---- */
 .sky{position:relative;overflow-x:clip}@supports not (overflow-x:clip){body{overflow-x:hidden}}
 .skyb{position:absolute;left:0;right:0;top:-54px;bottom:-34px;background:var(--sky);overflow:hidden}
-.limb{position:absolute;left:50%;top:calc(100% - 48px);width:1900px;height:1900px;margin-left:-950px;border-radius:50%;background:var(--bg);box-shadow:var(--limb)}
+/* 地平線：只畫上緣那一段弧（彎度等於半徑 950px 的圓）。不要用整個大圓，WebKit 重畫時會缺一塊 */
+.limb{position:absolute;left:50%;top:calc(100% - 48px);width:1000px;height:300px;margin-left:-500px;border-radius:50% 50% 0 0/263px 263px 0 0;background:var(--bg);box-shadow:var(--limb)}
 .hd{position:relative;z-index:2;padding:9px 22px 0}
 .hd .d{font-size:13px;line-height:20px;color:var(--ink2)}.hd .d b{font-weight:400;color:var(--ink);margin-left:1em;white-space:nowrap}
 .hd h1{margin:1px 0 0;font-weight:400;font-size:29px;line-height:1.35;letter-spacing:.1em;white-space:nowrap}
@@ -130,6 +134,8 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .jet{position:absolute;left:-28px;top:-15px;width:56px;z-index:2;pointer-events:none}.jet img{display:block;width:100%;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2.5px)}}
 .fn{position:absolute;font:400 12px/1 var(--num);color:var(--ink2);transform:translate(-50%,-50%);white-space:nowrap}.fn.on{color:#FFDCB2}[data-theme=light] .fn.on{color:var(--gold)}
+/* z-index：要在軌道的圖上面，不然點不到 */
+.fa{position:absolute;z-index:3;left:0;right:0;top:-5px;width:fit-content;margin:0 auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:17px;background:var(--say2);color:var(--ink);font-size:13px;letter-spacing:0;text-decoration:none;white-space:nowrap}.fa .i{width:17px;height:17px;color:var(--gold)}.fa::after{content:"";position:absolute;inset:-7px -8px}
 .mid{position:absolute;left:120px;right:120px;top:105px;text-align:center;font-size:14.5px;line-height:1.5;letter-spacing:.02em}.mid small{display:block;font-size:12px;color:var(--pl2);letter-spacing:.01em;white-space:nowrap}.mid .tm{font-size:15.5px}.mid.three{top:96px}.mid span{white-space:nowrap}
 .fill{position:absolute;left:22px;top:34px;margin:0}
 .big{position:absolute;left:calc(50% + 31px);bottom:-4px;width:167px;filter:drop-shadow(0 0 22px rgba(249,199,139,.16))}.big2{position:absolute;left:50%;bottom:-81px;width:390px;margin-left:-195px}
@@ -138,7 +144,7 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .tk::before{content:"";position:absolute;inset:0;border-radius:14px;background:var(--tk);border:1px solid var(--line);-webkit-mask:radial-gradient(circle 8px at 50% 0,transparent 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 50% 100%,transparent 97%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 8px at 50% 0,transparent 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 50% 100%,transparent 97%,#000) 0 100%/100% 51% no-repeat}
 .cp{position:relative;min-width:0;padding:13px 14px 12px 15px}.cp+.cp{border-left:1px dashed var(--line);margin:9px 0;padding-top:4px;padding-bottom:3px}
 .cp h3{margin:0;font-weight:400;font-size:13px;line-height:20px;color:var(--ink2);display:flex;justify-content:space-between;align-items:baseline}.cp h3 .tm{font-size:13px;color:var(--gold)}
-.cp .h{font:400 14.5px/22px var(--num);margin:8px 0 5px;display:flex;align-items:center;gap:6px;letter-spacing:-.01em;white-space:nowrap}.cp .h i{flex:1;min-width:8px;height:1px;background:var(--line)}.cp .h small{font:400 12px var(--tc);color:var(--ink2);margin-right:-2px}
+.cp .h{font:400 14.5px/22px var(--num);margin:8px 0 5px;display:flex;align-items:center;gap:6px;letter-spacing:-.01em;white-space:nowrap}.cp .h i{flex:1;min-width:8px;height:1px;background:var(--line)}.cp .h small{font:400 12px var(--tc);letter-spacing:0;color:var(--ink2);margin-right:4px}.cp .h:has(small){gap:4px}.cp .h:has(small) i{min-width:5px}
 .cp .s{display:block;font-size:13px;line-height:20px;letter-spacing:0;color:var(--ink);white-space:nowrap}.cp .s .d{color:var(--ink2);margin:0 .5em 0 .1em}.cp .s .tm{font-size:12px;margin-right:.55em}
 .cp.done,.cp.done h3 .tm,.cp.done .s{color:var(--ink2)}.cp.no .h{text-decoration:line-through;text-decoration-thickness:1px;color:var(--ink2)}
 .cp .w{color:var(--gold)}.cp .x{color:var(--bad)}.punch{position:absolute;right:14px;bottom:12px;width:15px}.cp+.cp .punch{bottom:4px}
@@ -192,7 +198,7 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .offdot>.n::after{content:"";position:absolute;left:5px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--off-t)}.sbyd>.n::after{background:none;border:1px solid var(--gold)}
 #calBox .editing .tm{display:none}#calBox .editing .cd{border-color:transparent}#calBox .editing .cd.edit::after{content:"";position:absolute;inset:3px 2px;border:1px dashed var(--line);border-radius:12px;width:auto;opacity:1;z-index:0}
 .calfoot{display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;margin:8px 20px 0 22px;font-size:13px;line-height:1.55;color:var(--ink2);text-align:right;transition:margin-top .34s cubic-bezier(.22,.8,.3,1)}.calfoot.lift{margin-top:-86px}.calfoot.lift .calfoot-tx{padding-left:60px}
-.calfoot-tx{min-width:0;position:relative}
+.calfoot-tx{min-width:0;position:relative;text-wrap:balance}.calfoot.lift{pointer-events:none}
 .cal-sophie{position:relative;display:block;height:92px;aspect-ratio:206/420;flex:none;transform-origin:50% 100%;animation:csBob 3.2s ease-in-out infinite}.cal-sophie img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cs-hand{transform-origin:28.5% 45.7%;animation:csWave 2.6s ease-in-out infinite}.cs-spark{transform-origin:12% 33%;animation:csSpark 2.6s ease-in-out infinite}
 @keyframes csWave{0%,64%,100%{transform:rotate(0)}10%{transform:rotate(24deg)}21%{transform:rotate(-12deg)}32%{transform:rotate(24deg)}43%{transform:rotate(-10deg)}54%{transform:rotate(10deg)}}
@@ -229,7 +235,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .badge{display:inline-block;font-size:12px;line-height:19px;letter-spacing:0;white-space:nowrap;color:var(--ink2)}.b-ok{color:var(--ink)}.b-info{color:var(--gold)}.b-warn,.b-bad{padding:0 7px;border-radius:10px;font-weight:500;background:var(--warn);color:var(--warn-t)}.b-bad{background:var(--bad);color:var(--bad-t)}.ftm .b-ok{color:var(--ink2)}.ftm :is(.b-warn,.b-bad){margin-right:-7px;line-height:17px}
 .ffoot{border-top:1px solid var(--hair);padding-top:11px}.why,.altline{font-size:13px;line-height:1.65;color:var(--ink2)}
 .herbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.herlbl{width:100%;color:var(--gold);font-size:14px}.herbar .btn{margin:0}.herbar .btn.ghost{padding:0 16px;font-size:14px}
-.vfold{margin-top:8px}.vfold>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-size:14px}.vfold>summary .chev{margin-left:5px;width:14px;height:14px}.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.vl-n{min-width:62px;font:400 12.5px var(--num);color:var(--ink2)}.vrow a,.gcal{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;font-size:13.5px;text-decoration:none}
+.vfold{margin-top:8px}.vfold>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-size:14px}.vfold>summary .chev{margin-left:5px;width:14px;height:14px}.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.fas{margin:12px 0 0}.fas>span{display:inline-flex;align-items:center;gap:6px;margin-right:4px;font-size:13.5px;color:var(--ink2)}.fas .i{width:17px;height:17px;color:var(--gold)}.vrow a,.gcal{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;font-size:13.5px;text-decoration:none}
 .donebox>summary{display:flex;align-items:center;min-height:46px;padding:0 22px;font-size:13.5px;color:var(--ink2)}.donebox>summary .chev{margin-left:auto}.donebox .flight>summary .orb{opacity:.6}
 .grp.off>summary{display:flex;align-items:center;min-height:56px;padding:0 22px;border-top:1px solid var(--hair);margin-top:8px}.grp.off .gname{font-size:15px;white-space:nowrap}.grp.off .gcount{font-size:13px;color:var(--ink2);margin-left:8px;white-space:nowrap}.grp.off .gbody{padding:0 22px 12px}.offday{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.8;color:var(--ink2)}.offday b{font-weight:400;color:var(--ink)}
 .empty{padding:34px 26px;text-align:center;font-size:14px;line-height:1.8;color:var(--ink2)}
@@ -258,7 +264,7 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 .dlg textarea{display:block;padding:10px 14px;line-height:1.5;resize:none}.dlg :is(input,textarea,select):focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--tap)}
 .dlg select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;padding-right:30px;text-overflow:ellipsis}.dlg .retbtn select{background:none;padding:0;border:0}
 .dlg option,.dlg optgroup{color:initial}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}.seg button{min-height:46px;border:1px solid var(--line);border-radius:13px;font-size:15px}.seg .on{background:var(--pri);color:var(--pri-t);border-color:transparent;font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:12px}.seg button{min-height:46px;border:1px solid var(--line);border-radius:13px;font-size:15px}#edSeg{grid-auto-flow:row;grid-template-columns:1fr 1fr 1fr 1.6fr 1fr;gap:5px}.seg .on{background:var(--pri);color:var(--pri-t);border-color:transparent;font-weight:500}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:10px;font-size:15px;cursor:pointer}.sw small{display:block;font-size:13px;line-height:1.5;color:var(--ink2)}.sw input{flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:var(--field-l);-webkit-appearance:none;appearance:none;transition:background .2s;cursor:pointer}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#FFF8F2;box-shadow:0 1px 4px rgba(0,10,16,.4);transition:transform .2s}.sw input:checked{background:var(--gold)}.sw input:checked::after{transform:translateX(20px)}
 [data-theme=dark] .sw input:checked::after{background:#0F2D3C}
 .set{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border-top:1px solid var(--hair);text-align:left;font-size:15px}.set>span{flex:1;min-width:0}.set small{display:block;font-size:13px;line-height:1.5;color:var(--ink2)}.set .i{width:16px;height:16px;color:var(--ink2)}.sets{margin-top:14px;border-bottom:1px solid var(--hair)}.set input[type=number]{width:84px;min-width:84px;flex:none;text-align:center;padding:0 6px}
@@ -302,7 +308,7 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 #moDlg .edno{flex-wrap:nowrap}#moDlg .edno input{flex:1 1 0}#moDlg .edno .edsel{flex:0 0 116px;padding:0 26px 0 12px}
 #moF.has::placeholder{font:inherit;color:var(--ink);opacity:1}#moF.has:focus::placeholder{color:var(--ink2)}
 .moday.ty .mobtn,.moday:not(.ty) .mopick{visibility:hidden}
-.mobtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mobtn button{min-height:44px;border:1px solid var(--line);border-radius:13px;font-size:15.5px}.mobtn .off{background:var(--off);color:var(--off-t);border-color:transparent}.mobtn .sby{border-style:dashed;border-color:var(--gold);color:var(--sby-t)}.mobtn [aria-pressed=true]{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--gold)}
+.mobtn{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:7px}.mobtn button{min-height:44px;border:1px solid var(--line);border-radius:13px;font-size:15.5px}.mobtn .off{background:var(--off);color:var(--off-t);border-color:transparent}.mobtn .sby{border-style:dashed;border-color:var(--gold);color:var(--sby-t)}.mobtn [aria-pressed=true]{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--gold)}
 .mopick{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;font-size:14px;color:var(--ink2)}.mopick::-webkit-scrollbar{display:none}.mopick>*{flex:none}
 .mochip{display:flex;align-items:baseline;gap:7px;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:13px;color:var(--ink);font-size:15px;line-height:42px;white-space:nowrap}.mochip b,.mochip i{font:400 15px var(--num)}.mochip i{font-size:12.5px;color:var(--ink2)}.mochip.on{background:var(--tap);border-color:var(--gold)}.mochip.no{border-style:dashed}
 .modone{display:flex;align-items:center;justify-content:space-between}.modone b{display:block;font-weight:400;font-size:20px;line-height:1.5}.modone p{margin:0;font-size:14px;line-height:1.6;color:var(--ink2)}.modone .cal-sophie{height:118px;margin:0 10px 0 0}
@@ -312,10 +318,10 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 /* ---- 留言板：信封打開，蓋子翻上去 ---- */
 #msgDlg{width:min(460px,100vw);height:100vh;height:100dvh;max-height:none;margin:0 auto;border-radius:0;background:var(--mbg);color:var(--envt)}
 #msgDlg[open]{animation:sheetUp .46s cubic-bezier(.2,.8,.2,1)}
-#msgDlg .dlg{position:relative;height:100%;max-height:none;padding:calc(138px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+#msgDlg .dlg{position:relative;height:100%;max-height:none;padding:calc(160px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
 #msgDlg .stars{bottom:auto;height:340px;opacity:calc(var(--star-o)*.6)}
-.op{position:absolute;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top))}.op svg{position:absolute;left:0;bottom:0;width:100%;height:136px;filter:drop-shadow(0 -4px 12px rgba(20,8,24,.18))}.op .seal{top:auto;bottom:28px;width:96px;height:96px;margin-left:-48px}
-.op .ic{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:4}
+.op{position:absolute;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top))}.op>svg{position:absolute;left:0;bottom:0;width:100%;height:136px;filter:drop-shadow(0 -4px 12px rgba(20,8,24,.18))}.op .seal{top:auto;bottom:28px;width:96px;height:96px;margin-left:-48px}
+.op .back{position:absolute;left:12px;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:2px;height:44px;padding:0 16px 0 9px;border:1px solid var(--envl);border-radius:22px;background:var(--say);font-size:15px}
 .msgdlg h2{position:relative;margin:0;text-align:center;font:400 21px/30px var(--num);letter-spacing:0}.msgdlg h2 b{font-weight:400;background-image:var(--foiln);padding:3px 0}
 #msgForm{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:17px;padding:4px 5px 4px 6px;border:1px solid var(--envl);border-radius:27px;background:var(--say)}#msgForm:focus-within{border-color:var(--gold)}
 #msgForm textarea{flex:1;min-height:42px;height:42px;padding:9px 0 9px 12px;border:0;box-shadow:none;background:none;border-radius:0;font-size:16px;line-height:24px;color:var(--envt)}#msgForm textarea::placeholder{color:var(--say-m)}
@@ -331,17 +337,17 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 .whopick{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.whopick button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px 16px;border-radius:14px;background:var(--pap);color:var(--pap-t);box-shadow:var(--pap-sh);font:400 16px var(--num)}.whopick .av{width:84px;height:84px;box-shadow:0 0 0 1px var(--pap-l)}
 
 /* ---- 開場：看板主圖滿版，只寫兩個人的名字 ---- */
-.spl{position:fixed;z-index:30;inset:0;background:var(--sky),var(--bg);overflow:hidden;--h:max(390px,calc(100vh - 258px));--h:max(390px,calc(100dvh - 258px))}
+.spl{position:fixed;z-index:30;inset:0;background:var(--sky),var(--bg);overflow:hidden;--h:max(45vh,calc(100vh - 258px));--h:max(45dvh,calc(100dvh - 258px));--w:min(463px,calc((100vw - 16px)*1.16),calc(var(--h) - 12px))}
 .spl .stars{-webkit-mask-image:linear-gradient(#000 70%,transparent),url(stars.webp);mask-image:linear-gradient(#000 70%,transparent),url(stars.webp)}
-.spl .limb{top:var(--h);width:3600px;height:3600px;margin-left:-1800px}
-.spl .bd{position:absolute;left:50%;top:calc(var(--h) - 464px);width:463px;margin-left:-232.5px}
+.spl .limb{top:var(--h);width:max(1400px,120vw);height:900px;margin-left:min(-700px,-60vw);border-radius:50% 50% 0 0/272px 272px 0 0}
+.spl .bd{position:absolute;left:50%;top:calc(var(--h) - var(--w)*1.002);width:var(--w);height:auto;margin-left:calc(var(--w)*-.502)}   /* 整張圖都要看得到：寬、高都放得下，鞋子站在地平線上 */
 .spl .bt{position:absolute;left:0;right:0;top:calc(var(--h) + 50px);text-align:center;font:400 27px/1.5 var(--num);letter-spacing:.04em;white-space:nowrap}.spl .bt b{font-weight:400;padding:4px 2px}
 @keyframes splUp{from{opacity:0;transform:translateY(24px)}}@keyframes splRise{to{transform:translateY(var(--up,-174px))}}@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}@keyframes fadeOut{to{opacity:0}}
 .spl:not(.play) :is(.bd,.bt,.bun){opacity:0}
 .spl.play .bd{animation:splUp .85s both cubic-bezier(.2,.7,.2,1)}.spl.play .bt{animation:splUp .8s .38s both cubic-bezier(.2,.7,.2,1)}.spl.play .bt b{background-size:220% 100%;animation:shine 1.5s .7s both ease-in-out}
 .spl.go :is(.bd,.bt,.bun){animation:fadeOut .3s both}.spl.go .limb{animation:splRise .6s both cubic-bezier(.5,0,.2,1)}.spl.go{animation:fadeOut .28s .42s both;pointer-events:none}
-/* 名字下面的小兔子（scripts/make-bunny.py 畫的，各部位分開，位置是它印出來的）：從左邊跳三下到中間，再原地跳。一下 .45 秒，落地壓扁、耳朵和手慢半拍甩起來 */
-.bun{position:absolute;left:50%;top:calc(var(--h) + 134px);width:62px;height:66px;margin-left:-31px;--go:min(50vw + 46px,290px)}.bun div,.bun b{position:absolute;inset:0}.bun b+b{transform:scaleX(-1)}
+/* 名字下面的小兔子（scripts/make-bunny.py 畫的，各部位分開，位置是它印出來的）：一直在正中間原地跳（YOKA 選的，不要從旁邊進來）。一下 .45 秒，落地壓扁、耳朵和手慢半拍甩起來 */
+.bun{position:absolute;left:50%;top:calc(var(--h) + 134px);width:62px;height:66px;margin-left:-31px}.bun div,.bun b{position:absolute;inset:0}.bun b+b{transform:scaleX(-1)}
 .bun i{position:absolute;background:url(bunny.webp) 0 0/98px 62px no-repeat}
 .b-foot{left:15px;top:55px;width:18px;height:14px;background-position:-18px -41px!important;transform-origin:10.7px 4.5px}
 .b-body{left:15px;top:31px;width:36px;height:33px;background-position:-27px 0!important}
@@ -350,9 +356,8 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 .b-ear{left:5px;top:5px;width:26px;height:40px;transform-origin:22.3px 9.9px}
 .bun u{position:absolute;left:14px;top:62px;width:34px;height:7px;border-radius:50%;background:#000;opacity:.34;filter:blur(2px)}[data-theme=light] .bun u{background:#794425;opacity:.24}
 .b-sq{transform-origin:50% 65px}
-.play .bun{animation:bunX 1.35s .3s both linear}.play :where(.b-up,.b-sq,.b-hd,.b-ear,.b-arm,.b-foot,.bun u){animation:.45s .3s infinite both}
+.play .bun{animation:fadeIn .3s .3s both}.play :where(.b-up,.b-sq,.b-hd,.b-ear,.b-arm,.b-foot,.bun u){animation:.45s .3s infinite both}
 .play .b-up{animation-name:bunY}.play .b-sq{animation-name:bunS}.play .b-hd{animation-name:bunH}.play .b-ear{animation-name:bunE}.play .b-arm{animation-name:bunA}.play .b-foot{animation-name:bunF}.play .bun u{animation-name:bunU}.play .bun b+b .b-ear{animation-delay:.325s}
-@keyframes bunX{0%{transform:translateX(calc(var(--go)*-1));opacity:0}6%{transform:translateX(calc(var(--go)*-1));opacity:1}33.3%,39.3%{transform:translateX(calc(var(--go)*-.667))}66.6%,72.6%{transform:translateX(calc(var(--go)*-.333))}100%{transform:none}}
 @keyframes bunY{0%,18%{transform:none;animation-timing-function:cubic-bezier(.16,.72,.5,1)}58%{transform:translateY(-18px);animation-timing-function:cubic-bezier(.5,0,.84,.3)}100%{transform:none}}
 @keyframes bunS{0%{transform:scale(1.05,.94)}9%{transform:scale(1.13,.85)}20%{transform:scale(.94,1.08)}44%{transform:scale(.98,1.03)}60%{transform:scale(1.02,.98)}88%{transform:scale(.97,1.05)}100%{transform:scale(1.05,.94)}}
 @keyframes bunH{0%{transform:none}10%{transform:translateY(2.5px)}24%{transform:translateY(-.7px)}60%{transform:translateY(-1px)}100%{transform:none}}
@@ -362,8 +367,8 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 @keyframes bunU{0%,18%{transform:none}58%{transform:scale(.58)}100%{transform:none}}
 
 /* ---- 觸感 ---- */
-button,a.pill,.btn,.retbtn,summary{transition:transform .14s ease,background-color .18s ease,color .18s ease}
-:is(.btn,.pill,.ic,.nav button,.seg button,.mobtn button,.mochip,.calnav,.gt,.pin,.tabs button,.whopick button,.gcal,.vrow a):active{transform:scale(.95)}
+button,a.pill,.fa,.btn,.retbtn,summary{transition:transform .14s ease,background-color .18s ease,color .18s ease}
+:is(.btn,.pill,.ic,.fa,.back,.nav button,.seg button,.mobtn button,.mochip,.calnav,.gt,.pin,.tabs button,.whopick button,.gcal,.vrow a):active{transform:scale(.95)}
 :is(.note2,.sfrow,.opts>*,.set,.flight>summary,.cont>summary,.country>summary,.donebox>summary,.dy,#calBox .cd):active{opacity:.65}
 .go-n{animation:slideN .28s cubic-bezier(.2,.7,.3,1)}.go-p{animation:slideP .28s cubic-bezier(.2,.7,.3,1)}@keyframes slideN{from{opacity:0;transform:translateX(26px)}}@keyframes slideP{from{opacity:0;transform:translateX(-26px)}}
 details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
@@ -372,7 +377,8 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 .still *,.still *::before,.still *::after,.still dialog::backdrop{animation:none!important;transition:none!important}.still :is(button,a,.btn):active{transform:none}
 
 /* 窄的、矮的手機 */
-@media (max-width:374px){.hd h1{font-size:26px}.eta .t{font-size:48px}.eta .t.zh{font-size:33px}.tk{margin:0 12px}.cp{padding-left:11px;padding-right:10px}.cp .h{font-size:13.5px;gap:5px}.cp .s,.cp h3 .tm{font-size:12px}.nm{font-size:16px}.calt small{display:none}.ftm{width:60px;font-size:12.5px}.ch{width:60px}.fl3{font-size:12px;letter-spacing:-.03em}.flight>summary,.cont>summary,.country>summary{padding-left:16px;padding-right:16px}.monow .dt{display:none}.monow,.monow .tx{gap:6px}}
+@media (min-width:340px) and (max-width:389px){.cp .h{font-size:14px;gap:5px}.cp .h:has(small){font-size:13.5px;gap:3px}}
+@media (max-width:374px){.hd h1{font-size:26px}.eta .t{font-size:48px}.eta .t.zh{font-size:33px}.tk{margin:0 12px}.cp{padding-left:11px;padding-right:10px}.cp .h{font-size:13.5px;gap:5px}.cp .h i{min-width:6px}.cp .s,.cp h3 .tm{font-size:12px}.nm{font-size:16px}.calt small{display:none}.ftm{width:60px;font-size:12.5px}.ch{width:60px}.fl3{font-size:12px;letter-spacing:-.03em}.flight>summary,.cont>summary,.country>summary{padding-left:16px;padding-right:16px}.monow .dt{display:none}.monow,.monow .tx{gap:6px}}
 @media (max-width:339px){#edDlg .edno input{flex:1 1 80px;padding-inline:10px;font-size:17px}#edDlg .edno .edsel{flex:0 0 100px;padding:0 24px 0 10px}.orbit{transform:scale(.9);transform-origin:50% 100%;margin-top:-10px}.hd h1{font-size:23px;letter-spacing:.06em}.eta{gap:8px}.eta .t{font-size:42px}.cp .h{font-size:12px;letter-spacing:-.05em}.cp .s .tm{margin-right:.3em}.nm{font-size:14px}.edtwo{grid-template-columns:1fr;gap:0}.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:13px}#moDlg .edno .edsel{flex-basis:104px;padding-left:9px;padding-right:20px}.ftm{width:54px;font-size:12px}.ch{width:54px}.fsm{padding-left:9px}#calBox .cd .c,.dy .c{letter-spacing:-.05em}.oc .gt{padding:0 5px}}
 @media (max-height:720px){#moDlg{--kb:260px}.modlg .edhead{padding:0}.modlg .calnav{width:40px;height:40px;position:relative}.modlg .calnav::after{content:"";position:absolute;inset:-3px}.modlg .calwk{line-height:16px}.moday{margin-top:2px}.monow{height:36px}}
 </style>
@@ -498,7 +504,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
     <div class="moday" id="moDay"><div>
       <div class="monow"><b id="moD"></b><div class="tx" id="moInfo" aria-live="polite"></div></div>
       <div class="edno"><b>JX</b><input type="text" id="moF" inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="6" aria-label="航班號碼" placeholder="航班號碼"><span class="or">或</span><select class="edsel" id="moAp" aria-label="用航點選班次"></select></div>
-      <div class="mostack"><div class="mobtn"><button type="button" class="off" data-mk="off">休假</button><button type="button" class="sby" data-mk="sby">待命</button><button type="button" id="moSkip"></button></div><div class="mopick" id="moPick"></div></div>
+      <div class="mostack"><div class="mobtn"><button type="button" class="off" data-mk="off">休假</button><button type="button" class="sby" data-mk="sby">待命</button><button type="button" class="sby" data-mk="apt">機場待命</button><button type="button" id="moSkip"></button></div><div class="mopick" id="moPick"></div></div>
     </div><div class="modone" id="moDone"></div></div>
     <div class="mofoot"><button class="btn" id="moSave" type="button"></button><button class="btn ghost" id="moClose" type="button">關閉</button></div>
   </div>
@@ -543,7 +549,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 
 <script src="art.js?v=7"></script>
 <script src="fx.js?v=3"></script>
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script>
 (() => {
 'use strict';
@@ -1029,8 +1035,8 @@ function verifyLinks(x){
   const st = f => 'https://www.google.com/search?hl=zh-TW&q=' + encodeURIComponent(`${f} flight status`);
   const nums = [fno(x.r), x.ret && fno(x.ret.r), x.alt && fno(x.alt.r)].filter((v,i,a) => v && a.indexOf(v) === i);
   const vk = date+'|'+fno(x.r);
-  return `<details class="vfold" data-vk="${esc(vk)}"${vOpen.has(vk) ? ' open' : ''}><summary>到其他網站查證${I.chev}</summary><div class="vlinks"><div class="vrow"><a href="${gf}" target="_blank" rel="noopener">Google 航班（${esc(x.dest)}）</a></div>` +
-    nums.map(n => `<div class="vrow"><span class="vl-n">${esc(n)}</span><a href="${faUrl(n)}" target="_blank" rel="noopener">FlightAware</a><a href="${st(n)}" target="_blank" rel="noopener">Google 狀態</a></div>`).join('') + '</div></details>';
+  return `<div class="vrow fas"><span>${I.web}FlightAware</span>${nums.map(n => `<a href="${faUrl(n)}" target="_blank" rel="noopener" aria-label="在 FlightAware 看 ${esc(n)}">${tmHtml(esc(n))}</a>`).join('')}</div>
+    <details class="vfold" data-vk="${esc(vk)}"${vOpen.has(vk) ? ' open' : ''}><summary>用 Google 查${I.chev}</summary><div class="vrow"><a href="${gf}" target="_blank" rel="noopener">航班（${esc(x.dest)}）</a>${nums.map(n => `<a href="${st(n)}" target="_blank" rel="noopener">${tmHtml(esc(n))} 狀態</a>`).join('')}</div></details>`;
 }
 /* ---------- Sophie 的航班 ---------- */
 const HER = 'Sophie';
@@ -1178,7 +1184,7 @@ function stateOf(t, now){
 }
 function orbitHtml(t, s, now){
   const x = t.x, cur = s.key === 'pre' ? s.m.dep - now < 24*3600e3 : !s.old, line = (i, p) => p > 0 ? `<path class="go0" d="${ORBIT[i]}" pathLength="1" style="stroke-dasharray:${oLen(oAng(p)).toFixed(4)} 1" fill="none" stroke="var(--gold)" stroke-width="${i ? 2.2 : 1.6}"/>` : '';
-  return `<div class="orbit"><svg class="o" width="390" height="239" viewBox="0 0 390 239" aria-hidden="true"><ellipse cx="195" cy="128" rx="117" ry="54" fill="none" stroke="var(--gold)" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="1 6" stroke-linecap="round"/>${line(0, s.out)}${line(1, s.back)}${s.fly === 0 ? '' : '<path d="m192 70 6 4-6 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}${s.fly === 1 ? '' : '<path d="m198 178-6 4 6 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>
+  return `<div class="orbit"><a class="fa" href="${faUrl(fno(s.out === 1 && t.ret ? t.ret.r : x.r))}" target="_blank" rel="noopener" aria-label="在 FlightAware 看 ${esc(fno(s.out === 1 && t.ret ? t.ret.r : x.r))}">${I.web}FlightAware</a><svg class="o" width="390" height="239" viewBox="0 0 390 239" aria-hidden="true"><ellipse cx="195" cy="128" rx="117" ry="54" fill="none" stroke="var(--gold)" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="1 6" stroke-linecap="round"/>${line(0, s.out)}${line(1, s.back)}${s.fly === 0 ? '' : '<path d="m192 70 6 4-6 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}${s.fly === 1 ? '' : '<path d="m198 178-6 4 6 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>
     <div class="mid${s.three ? ' three' : ''}">${s.mid}</div><span class="fn${s.out < 1 ? ' on' : ''}" style="left:195px;top:${s.fly === 0 ? 48 : 60}px">${esc(fno(x.r))}</span>${t.ret ? `<span class="fn${s.out === 1 && s.back < 1 ? ' on' : ''}" style="left:195px;top:${s.fly === 1 ? 210 : 198}px">${esc(fno(t.ret.r))}</span>` : ''}
     ${planet(HOME, 'l', cur ? hereNow(HOME, now) : '', cur && now)}${planet(x.dest, 'r', cur ? hereNow(x.dest, now, true) : '', cur && now)}${s.her && cur ? `<div class="her ${s.her}">${CHIBI}</div>` : ''}
     ${s.fly != null ? `<div class="jet" data-leg="${s.fly}" data-p="${s.p.toFixed(4)}" style="transform:${jetAt(s.fly, oAng(s.p))}" role="img" aria-label="已飛 ${Math.round(s.p*100)}%"><img src="plane${s.fly ? 'L' : 'R'}.webp" alt=""></div>` : ''}</div>`;
@@ -1349,10 +1355,12 @@ function calDraw(trips, tk, now){
   }
   calInfo = info; calToday = tk;
 }
-const DAY_ZH = {off:'休假', sby:'待命'}, offOf = k => settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : '';
+// 機場待命和待命存在同一格（settings.sby，值是 'apt'），還沒更新的手機會當成待命，不會不見
+const DAY_ZH = {off:'休假', sby:'待命', apt:'機場待命'}, offCls = o => o === 'apt' ? 'sby' : o, offOf = k => settings.off[k] ? 'off' : settings.sby[k] ? (settings.sby[k] === 'apt' ? 'apt' : 'sby') : '';
+function setOff(k, o){ delete settings.off[k]; delete settings.sby[k]; if (o === 'off') settings.off[k] = true; else if (o === 'sby' || o === 'apt') settings.sby[k] = o === 'apt' ? 'apt' : true; }
 function dayPic(k){   // 這天畫什麼：[圖, 名字]
   const x = calInfo[k], o = offOf(k);
-  if (!x) return o ? [`<span class="disc ${o}">${DAY_ZH[o][0]}</span>`, ''] : ['', ''];
+  if (!x) return o ? [`<span class="disc ${offCls(o)}">${o === 'off' ? '休' : '待'}</span>`, o === 'apt' ? '機場' : ''] : ['', ''];
   const c = x.t.missing ? x.t.h.dest : x.t.x.dest;
   return x.type === 'mark' ? [orb(c), sName(c)] : x.type === 'back' ? [orb(HOME), '回台北'] : ['<span class="disc go"></span>', ''];
 }
@@ -1375,13 +1383,13 @@ function homeHtml(trips, now, tk){
     h = skyHtml(hdHtml(dateZh(tk), v.s.loc, v.s.land ? `${HER} 平安落地` : v.s.key === 'oc' || v.s.key === 'rc' ? `${HER} 行程有變` : `${HER} 上班順飛`) + v.eta + v.alerts + v.orbit);
   } else {
     const back = trips.some(t => !t.missing && t.ret && t.ret.arrMs && tpeKey(t.ret.arrMs) === tk && tripDone(t, now));
-    const kind = cur.length ? 'lost' : settings.off[tk] ? 'off' : settings.sby[tk] ? 'sby' : back ? 'back' : any ? 'free' : 'new';
-    const h1 = {off:'今天休假', sby:'今天待命', back:'今天飛完了', free:'今天沒有飛班', lost:'上班順飛', new:'上班順飛'}[kind], nc = nx && (nx.missing ? nx.h.dest : nx.x.dest), d = nx && offsetOfKey(nx.k);
+    const kind = cur.length ? 'lost' : offOf(tk) || (back ? 'back' : any ? 'free' : 'new');
+    const h1 = {off:'今天休假', sby:'今天待命', apt:'今天機場待命', back:'今天飛完了', free:'今天沒有飛班', lost:'上班順飛', new:'上班順飛'}[kind], nc = nx && (nx.missing ? nx.h.dest : nx.x.dest), d = nx && offsetOfKey(nx.k);
     if (nx && !nx.missing && !cur.length) v = tripView(nx, now);
     const eta = nx ? `<div class="eta"><div class="t foil">${shortDay(nx.k)}</div><div class="r">${d === 1 ? '明天' : d === 2 ? '後天' : `週${keyLabel(nx.k).slice(-2, -1)}`}<b class="zh">飛${esc(plain(nc))}</b></div></div>`
       : `<div class="eta"><p>${kind === 'new' ? '填好她的班表，這裡就會顯示<br>今天飛哪裡、幾點落地。' : '之後的飛班還沒填。'}</p></div>`;
     const pair = kind === 'off' || kind === 'back', dep = v && v.s.m.dep;
-    h = skyHtml(hdHtml(dateZh(tk), {sby:'可能臨時出任務', back:'已回到台北', lost:'這班查不到'}[kind] || '', `${HER} ${h1}`) + eta + `<div class="orbit">${!nx ? '<button type="button" class="btn fill" data-month="1">整月填</button>'
+    h = skyHtml(hdHtml(dateZh(tk), {sby:'可能臨時出任務', apt:'可能臨時出任務', back:'已回到台北', lost:'這班查不到'}[kind] || '', `${HER} ${h1}`) + eta + `<div class="orbit">${!nx ? '<button type="button" class="btn fill" data-month="1">整月填</button>'
       : pair ? '' : `<svg class="o" width="390" height="239" viewBox="0 0 390 239" aria-hidden="true"><path d="M108 82C146 52 190 42 236 46" fill="none" stroke="var(--gold)" stroke-opacity=".7" stroke-width="1.3" stroke-dasharray="1 6" stroke-linecap="round"/></svg>${planet(nc, 'l', dep ? tmHtml(fmt(partsIn(TPE_TZ, dep))) + '起飛' : '')}`}</div>`,
       pair ? '<img class="big2" src="couple-big.webp" alt="Yoka 和 Sophie">' : '<img class="big" src="sophie-big.webp" alt="Sophie">');
   }
@@ -1394,12 +1402,12 @@ function homeHtml(trips, now, tk){
 }
 /* ---------- 月曆 ---------- */
 let calYM = null;   // 月曆目前顯示的年月
-let offEdit = null; // 編輯模式：null＝平常、'fly'＝填飛班、'off'＝標休假、'sby'＝標待命
+let offEdit = null; // 編輯模式：null＝平常、'fly'＝填飛班、'off'＝標休假、'sby'＝標待命、'apt'＝標機場待命
 function calHtml(trips, tk){
   if (!calYM){ const p = partsIn(TPE_TZ, Date.now()); calYM = {y:p.y, m:p.m}; }
   const e = offEdit, br = (v, s) => `<button type="button" class="pill${e === v ? ' on' : ''}" data-brush="${v}" aria-pressed="${e === v}">${s}</button>`, later = trips.filter(t => t.k > tk);
   return `<div class="mh"><div class="calt">${calTitle(calYM)}</div><button type="button" class="calnav" data-calnav="-1" aria-label="上個月">${I.lf}</button><button type="button" class="calnav" data-calnav="1" aria-label="下個月">${I.rt}</button></div>
-    <div class="caltools">${e ? br('fly', '飛班') + br('off', '休假') + br('sby', '待命') + '<button type="button" class="pill fin" data-offedit="1">完成</button>' : '<button type="button" class="pill" data-month="1">整月填</button><button type="button" class="pill" data-offedit="1">編輯班表</button>'}</div>
+    <div class="caltools">${e ? br('fly', '飛班') + br('off', '休假') + br('sby', '待命') + br('apt', '機場待命') + '<button type="button" class="pill fin" data-offedit="1">完成</button>' : '<button type="button" class="pill" data-month="1">整月填</button><button type="button" class="pill" data-offedit="1">編輯班表</button>'}</div>
     <img class="wm" src="starlux-logo.png" alt="">
     <div class="calwk">${WEEK_ZH.map(w => `<span>${w}</span>`).join('')}</div>
     <div class="calpages"><div class="caltrack">${calMonth(calYM)}</div></div>
@@ -1415,7 +1423,7 @@ function calMonth({y, m}){
   const [first, days] = calDays({y, m}), rows = Math.ceil((first + days)/7), cells = ['<div class="cd pad"></div>'.repeat(first)];
   for (let d = 1; d <= days; d++){
     const k = y+'-'+pad(m)+'-'+pad(d), x = calInfo[k], o = offOf(k), [pic, name] = dayPic(k), off = offsetOfKey(k);
-    const cls = ['cd', k === calToday ? 'today' : '', k < calToday ? 'past' : '', x ? x.type : o, x && o ? `offdot ${o}d` : ''];
+    const cls = ['cd', k === calToday ? 'today' : '', k < calToday ? 'past' : '', x ? x.type : offCls(o), x && o ? `offdot ${offCls(o)}d` : ''];
     // 時間寫在落地那天：當天來回就是出發日，過夜班是回台日
     const t = x && !x.t.missing && (x.type === 'back' || (x.type === 'mark' && !x.to)) ? herTimes(x.t).rarr : null, tm = t ? `<span class="tm">${fmt(partsIn(TPE_TZ, t))}</span>` : '';
     let attr = '';
@@ -1465,14 +1473,14 @@ function dayDraw(k){
   else {
     const v = tripView(t, Date.now()), off = offsetOfKey(k), cur = off <= 0 && !v.s.old;
     h = skyHtml(hdHtml(dateZh(k), cur ? v.s.loc : '', `${HER} 飛${esc(plain(t.x.dest))}`) + v.eta + v.alerts + v.orbit) + v.ticket + `<div class="act">${v.act}</div>` + v.notes
-      + `<div class="lnks"><button type="button" data-ed="${k}">編輯</button>${off >= 0 && off <= 6 ? `<button type="button" data-d="${off}">這天航班</button>` : ''}<a href="${faUrl(fno(v.leg))}" target="_blank" rel="noopener">FlightAware</a><button type="button" data-hclear="${k}">取消標記</button></div>`;
+      + `<div class="lnks"><button type="button" data-ed="${k}">編輯</button>${off >= 0 && off <= 6 ? `<button type="button" data-d="${off}">這天航班</button>` : ''}<button type="button" data-hclear="${k}">取消標記</button></div>`;
   }
   $('herDlg').dataset.k = k; morph(box, h); jetGo(box); return true;
 }
 function openHerDay(k){ if (dayDraw(k)){ showDlg('herDlg'); $('herDlg').querySelector('.dlg').scrollTop = 0; } }
 function openMore(k){
   const t = herTrip(k); if (!t || t.missing) return; const f = fno(tripView(t, Date.now()).leg), off = offsetOfKey(k);
-  $('moreBody').innerHTML = `${off >= 0 && off <= 6 ? `<button type="button" data-d="${off}">${I.fly}<span>看${off ? keyLabel(k) : '今天'}的航班</span></button>` : ''}<a href="${faUrl(f)}" target="_blank" rel="noopener">${I.web}<span>在 FlightAware 看 ${esc(f)}</span></a><button type="button" data-ed="${k}">${I.pen}<span>編輯這天</span></button><button type="button" data-hclear="${k}">${I.un}<span>取消標記<small>${keyLabel(k)}${esc(plain(t.x.dest))}</small></span></button>`;
+  $('moreBody').innerHTML = `${off >= 0 && off <= 6 ? `<button type="button" data-d="${off}">${I.fly}<span>看${off ? keyLabel(k) : '今天'}的航班</span></button>` : ''}${$('herBox').querySelector('.fa') ? '' : `<a href="${faUrl(f)}" target="_blank" rel="noopener">${I.web}<span>在 FlightAware 看 ${esc(f)}</span></a>`}<button type="button" data-ed="${k}">${I.pen}<span>編輯這天</span></button><button type="button" data-hclear="${k}">${I.un}<span>取消標記<small>${keyLabel(k)}${esc(plain(t.x.dest))}</small></span></button>`;
   showDlg('moreDlg');
 }
 
@@ -1500,7 +1508,7 @@ const isBackNo = n => { if (tpe) for (const d in tpe.history){ const a = tpe.his
 const retVal = o => [o.f, o.d, o.t, o.dur || '', o.x ? 1 : 0, o.mode].join('|');
 function edLoad(k){
   const h = settings.her[k];
-  ed = {k, type: h ? 'fly' : settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : 'fly', f:'', dest:'', t:'', dur:null, x:0, man:false, ret:'', rf:'', rd:'', rt:'', has: !!(h || settings.off[k] || settings.sby[k])};
+  ed = {k, type: h ? 'fly' : offOf(k) || 'fly', f:'', dest:'', t:'', dur:null, x:0, man:false, ret:'', rf:'', rd:'', rt:'', has: !!(h || offOf(k))};
   if (h){
     const o = knownOut(h.f, k);
     Object.assign(ed, {f:h.f, dest:h.dest, t:h.t || (o && o.dest === h.dest ? o.t : ''), dur:h.dur || (o && o.dur) || null, x:h.x || 0, man: !!h.m || !(o && o.dest === h.dest)});
@@ -1512,14 +1520,14 @@ function openEd(k){
   for (const d of ['herDlg', 'moreDlg']) if ($(d).open) $(d).close();
   edLoad(k); edDraw(); showDlg('edDlg'); $('edDlg').querySelector('.dlg').scrollTop = 0;
 }
-const ED_TYPES = [['fly','飛班'],['off','休假'],['sby','待命'],['none','沒事']];
+const ED_TYPES = [['fly','飛班'],['off','休假'],['sby','待命'],['apt','機場待命'],['none','空白']];
 function edSegDraw(){ $('edSeg').innerHTML = ED_TYPES.map(([v, l]) => `<button type="button" class="${v}${ed.type === v ? ' on' : ''}" data-edtype="${v}" aria-pressed="${ed.type === v}">${l}</button>`).join(''); }
 function edDraw(){
   $('edTitle').textContent = keyLabel(ed.k).replace(/^\d+\/\d+/, m => (ed.k.slice(0,4) !== todayKey().slice(0,4) ? ed.k.slice(0,4) + '/' : '') + m);
   $('edErr').textContent = ''; edSegDraw();
   if (ed.type !== 'fly'){
     const had = settings.her[ed.k];
-    $('edBody').innerHTML = `<p class="edhint">${ed.type === 'off' ? '這天標成休假。' : ed.type === 'sby' ? '這天標成待命，可能臨時出任務。' : ed.has ? '按儲存會清除這天的標記。' : '這天沒有任何標記。'}</p>${had ? `<p class="edhint warn">這天原本的飛班 ${esc(had.f)} 會被拿掉。</p>` : ''}`;
+    $('edBody').innerHTML = `<p class="edhint">${ed.type === 'off' ? '這天標成休假。' : ed.type === 'sby' ? '這天標成待命，可能臨時出任務。' : ed.type === 'apt' ? '這天標成機場待命，要到機場等，可能臨時出任務。' : ed.has ? '按儲存會把這天清成空白。' : '這天是空白的。'}</p>${had ? `<p class="edhint warn">這天原本的飛班 ${esc(had.f)} 會被拿掉。</p>` : ''}`;
     return;
   }
   const by = {}; for (const o of allOut()) (by[REGION(o.dest)] = by[REGION(o.dest)] || []).push(o);
@@ -1571,7 +1579,7 @@ const edNo = v => { const m = String(v).toUpperCase().replace(/[^0-9A-Z]/g, '').
 // 存檔。回傳錯誤訊息；沒問題就回傳空字串
 function edSave(){
   const k = ed.k;
-  if (ed.type !== 'fly'){ delete settings.her[k]; delete settings.off[k]; delete settings.sby[k]; if (ed.type !== 'none') settings[ed.type][k] = true; saveSettings(); return ''; }
+  if (ed.type !== 'fly'){ delete settings.her[k]; setOff(k, ed.type); saveSettings(); return ''; }
   if (!ed.f) return '請填去程班號';
   if (!ed.dest) return '請選目的地';
   if (!/^\d{2}:\d{2}$/.test(ed.t)) return '請填台北起飛時間';
@@ -1587,7 +1595,7 @@ function edSave(){
   } else if (ed.ret === 'night'){ h.mode = 'night'; if (x.tight && x.night) h.ret = retOf(x.night); }
   else if (ed.ret){ const [f,d,t,dur,ex,mode] = ed.ret.split('|'); h.ret = {f, d, t, dur:+dur || null, x:+ex}; h.mode = mode === 'night' ? 'night' : 'turn'; }
   if (offsetOfKey(k) < -9 && !h.ret && x.ret && x.ret.arrMs) h.bk = tpeKey(x.ret.arrMs);   // 太久以前的不會再查班表，先記下回台日
-  settings.her[k] = h; delete settings.off[k]; delete settings.sby[k]; saveSettings();
+  settings.her[k] = h; setOff(k); saveSettings();
   return '';
 }
 function edGo(n){ const k = keyAdd(ed.k, n), [y, m] = k.split('-').map(Number); calYM = {y, m}; edLoad(k); edDraw(); slide($('edBody'), n); render(); }
@@ -1617,10 +1625,10 @@ $('edDlg').addEventListener('change', e => {
 
 /* ---------- 整月填：一次編輯一個月 ---------- */
 // 上面點日期，下面打班號、選航點，或按休假、待命；填好一天自動跳到下一個空白的日子
-// mo：d 還沒儲存的改動 {日期:{type:'fly'|'off'|'sby'|'none', f, mode}}，換月份也留著，沒改的日子完全不動
+// mo：d 還沒儲存的改動 {日期:{type:'fly'|'off'|'sby'|'apt'|'none', f, mode}}，換月份也留著，沒改的日子完全不動
 //     k 正在填哪天、n 打到一半的班號、last 剛填好的那天、cut 剛清空的（可以復原）、trips／away 這個月的飛班和在外站的日子
 let mo = null;
-const moSaved = k => settings.her[k] ? {type:'fly', f:settings.her[k].f} : {type: settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : 'none', f:''};
+const moSaved = k => settings.her[k] ? {type:'fly', f:settings.her[k].f} : {type: offOf(k) || 'none', f:''};
 const moOf = k => mo.d[k] || moSaved(k);
 function moSet(k, v){
   const o = moSaved(k), h = settings.her[k], same = v.type === o.type && v.f === o.f, x = same && v.mode && !h.ret ? tripRow(k, h, h) : null;
@@ -1660,8 +1668,8 @@ const moCalc = () => Object.assign(mo, moInfo(mo));
 function moCell(k, {trips, away}){
   const v = moOf(k), t = trips[k], a = away[k], tk = todayKey(), c = ['cd']; let tx = '', say = '空白';
   if (v.type === 'fly'){ tx = t && t.h ? t.h.dest : v.f.slice(2); say = nameOf(tx); c.push('mark'); if (t && (t.none ? t.h.mode : t.x && modeOf(t.x, t.h)) === 'night') c.push('night'); if (moAsk(k, trips, away)) c.push('ask'); }
-  else if (a){ tx = a.back ? '回台' : a.t.h.dest; say = a.back ? tx : '在' + nameOf(tx); c.push(a.back ? 'back' : 'away'); if (v.type !== 'none') c.push('offdot', v.type + 'd'); }
-  else if (v.type !== 'none'){ say = tx = DAY_ZH[v.type]; c.push(v.type); }
+  else if (a){ tx = a.back ? '回台' : a.t.h.dest; say = a.back ? tx : '在' + nameOf(tx); c.push(a.back ? 'back' : 'away'); if (v.type !== 'none') c.push('offdot', offCls(v.type) + 'd'); }
+  else if (v.type !== 'none'){ say = DAY_ZH[v.type]; tx = v.type === 'apt' ? '機場' : say; c.push(offCls(v.type)); }
   if (k === tk) c.push('today'); if (k < tk) c.push('past');
   return {cls:c.join(' '), tx, say: keyLabel(k) + ' ' + say};
 }
@@ -1774,8 +1782,8 @@ function moCommit(){
     if (d.type === 'fly'){
       const t = moTrip(k); if (!t || t.bad){ left[k] = d; continue; }
       if (offsetOfKey(k) < -9 && t.ret && t.ret.arrMs) t.h.bk = tpeKey(t.ret.arrMs);
-      settings.her[k] = t.h; delete settings.off[k]; delete settings.sby[k];
-    } else { delete settings.her[k]; delete settings.off[k]; delete settings.sby[k]; if (d.type !== 'none') settings[d.type][k] = true; }
+      settings.her[k] = t.h; setOff(k);
+    } else { delete settings.her[k]; setOff(k, d.type); }
   }
   mo.d = left; saveSettings(); calYM = {y:mo.y, m:mo.m}; render();
   const ks = Object.keys(left).sort();
@@ -2009,7 +2017,14 @@ function go(v, top){
 }
 function navDraw(){ for (const b of document.querySelectorAll('.nav [data-go]')){ const on = b.dataset.go === document.body.dataset.v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
 const stuck = () => { const b = document.querySelector('.daybar'); b.classList.toggle('stuck', document.body.dataset.v === 'list' && b.getBoundingClientRect().top <= 0 && scrollY > 0); };
-addEventListener('scroll', stuck, {passive:true});
+addEventListener('scroll', () => { stuck(); tint(); }, {passive:true});
+// 手機最上面那條的顏色，接著畫面最上緣：天空、捲過天空後是頁面底色、留言板是信封的顏色。舊的 iPhone 看 theme-color，iOS 26 起看網頁底色，兩個一起換
+let tinted = '';
+function tint(){
+  const r = document.documentElement, n = $('msgDlg').open ? '--topm' : scrollY > (document.body.dataset.v === 'home' ? 260 : 90) ? '--bg' : '--top', id = r.dataset.theme + n;
+  if (id === tinted) return; tinted = id; r.style.setProperty('--t', `var(${n})`); document.querySelector('meta[name=theme-color]').content = getComputedStyle(r).getPropertyValue(n).trim();
+}
+window.jxTint = tint; $('msgDlg').addEventListener('close', tint);
 document.querySelector('.nav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 navDraw();
 
@@ -2152,7 +2167,7 @@ document.addEventListener('click', e => {
   if (br){ offEdit = br.dataset.brush; renderHerOnly(); return; }
   const od = e.target.closest('[data-offday]');
   if (e.target.closest('[data-sync]')){ openSync(); return; }
-  if (od && offEdit){ const k = od.dataset.offday, had = settings[offEdit][k]; delete settings.off[k]; delete settings.sby[k]; if (!had) settings[offEdit][k] = true; saveSettings(); renderHerOnly(); return; }
+  if (od && offEdit){ const k = od.dataset.offday; setOff(k, offOf(k) === offEdit ? '' : offEdit); saveSettings(); renderHerOnly(); return; }
   const hd = e.target.closest('[data-hday]');
   if (hd){ openHerDay(hd.dataset.hday); return; }
   const cn = e.target.closest('[data-calnav]');
@@ -2235,7 +2250,7 @@ function bakParse(text){
   const ents = o => o && typeof o === 'object' ? Object.entries(o) : [];
   const o = {at: Date.parse(j.at) || 0, her:{}, off:{}, sby:{}, pinned:(Array.isArray(j.pinned) ? j.pinned : []).filter(isC), overrides:{}, num:{}};
   for (const [k, h] of ents(j.her)) if (isKey(k)){ const n = cleanHer(h); if (n) o.her[k] = n; }
-  for (const f of ['off','sby']) for (const [k, v] of ents(j[f])) if (isKey(k) && v) o[f][k] = true;
+  for (const f of ['off','sby']) for (const [k, v] of ents(j[f])) if (isKey(k) && v) o[f][k] = f === 'sby' && v === 'apt' ? v : true;
   for (const [c, v] of ents(j.overrides)) if (isC(c) && (v === 'long' || v === 'short')) o.overrides[c] = v;
   for (const k in BAK_NUM) if (Number.isFinite(j[k]) && j[k] >= 0) o.num[k] = j[k];
   return o;
@@ -2243,7 +2258,7 @@ function bakParse(text){
 function bakMerge(o){
   const n = {her:0, off:0, sby:0, kept:0};
   for (const [k, h] of Object.entries(o.her)){ if (settings.her[k]) n.kept++; else { settings.her[k] = h; n.her++; } }
-  for (const f of ['off','sby']) for (const k of Object.keys(o[f])){ if (settings.off[k] || settings.sby[k]) n.kept++; else { settings[f][k] = true; n[f]++; } }
+  for (const f of ['off','sby']) for (const k of Object.keys(o[f])){ if (settings.off[k] || settings.sby[k]) n.kept++; else { settings[f][k] = o[f][k]; n[f]++; } }
   settings.pinned = [...new Set([...settings.pinned, ...o.pinned])];
   settings.overrides = Object.assign({}, o.overrides, settings.overrides);
   for (const k in o.num) if (settings[k] === BAK_NUM[k]) settings[k] = o.num[k];   // 這支手機改過的數字不動
@@ -2303,11 +2318,11 @@ function msgDraw(){
 function msgRefresh(){ msgBadge(); if ($('msgDlg').open) msgDraw(); renderHerOnly(); }
 function openMsg(){
   msgNew = new Set(MSG.un); MSG.un = []; msgSave(); msgSel = ''; msgDraw(); msgBadge();
-  showDlg('msgDlg'); $('msgDlg').querySelector('.dlg').scrollTop = 0; renderHerOnly(); if (SYNC) SYNC.run();
+  showDlg('msgDlg'); tint(); $('msgDlg').querySelector('.dlg').scrollTop = 0; renderHerOnly(); if (SYNC) SYNC.run();
 }
 $('msgBtn').onclick = openMsg;
 // 留言板上方：信封的蓋子翻開，封蠟在尖端
-$('msgTop').innerHTML = `<svg viewBox="0 0 390 150" preserveAspectRatio="none" aria-hidden="true">${GRAD('og')}<path d="M-2 150 170 27Q195 10 220 27L392 150Z" fill="url(#og)" stroke="var(--envl)"/><path d="M24 143 174 36Q195 22 216 36L366 143" fill="none" stroke="var(--gold)" stroke-opacity=".38" stroke-width=".8"/><g fill="none" stroke="var(--gold)" stroke-opacity=".5" stroke-width=".7"><path d="M62 125 90 107 114 109 133 86"/><path d="M257 86 276 109 300 107 328 125"/></g><g fill="var(--gold)">${STAR4(90, 107, 5.5)}${STAR4(300, 107, 5.5)}${DOT(62, 125, 1.5)}${DOT(114, 109, 1.7)}${DOT(133, 86, 1.4)}${DOT(257, 86, 1.4)}${DOT(276, 109, 1.7)}${DOT(328, 125, 1.5)}</g></svg>${SEAL}<button type="button" class="ic" id="msgClose" aria-label="關閉留言板">${I.x}</button>`;
+$('msgTop').innerHTML = `<svg viewBox="0 0 390 150" preserveAspectRatio="none" aria-hidden="true">${GRAD('og')}<path d="M-2 150 170 27Q195 10 220 27L392 150Z" fill="url(#og)" stroke="var(--envl)"/><path d="M24 143 174 36Q195 22 216 36L366 143" fill="none" stroke="var(--gold)" stroke-opacity=".38" stroke-width=".8"/><g fill="none" stroke="var(--gold)" stroke-opacity=".5" stroke-width=".7"><path d="M62 125 90 107 114 109 133 86"/><path d="M257 86 276 109 300 107 328 125"/></g><g fill="var(--gold)">${STAR4(90, 107, 5.5)}${STAR4(300, 107, 5.5)}${DOT(62, 125, 1.5)}${DOT(114, 109, 1.7)}${DOT(133, 86, 1.4)}${DOT(257, 86, 1.4)}${DOT(276, 109, 1.7)}${DOT(328, 125, 1.5)}</g></svg>${SEAL}<button type="button" class="back" id="msgClose">${I.lf}返回</button>`;
 $('msgClose').onclick = () => hideSheet($('msgDlg'));
 $('msgDlg').addEventListener('close', () => { msgNew.clear(); });
 const msgFit = () => { const t = $('msgText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 168) + 'px'; };   // 輸入框跟著字數長高
@@ -2383,10 +2398,10 @@ if (!SYNC || !window.crypto || !crypto.subtle) $('syncBtn').style.display = 'non
 $('syncDlg').addEventListener('click', e => { const b = e.target.closest('[data-sy]'); if (b) syncDo(b); });
 $('syncDlg').addEventListener('close', () => { if (SYNC.state() && SYNC.state().gone){ SYNC.clearGone(); render(); } });
 const SYNC_HOST = {
-  store, clean(r){ if (!r || typeof r !== 'object') return null; const h = cleanHer(r.h), o = r.o === 'off' || r.o === 'sby' ? r.o : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
+  store, clean(r){ if (!r || typeof r !== 'object') return null; const h = cleanHer(r.h), o = r.o === 'off' || r.o === 'sby' ? r.o : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}, o === 'sby' && r.a ? {a:1} : {}) : null; },   // a：機場待命
   keys: () => [...new Set(['her','off','sby'].flatMap(f => Object.keys(settings[f])))],
-  read(k){ const h = settings.her[k], o = settings.off[k] ? 'off' : settings.sby[k] ? 'sby' : ''; return h || o ? Object.assign({}, h ? {h} : {}, o ? {o} : {}) : null; },
-  write(k, r){ for (const f of ['her','off','sby']) delete settings[f][k]; if (r && r.h) settings.her[k] = r.h; if (r && r.o) settings[r.o][k] = true; },
+  read(k){ const h = settings.her[k], o = offOf(k); return h || o ? Object.assign({}, h ? {h} : {}, o ? {o:offCls(o)} : {}, o === 'apt' ? {a:1} : {}) : null; },
+  write(k, r){ delete settings.her[k]; if (r && r.h) settings.her[k] = r.h; setOff(k, r && (r.a ? 'apt' : r.o)); },
   fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
   changed(){ store.set('settings', settings); if ($('moDlg').open){ moCalc(); moShow(); } const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
   status(){ syncStatus(); if ($('msgDlg').open) msgDraw(); msgBadge(); },
@@ -2468,7 +2483,7 @@ setTpe(store.get('tpe', null));   // 先用手機裡上次的資料畫好整頁�
 render();
 refresh();
 /* ---------- 打開 App ---------- */
-// 有開場畫面：主圖好了就播，約 2.5 秒（小兔子跳進來站到名字下面），點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
+// 有開場畫面：主圖好了就播，約 2.5 秒（名字下面有小兔子原地跳），點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
 let swap = null;   // 開場播到一半收到新版：先記著，播完才換，不中途跳掉
 { const s = $('spl'), b = document.body, show = () => b.classList.remove('boot');
   if (!s) Promise.race([document.fonts && document.fonts.ready, new Promise(ok => setTimeout(ok, 400))]).then(show, show);   // 沒有開場：字型好了再一起淡入，最多等 0.4 秒
