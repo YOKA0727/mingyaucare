@@ -67,6 +67,7 @@ for (const f of want) {
     lat: +a.lat.toFixed(3), lon: +a.lon.toFixed(3), t: Math.round(seen),
     alt: a.alt_baro === 'ground' ? 0 : Math.round(a.alt_baro ?? a.alt_geom ?? -1),   // 呎；0＝在地面，-1＝不明
     gs: Math.round(a.gs ?? 0),                                                         // 節
+    ...(a.tas > 100 ? { tas: Math.round(a.tas) } : {}), ...(typeof a.track === 'number' ? { trk: Math.round(a.track) } : {}),   // 空速（節）、航向（度）：App 用來算風
     reg: a.r || null, ac: a.t || null,
   };
 }
