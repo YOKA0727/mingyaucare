@@ -80,10 +80,10 @@
 - 平常每 30 秒只問雲端版本（`head`），有變才下載；開著留言板時每 8 秒問一次。
 - 留言板（`msgDlg`，程式在 `envHtml`／`msgDraw`／`openMsg`）：留言存在 `jx.msg`，和月曆放在同一份加密內容裡，所以不用改安全規則。每則有自己的編號和時間，刪除會留記號（`d`）；最多約 300 則，超過拿掉最舊的（`trim`）。每支手機第一次用時選自己是 YOKA 還是 Sophie。
 
-### 留言通知（`starlux/push.js`，已寫好、還沒上線：等轉送站）
+### 留言通知（`starlux/push.js`，2027-01-01 上線）
 
 - 對方留言時手機跳「Sophie 留了一句話給你」，App 關著也會跳。上面不寫留言內容，鎖定畫面不會被別人看到。每支手機自己在留言板按「打開」，要從主畫面的圖示打開 App、iOS 16.4 以上才有。
-- 網頁不能直接把通知交給 Apple，要經過轉送站 `scripts/push-relay.mjs`（Cloudflare Workers 免費方案，每天 10 萬次，超過只會停到隔天，不收費）。它只收從 App 網頁送來的，看不到內容，也不存東西。網址寫在 `push.js` 的 `RELAY`，**空的時候整個功能不會出現**。改了轉送站要重跑 `scripts/deploy-relay.sh`，鑰匙存在雲端環境的 Network secrets（`api.cloudflare.com`），不寫進程式碼、不在聊天裡索取。
+- 網頁不能直接把通知交給 Apple，要經過轉送站 `scripts/push-relay.mjs`（Cloudflare Workers 免費方案，每天 10 萬次，超過只會停到隔天，不收費）。它只收從 App 網頁送來的，看不到內容，也不存東西。放在 YOKA 自己的 Cloudflare 帳號，名稱 `crew-me-push`，公開網址不帶個人資料。網址寫在 `push.js` 的 `RELAY`，**空的時候整個功能不會出現**。改了轉送站要重跑 `scripts/deploy-relay.sh`，鑰匙存在雲端環境的 Network secrets（`api.cloudflare.com`），不寫進程式碼、不在聊天裡索取。
 - 每支手機一個收件地址，記在 `jx.push`，跟著連動的加密內容（`subs`）給另一支手機，`mergeSubs()` 依時間合併。地址失效（404、410）時，寄的手機會標成關閉，收的手機下次打開或同步時自己補新的（`bellCheck()`）。換配對碼、停止連動時一起換掉或清掉。
 - 留言真的上傳好了才寄（`bellTry()`），一批只寄一則；沒網路就等下次同步，半小時內最多試三次。
 - iOS 18.4 起由系統直接顯示，舊的由 `sw.js` 顯示，內容格式在 `push.js` 的 `send()`，改的時候兩邊都要能用。點通知會打開 `index.html#msg`，直接到留言板、不播開場。

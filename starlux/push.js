@@ -4,7 +4,7 @@
 // 每支手機的收件地址（rec）只放在兩支手機連動的加密內容裡，只有這兩支手機知道。
 // 畫面和什麼時候寄，在 index.html「留言通知」那一段。
 window.CrewPush = (() => {
-const RELAY = '';   // 轉送站網址，空的時候整個功能不會出現
+const RELAY = 'https://crew-me-push.crew-me-relay.workers.dev/';   // 轉送站網址，空的時候整個功能不會出現
 const APP = 'https://yoka0727.github.io/mingyaucare/starlux/';
 const te = new TextEncoder(), P256 = {namedCurve:'P-256'};
 const b64 = u => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
