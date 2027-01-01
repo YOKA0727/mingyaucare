@@ -1,4 +1,4 @@
-// 兩支手機連動。只同步 Sophie 的飛班、休假、待命和留言板，內容先在手機上加密才上傳：
+// 兩支手機連動。只同步 Sophie 的飛班、休假、待命、留言板和留言通知的收件地址，內容先在手機上加密才上傳：
 // 雲端（Google Firestore）只看得到密文、密文大小和更新時間，鑰匙只在配對碼裡，不會上傳。
 // 每一天各記一個最後修改時間，兩邊都改過同一天時，後改的算數；改不同天則兩邊都留下。
 // 畫面和設定的讀寫由 index.html 提供（host），這裡只管同步。
@@ -8,7 +8,8 @@ const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
 const MSG_MAX = 300, MSG_BYTES = 90e3;   // 留言最多留這麼多，超過就捨去最舊的（兩支手機算法一樣，結果才會一致）
-const FORM = 2;             // 內容多了新欄位就加 1：升級後第一次會完整下載一次，補回舊版看不懂而漏掉的（2：機場待命）
+const FORM = 3;             // 內容多了新欄位就加 1：升級後第一次會完整下載一次，補回舊版看不懂而漏掉的（2：機場待命、3：通知的收件地址）
+const SUB_MAX = 12;         // 收件地址最多留幾支手機的（含已經關掉的），舊的先拿掉
 const TOMB = 180*86400e3;   // 刪除紀錄留半年，讓久沒開的手機也知道那天被清掉
 
 let host = null, S = null, box = null, busy = null, again = false, later = 0, note = '';
@@ -73,12 +74,12 @@ async function pull(pid, b){
   let o; try { o = await unseal(b, j.fields.c.stringValue); } catch(e){ throw fail('key', '雲端資料解不開，配對碼可能不對'); }
   const days = {};
   for (const [k, v] of Object.entries(o && o.days || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v[0] >= 0) days[k] = {t:+v[0], rec:host.clean(v[1])};
-  return {ut:j.updateTime, days, msgs:(Array.isArray(o && o.msgs) ? o.msgs : []).map(cleanMsg).filter(Boolean)};
+  return {ut:j.updateTime, days, msgs:(Array.isArray(o && o.msgs) ? o.msgs : []).map(cleanMsg).filter(Boolean), subs:(Array.isArray(o && o.subs) ? o.subs : []).map(host.cleanSub).filter(Boolean)};
 }
 async function push(st, b){
   const days = {}; for (const [k, d] of Object.entries(st.days)) days[k] = [d.t, d.s ? host.read(k) : null];
   const msgs = host.msgs().map(cleanMsg).filter(Boolean);
-  const c = await seal(b, {v:1, days, msgs});
+  const subs = host.subs(), c = await seal(b, Object.assign({v:1, days, msgs}, subs.length ? {subs} : {}));
   const j = await commit(st.pid, {update:{name:nameOf(st.pid, b.id), fields:{c:{stringValue:c}}}, currentDocument: st.ut ? {updateTime:st.ut} : {exists:false}});
   if (!j) throw fail('conflict', '兩支手機同時在更新，稍後會再試');
   host.sent(new Set(msgs.map(m => m.i))); st.mn = msgs.length;
@@ -104,6 +105,15 @@ function mergeMsgs(remote){
   for (const m of list){ const r = there.get(m.i); if (!r || (m.d && !r.d)) S.dirty = true; else if (m.p){ delete m.p; diff = true; } }
   if (diff || list.length !== mine.length) host.setMsgs(list, list.filter(m => add.has(m.i)));
   S.mn = list.length;
+}
+
+// 留言通知的收件地址（push.js）：每支手機一筆，時間新的算數。還沒更新的手機上傳時會漏掉這一欄，發現少了就補回去
+function mergeSubs(remote){
+  const all = new Map(host.subs().map(r => [r.i, r])), there = new Map(remote.map(r => [r.i, r.t])); let diff = false;
+  for (const r of remote){ const o = all.get(r.i); if (!o || r.t > o.t){ all.set(r.i, r); diff = true; } }
+  const list = [...all.values()].sort((a, b) => b.t - a.t || (a.i < b.i ? -1 : 1)).slice(0, SUB_MAX);
+  if (list.some(r => there.get(r.i) !== r.t)) S.dirty = true;
+  if (diff) host.setSubs(list);
 }
 
 /* ---------- 記錄哪一天改過 ---------- */
@@ -144,7 +154,7 @@ async function once(){
       if (!i && S.ut && !S.re){ const u = await head(S.pid, b); if (S !== me) return; if (u && u === S.ut) break; }
       const r = await pull(S.pid, b); if (S !== me) return;
       if (!r && S.ut){ S = {gone:Date.now()}; save(); return; }   // 另一支手機停止連動並刪了雲端資料：這支的標記都留著
-      if (r && (r.ut !== S.ut || S.re)){ const n = merge(r.days); mergeMsgs(r.msgs); S.ut = r.ut; delete S.re; save(); if (n){ note = `另一支手機更新了 ${n} 天`; host.changed(n); } }
+      if (r && (r.ut !== S.ut || S.re)){ const n = merge(r.days); mergeMsgs(r.msgs); mergeSubs(r.subs); S.ut = r.ut; delete S.re; save(); if (n){ note = `另一支手機更新了 ${n} 天`; host.changed(n); } }
       if (r && !S.dirty) break;
     }
     S.dirty = false;
@@ -167,7 +177,7 @@ const newSec = () => b64(crypto.getRandomValues(new Uint8Array(16)));
 
 return {
   init(h){
-    host = Object.assign({msgs:() => [], setMsgs(){}, sent(){}}, h);   // 網頁是舊版、還沒有留言板時也能同步班表
+    host = Object.assign({msgs:() => [], setMsgs(){}, sent(){}, subs:() => [], setSubs(){}, cleanSub:() => null}, h);   // 網頁是舊版、還沒有留言板或通知時也能同步班表
     S = h.store.get('sync', null);
     setInterval(() => { if (document.visibilityState === 'visible') run(); }, 30e3);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || (S && S.dirty)) run(); });
@@ -182,11 +192,12 @@ return {
     }
   },
   touched(){ if (!S || !S.sec || !stamp()) return; save(); note = ''; clearTimeout(later); later = setTimeout(run, 250); host.status(); },
-  // 留言、刪除自己的留言：先放進手機，再上傳；沒網路就等連上再送
+  poke(){ if (!S || !S.sec) return; S.dirty = true; save(); run(); },   // 收件地址改了，傳給另一支手機
+  // 留言（回傳這則的編號）、刪除自己的留言：先放進手機，再上傳；沒網路就等連上再送
   say(x, w){
-    if (!S || !S.sec) return false;
-    host.setMsgs(trim([...host.msgs(), {i:b64(crypto.getRandomValues(new Uint8Array(9))), w, x, t:Date.now(), p:1}]), []);
-    S.dirty = true; save(); run(); return true;
+    if (!S || !S.sec) return '';
+    const i = b64(crypto.getRandomValues(new Uint8Array(9))); host.setMsgs(trim([...host.msgs(), {i, w, x, t:Date.now(), p:1}]), []);
+    S.dirty = true; save(); run(); return i;
   },
   unsay(i){
     if (!S || !S.sec) return false;
@@ -196,7 +207,7 @@ return {
   // 建立連動：成功才會記住
   async start(pid){
     if (!PID.test(pid)) throw fail('pid', '專案 ID 只有小寫英文、數字和「-」，請再確認');
-    const st = {pid, sec:newSec(), days:{}, ut:'', dirty:true}, b = await keys(st.sec), old = S;
+    const st = {pid, sec:newSec(), days:{}, ut:'', dirty:true, f:FORM}, b = await keys(st.sec), old = S;
     S = st; stamp(Date.now());
     try { await pull(pid, b); st.ut = await push(st, b); } catch(e){ S = old; throw e; }
     st.dirty = false; st.at = Date.now(); save();
@@ -211,10 +222,10 @@ return {
   },
   // 連上。keep：同一天不一樣時，用這支手機的（true）還是對方的（false）
   async join(p, keep){
-    S = {pid:p.c.pid, sec:p.c.sec, days:{}, ut:'', dirty:false};
+    S = {pid:p.c.pid, sec:p.c.sec, days:{}, ut:'', dirty:false, f:FORM};
     const now = Date.now();
     for (const k of host.keys()){ const s = print(host.read(k)), r = p.r.days[k]; if (!s) continue; S.days[k] = {s, t: r && r.rec ? (print(r.rec) === s ? r.t : keep ? Math.max(now, r.t + 1) : 0) : Math.max(now, r ? r.t + 1 : 0)}; }
-    const n = merge(p.r.days); mergeMsgs(p.r.msgs); S.ut = p.r.ut; save(); if (n) host.changed(n);
+    const n = merge(p.r.days); mergeMsgs(p.r.msgs); mergeSubs(p.r.subs); S.ut = p.r.ut; save(); if (n) host.changed(n);
     note = ''; await run();
   },
   // 停止。wipe：連雲端的密文也刪掉（另一支手機也會停）

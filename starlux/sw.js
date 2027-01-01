@@ -3,7 +3,7 @@
 // 圖片、字型：先用存好的，背景更新。
 // 航班資料、天氣、兩支手機連動都不經過這裡。
 const CACHE = 'laoda-v1', PAGE = 'index.html';
-const SHELL = [PAGE, 'art.js?v=7', 'manifest.json?v=7', 'fx.js?v=3', 'sync.js?v=3', 'michroma.woff2', 'stars.webp', 'kraft.webp', 'wx.webp', 'wax.svg', 'seal.jpg', 'board.webp', 'bunny.webp', 'couple-big.webp', 'sophie-big.webp', 'planeL.webp', 'planeR.webp',
+const SHELL = [PAGE, 'art.js?v=7', 'manifest.json?v=7', 'fx.js?v=3', 'sync.js?v=4', 'push.js?v=1', 'michroma.woff2', 'stars.webp', 'kraft.webp', 'wx.webp', 'wax.svg', 'seal.jpg', 'board.webp', 'bunny.webp', 'couple-big.webp', 'sophie-big.webp', 'planeL.webp', 'planeR.webp',
   'ava-y.jpg', 'ava-s.jpg', 'starlux-mark.png', 'starlux-logo.png', 'art/orb-taiwan.webp', 'sophie-chibi-body.png?v=2', 'sophie-chibi-hand.png?v=2', 'sophie-chibi-spark.png?v=2'];
 
 self.addEventListener('install', e => {
@@ -51,6 +51,16 @@ async function stored(e, req){
   e.waitUntil(net.catch(() => {}));
   return old;
 }
+// 留言通知（內容的格式在 push.js 的 send）：iOS 18.4 起系統會自己顯示，舊的 iPhone 和其他手機由這裡顯示。點了打開留言板
+const wins = async () => (await self.clients.matchAll({type:'window', includeUncontrolled:true})).filter(w => w.url.startsWith(self.registration.scope));
+self.addEventListener('push', e => {
+  let n = {}; try { n = e.data.json().notification || {}; } catch(x){}
+  e.waitUntil(Promise.all([self.registration.showNotification(n.title || 'Crew & Me', {body:n.body || '有新的留言', lang:'zh-Hant', icon:'crew-me-180.png'}), wins().then(l => l.forEach(w => w.postMessage('sync')))]));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(wins().then(async l => { if (l[0]) try { const w = await l[0].focus(); return w.postMessage('open-msg'); } catch(x){} return self.clients.openWindow('index.html#msg'); }));
+});
 self.addEventListener('fetch', e => {
   const req = e.request, u = new URL(req.url), base = new URL('./', self.location).pathname;
   if (req.method !== 'GET') return;
