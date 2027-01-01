@@ -1,6 +1,6 @@
 # 星空版（2027-01-01 上線）
 
-YOKA 要「星宇的精品星際風」，淺色、深色都試，質感好就做成可切換。真正的 App 是 `starlux/index.html`；這裡留著試畫的原始檔和當時的決定：
+YOKA 要「星宇的精品星際風」，淺色、深色都試，質感好就做成可切換。真正的 App 是 `starlux/index.html`；這裡留著試畫的原始檔和當時的決定（試畫的網頁和圖只放在開發分支，不上線，因為裡面是舉例的假班表和留言）：
 `index.html?t=dark|light&v=home|cal|list&s=pre|away|back|sby|off`，`&sp=1` 看開場，`&m=1` 看留言板。
 其他圖片（城市、`sophie-chibi.png`、商標、`ava-*.jpg`、`wx.webp`、`kraft.webp`）用 `starlux/` 裡現成的，要放到同一個資料夾才看得到。
 航班時間是 App 算的真實結果；她的班表和留言內容是舉例。
