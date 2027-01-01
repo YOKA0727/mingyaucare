@@ -3,7 +3,7 @@
 // 圖片、字型：先用存好的，背景更新。
 // 航班資料、天氣、兩支手機連動都不經過這裡。
 const CACHE = 'laoda-v1', PAGE = 'index.html';
-const SHELL = [PAGE, 'art.js?v=7', 'manifest.json?v=7', 'fx.js?v=3', 'sync.js?v=2', 'michroma.woff2', 'stars.webp', 'kraft.webp', 'wx.webp', 'wax.svg', 'seal.jpg', 'board.webp', 'bunny.webp', 'couple-big.webp', 'sophie-big.webp', 'planeL.webp', 'planeR.webp',
+const SHELL = [PAGE, 'art.js?v=7', 'manifest.json?v=7', 'fx.js?v=3', 'sync.js?v=3', 'michroma.woff2', 'stars.webp', 'kraft.webp', 'wx.webp', 'wax.svg', 'seal.jpg', 'board.webp', 'bunny.webp', 'couple-big.webp', 'sophie-big.webp', 'planeL.webp', 'planeR.webp',
   'ava-y.jpg', 'ava-s.jpg', 'starlux-mark.png', 'starlux-logo.png', 'art/orb-taiwan.webp', 'sophie-chibi-body.png?v=2', 'sophie-chibi-hand.png?v=2', 'sophie-chibi-spark.png?v=2'];
 
 self.addEventListener('install', e => {

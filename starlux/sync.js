@@ -8,10 +8,11 @@ const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
 const MSG_MAX = 300, MSG_BYTES = 90e3;   // 留言最多留這麼多，超過就捨去最舊的（兩支手機算法一樣，結果才會一致）
+const FORM = 2;             // 內容多了新欄位就加 1：升級後第一次會完整下載一次，補回舊版看不懂而漏掉的（2：機場待命）
 const TOMB = 180*86400e3;   // 刪除紀錄留半年，讓久沒開的手機也知道那天被清掉
 
 let host = null, S = null, box = null, busy = null, again = false, later = 0, note = '';
-// S：{pid, sec, days:{日期:{s:內容指紋, t:最後修改時間}}, ut:雲端版本, at:上次同步, dirty:有改動還沒上傳, err, trash:[要刪的舊文件], mn:上次同步時有幾則留言}
+// S：{pid, sec, days:{日期:{s:內容指紋, t:最後修改時間}}, ut:雲端版本, at:上次同步, dirty:有改動還沒上傳, err, trash:[要刪的舊文件], mn:上次同步時有幾則留言, f:哪一版的格式, re:要完整下載一次}
 const save = () => host.store.set('sync', S);
 
 /* ---------- 加密 ---------- */
@@ -107,8 +108,9 @@ function mergeMsgs(remote){
 
 /* ---------- 記錄哪一天改過 ---------- */
 // 內容指紋。bk（回台日）是手機自己算出來記著的，不算改動，免得兩支手機來回互傳。
-// 新增欄位要像 m（時間是自己改的）這樣有值才加，不然舊紀錄會全部被當成剛改過
-function print(r){ if (!r) return ''; const h = r.h, t = h && h.ret; return JSON.stringify([r.o || '', h ? [h.f, h.dest, h.mode, h.t || '', +h.dur || 0, h.x ? 1 : 0, t ? [t.f, t.d, t.t] : 0, ...(h.m ? [1] : [])] : 0]); }
+// 新增欄位要像 m（時間是自己改的）、a（機場待命）這樣有值才加，不然舊紀錄會全部被當成剛改過。
+// a 加在 o 的後面是「+」，比 "sby" 大：還沒更新的手機把它傳成普通待命時，同一個修改時間比大小，會留下機場待命
+function print(r){ if (!r) return ''; const h = r.h, t = h && h.ret; return JSON.stringify([(r.o || '') + (r.a ? '+' : ''), h ? [h.f, h.dest, h.mode, h.t || '', +h.dur || 0, h.x ? 1 : 0, t ? [t.f, t.d, t.t] : 0, ...(h.m ? [1] : [])] : 0]); }
 function stamp(t){
   let n = 0; const now = Date.now();
   for (const k of new Set([...host.keys(), ...Object.keys(S.days)])){
@@ -138,11 +140,11 @@ function merge(remote){
 async function once(){
   const b = await keys(S.sec), me = S;
   for (let i = 0; i < 5; i++){
-    if (!S.dirty || !S.ut || i){
-      if (!i && S.ut){ const u = await head(S.pid, b); if (S !== me) return; if (u && u === S.ut) break; }
+    if (!S.dirty || !S.ut || S.re || i){
+      if (!i && S.ut && !S.re){ const u = await head(S.pid, b); if (S !== me) return; if (u && u === S.ut) break; }
       const r = await pull(S.pid, b); if (S !== me) return;
       if (!r && S.ut){ S = {gone:Date.now()}; save(); return; }   // 另一支手機停止連動並刪了雲端資料：這支的標記都留著
-      if (r && r.ut !== S.ut){ const n = merge(r.days); mergeMsgs(r.msgs); S.ut = r.ut; save(); if (n){ note = `另一支手機更新了 ${n} 天`; host.changed(n); } }
+      if (r && (r.ut !== S.ut || S.re)){ const n = merge(r.days); mergeMsgs(r.msgs); S.ut = r.ut; delete S.re; save(); if (n){ note = `另一支手機更新了 ${n} 天`; host.changed(n); } }
       if (r && !S.dirty) break;
     }
     S.dirty = false;
@@ -174,6 +176,7 @@ return {
       // 保險：標記整個不見（資料壞掉或被瀏覽器清掉）不當成「全部刪除」，改從雲端拿回來
       if (!host.keys().length && Object.values(S.days).some(d => d.s)) Object.assign(S, {days:{}, ut:'', dirty:false});
       else stamp();
+      if (S.f !== FORM){ S.f = FORM; S.re = 1; }
       if (host.msgs().length < (S.mn || 0)) Object.assign(S, {ut:'', dirty:false});   // 留言不見了也一樣，先拿回來再說
       save(); run();
     }
