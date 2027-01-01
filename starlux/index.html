@@ -104,7 +104,7 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* ---- 今天 ---- */
-.sky{position:relative}
+.sky{position:relative;overflow-x:clip}@supports not (overflow-x:clip){body{overflow-x:hidden}}
 .skyb{position:absolute;left:0;right:0;top:-54px;bottom:-34px;background:var(--sky);overflow:hidden}
 .limb{position:absolute;left:50%;top:calc(100% - 48px);width:1900px;height:1900px;margin-left:-950px;border-radius:50%;background:var(--bg);box-shadow:var(--limb)}
 .hd{position:relative;z-index:2;padding:9px 22px 0}
@@ -331,15 +331,35 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 .whopick{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.whopick button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px 16px;border-radius:14px;background:var(--pap);color:var(--pap-t);box-shadow:var(--pap-sh);font:400 16px var(--num)}.whopick .av{width:84px;height:84px;box-shadow:0 0 0 1px var(--pap-l)}
 
 /* ---- 開場：看板主圖滿版，只寫兩個人的名字 ---- */
-.spl{position:fixed;z-index:30;inset:0;background:var(--sky),var(--bg);overflow:hidden;--h:max(390px,calc(100vh - 238px));--h:max(390px,calc(100dvh - 238px))}
+.spl{position:fixed;z-index:30;inset:0;background:var(--sky),var(--bg);overflow:hidden;--h:max(390px,calc(100vh - 258px));--h:max(390px,calc(100dvh - 258px))}
 .spl .stars{-webkit-mask-image:linear-gradient(#000 70%,transparent),url(stars.webp);mask-image:linear-gradient(#000 70%,transparent),url(stars.webp)}
 .spl .limb{top:var(--h);width:3600px;height:3600px;margin-left:-1800px}
 .spl .bd{position:absolute;left:50%;top:calc(var(--h) - 464px);width:463px;margin-left:-232.5px}
-.spl .bt{position:absolute;left:0;right:0;top:calc(var(--h) + 68px);text-align:center;font:400 27px/1.5 var(--num);letter-spacing:.04em;white-space:nowrap}.spl .bt b{font-weight:400;padding:4px 2px}
+.spl .bt{position:absolute;left:0;right:0;top:calc(var(--h) + 50px);text-align:center;font:400 27px/1.5 var(--num);letter-spacing:.04em;white-space:nowrap}.spl .bt b{font-weight:400;padding:4px 2px}
 @keyframes splUp{from{opacity:0;transform:translateY(24px)}}@keyframes splRise{to{transform:translateY(var(--up,-174px))}}@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}@keyframes fadeOut{to{opacity:0}}
-.spl:not(.play) :is(.bd,.bt){opacity:0}
+.spl:not(.play) :is(.bd,.bt,.bun){opacity:0}
 .spl.play .bd{animation:splUp .85s both cubic-bezier(.2,.7,.2,1)}.spl.play .bt{animation:splUp .8s .38s both cubic-bezier(.2,.7,.2,1)}.spl.play .bt b{background-size:220% 100%;animation:shine 1.5s .7s both ease-in-out}
-.spl.go :is(.bd,.bt){animation:fadeOut .3s both}.spl.go .limb{animation:splRise .6s both cubic-bezier(.5,0,.2,1)}.spl.go{animation:fadeOut .28s .42s both;pointer-events:none}
+.spl.go :is(.bd,.bt,.bun){animation:fadeOut .3s both}.spl.go .limb{animation:splRise .6s both cubic-bezier(.5,0,.2,1)}.spl.go{animation:fadeOut .28s .42s both;pointer-events:none}
+/* 名字下面的小兔子（scripts/make-bunny.py 畫的，各部位分開，位置是它印出來的）：從左邊跳三下到中間，再原地跳。一下 .45 秒，落地壓扁、耳朵和手慢半拍甩起來 */
+.bun{position:absolute;left:50%;top:calc(var(--h) + 134px);width:62px;height:66px;margin-left:-31px;--go:min(50vw + 46px,290px)}.bun div,.bun b{position:absolute;inset:0}.bun b+b{transform:scaleX(-1)}
+.bun i{position:absolute;background:url(bunny.webp) 0 0/98px 62px no-repeat}
+.b-foot{left:15px;top:55px;width:18px;height:14px;background-position:-18px -41px!important;transform-origin:10.7px 4.5px}
+.b-body{left:15px;top:31px;width:36px;height:33px;background-position:-27px 0!important}
+.b-arm{left:10px;top:35px;width:17px;height:21px;background-position:0 -41px!important;transform-origin:12.6px 5.6px}
+.b-head{left:14px;top:10px;width:34px;height:31px;background-position:-64px 0!important}
+.b-ear{left:5px;top:5px;width:26px;height:40px;transform-origin:22.3px 9.9px}
+.bun u{position:absolute;left:14px;top:62px;width:34px;height:7px;border-radius:50%;background:#000;opacity:.34;filter:blur(2px)}[data-theme=light] .bun u{background:#794425;opacity:.24}
+.b-sq{transform-origin:50% 65px}
+.play .bun{animation:bunX 1.35s .3s both linear}.play :where(.b-up,.b-sq,.b-hd,.b-ear,.b-arm,.b-foot,.bun u){animation:.45s .3s infinite both}
+.play .b-up{animation-name:bunY}.play .b-sq{animation-name:bunS}.play .b-hd{animation-name:bunH}.play .b-ear{animation-name:bunE}.play .b-arm{animation-name:bunA}.play .b-foot{animation-name:bunF}.play .bun u{animation-name:bunU}.play .bun b+b .b-ear{animation-delay:.325s}
+@keyframes bunX{0%{transform:translateX(calc(var(--go)*-1));opacity:0}6%{transform:translateX(calc(var(--go)*-1));opacity:1}33.3%,39.3%{transform:translateX(calc(var(--go)*-.667))}66.6%,72.6%{transform:translateX(calc(var(--go)*-.333))}100%{transform:none}}
+@keyframes bunY{0%,18%{transform:none;animation-timing-function:cubic-bezier(.16,.72,.5,1)}58%{transform:translateY(-18px);animation-timing-function:cubic-bezier(.5,0,.84,.3)}100%{transform:none}}
+@keyframes bunS{0%{transform:scale(1.05,.94)}9%{transform:scale(1.13,.85)}20%{transform:scale(.94,1.08)}44%{transform:scale(.98,1.03)}60%{transform:scale(1.02,.98)}88%{transform:scale(.97,1.05)}100%{transform:scale(1.05,.94)}}
+@keyframes bunH{0%{transform:none}10%{transform:translateY(2.5px)}24%{transform:translateY(-.7px)}60%{transform:translateY(-1px)}100%{transform:none}}
+@keyframes bunE{0%{transform:rotate(56deg)}10%{transform:rotate(20deg)}20%{transform:rotate(-7deg)}36%{transform:rotate(3deg)}60%{transform:rotate(30deg)}84%{transform:rotate(62deg)}100%{transform:rotate(56deg)}}
+@keyframes bunA{0%{transform:rotate(46deg)}14%{transform:rotate(0)}32%{transform:rotate(10deg)}58%{transform:rotate(56deg)}84%{transform:rotate(66deg)}100%{transform:rotate(46deg)}}
+@keyframes bunF{0%,18%{transform:none}40%{transform:translateY(1.8px) rotate(-16deg)}80%{transform:translateY(.7px) rotate(7deg)}100%{transform:none}}
+@keyframes bunU{0%,18%{transform:none}58%{transform:scale(.58)}100%{transform:none}}
 
 /* ---- 觸感 ---- */
 button,a.pill,.btn,.retbtn,summary{transition:transform .14s ease,background-color .18s ease,color .18s ease}
@@ -358,7 +378,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 </style>
 </head>
 <body class="boot" data-v="home">
-<div class="spl" id="spl" aria-hidden="true"><div class="stars"></div><img class="bd" src="board.webp" width="1080" height="1170" alt=""><div class="limb"></div><div class="bt"><b class="foil">Yoka &amp; Sophie</b></div></div>
+<div class="spl" id="spl" aria-hidden="true"><div class="stars"></div><img class="bd" src="board.webp" width="1080" height="1170" alt=""><div class="limb"></div><div class="bt"><b class="foil">Yoka &amp; Sophie</b></div><div class="bun"><u></u><div class="b-up"><div class="b-sq"><b><i class="b-foot"></i></b><b><i class="b-foot"></i></b><i class="b-body"></i><b><i class="b-arm"></i></b><b><i class="b-arm"></i></b><div class="b-hd"><i class="b-head"></i><b><i class="b-ear"></i></b><b><i class="b-ear"></i></b></div></div></div></div></div>
 <script>
 /* 開場只在重新打開 App 時播。關掉動畫、或剛換成新版自動重來時不播（但從來沒看過的，會播一次） */
 (function(s){
@@ -1126,8 +1146,8 @@ function jetAt(leg, th){   // 飛機在線上的位置和傾斜。leg：0 去程
 function jetGo(box){   // 飛機剛出現：沿著線飛到現在的位置（和金線一起走）
   const j = box.querySelector('.jet'); if (!j || j.went || $('spl')) return; j.went = true;
   if (document.documentElement.classList.contains('still')) return;
-  const leg = +j.dataset.leg, to = oAng(+j.dataset.p), N = 24;
-  j.animate([...Array(N + 1)].map((_, i) => ({transform:jetAt(leg, to*i/N), offset:oLen(to*i/N)/oLen(to)})), {duration:1100, easing:'ease-out'});
+  const leg = +j.dataset.leg, to = oAng(+j.dataset.p), N = 24, len = oLen(to); if (!(len > 0)) return;   // 剛起飛（進度 0）沒有路可以走
+  j.animate([...Array(N + 1)].map((_, i) => ({transform:jetAt(leg, to*i/N), offset:i === N ? 1 : Math.min(1, oLen(to*i/N)/len)})), {duration:1100, easing:'ease-out'});
 }
 // 那邊現在幾點、天氣
 function hereNow(code, now, wx){
@@ -2448,7 +2468,7 @@ setTpe(store.get('tpe', null));   // 先用手機裡上次的資料畫好整頁�
 render();
 refresh();
 /* ---------- 打開 App ---------- */
-// 有開場畫面：主圖好了就播，約 2 秒，點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
+// 有開場畫面：主圖好了就播，約 2.5 秒（小兔子跳進來站到名字下面），點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
 { const s = $('spl'), b = document.body, show = () => b.classList.remove('boot');
   if (!s) Promise.race([document.fonts && document.fonts.ready, new Promise(ok => setTimeout(ok, 400))]).then(show, show);   // 沒有開場：字型好了再一起淡入，最多等 0.4 秒
   else {
@@ -2460,8 +2480,8 @@ refresh();
       setTimeout(() => { s.remove(); jetGo($('herBox')); cheerCheck(); }, s.classList.contains('play') ? 720 : 300);
     };
     s.addEventListener('click', end);
-    const pic = s.querySelector('.bd'); let ok = false;
-    Promise.all([pic.decode(), document.fonts && document.fonts.ready]).then(() => { if (s.classList.contains('go')) return; ok = true; s.classList.add('play'); t = setTimeout(end, 2000); }, end);
+    const pic = s.querySelector('.bd'), bun = new Image(); bun.src = 'bunny.webp'; let ok = false;
+    Promise.all([pic.decode(), bun.decode(), document.fonts && document.fonts.ready]).then(() => { if (s.classList.contains('go')) return; ok = true; s.classList.add('play'); t = setTimeout(end, 2500); }, end);
     setTimeout(() => { if (!ok) end(); }, 1200);
   } }
 // 沒網路也能打開。網站有新版時 sw.js 會通知：剛打開或剛回來、還沒碰畫面就直接換新；正在用就放一顆按鈕，點了才換
