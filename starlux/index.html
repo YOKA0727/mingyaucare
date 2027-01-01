@@ -971,7 +971,7 @@ const I = { rt:ic('<path d="m9.5 6 6 6-6 6"/>'), lf:ic('<path d="m14.5 6-6 6 6 6
   pen:ic('<path d="M5 19l1-4.2L16.3 4.5a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L9.2 18 5 19ZM14.5 6.3l3.2 3.2"/>'), more:ic('<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>'),
   star:ic('<path d="m12 3.8 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7Z"/>'), fly:ic('<path d="M10.7 13.3 3.5 11l1.3-1.3 7.3.4 4.4-4.4c1-1 2.7-1.3 3.3-.7s.3 2.3-.7 3.3l-4.4 4.4.4 7.3-1.3 1.3Z"/>'),
   bell:ic('<path d="M6.5 16.5v-5.2a5.5 5.5 0 0 1 11 0v5.2l1.5 1.8H5zM10.2 21h3.6M12 5.8V4"/>'), web:ic('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/>'), un:ic('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/>'), pos:ic('<path d="M12 21c-4.5-5.3-6.5-8.3-6.5-11.3a6.5 6.5 0 0 1 13 0c0 3-2 6-6.5 11.3Z"/><circle cx="12" cy="9.7" r="2.3"/>'),
-  info:ic('<circle cx="12" cy="12" r="8"/><path d="M12 11.2v5M12 7.8v.2"/>') };
+  wind:ic('<path d="M3.5 9.5h10.7a2.6 2.6 0 1 0-2.5-3.4M3.5 13.5h14.2a2.7 2.7 0 1 1-2.6 3.5M3.5 17.3h7"/>'), info:ic('<circle cx="12" cy="12" r="8"/><path d="M12 11.2v5M12 7.8v.2"/>') };
 const orb = (c, cls = '') => `<span class="orb${cls}" style="background-image:url(${ART.orb(c, REGION(c))})"></span>`;   // 城市星球：橫幅正中央的小圖
 const CHIBI = '<span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span>';
 const SHORT = {NRT:'成田', HND:'羽田', SGN:'胡志明'};
@@ -1085,10 +1085,59 @@ async function loadPos(){
 }
 const HOME_COORD = [25.077, 121.232];
 function kmBetween(a, b){ const R = Math.PI/180, h = Math.sin((b[0]-a[0])*R/2)**2 + Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2; return 12742*Math.asin(Math.sqrt(h)); }
+/* ---------- 算風：還要飛多久 ---------- */
+// 回台灣常頂著 150 節以上的西風，只看原訂時間或現在的速度會差很多。手機向 Open-Meteo 問前面航路的高空風（免費、不用 Key），一段一段算
+const WIND_TTL = 45*60e3, WIND_LV = [[300, 30065], [250, 33999], [200, 38660]];   // 氣壓層（hPa）和對應的飛行高度（呎）
+const winds = store.get('wind', {}), windBusy = new Set(), RAD = Math.PI/180;
+function gcAt(a, b, f){   // 大圓航線上，從 a 走到 b 的第 f 比例處
+  const d = kmBetween(a, b)/6371; if (d < 1e-6) return b;
+  const A = Math.sin((1 - f)*d)/Math.sin(d), B = Math.sin(f*d)/Math.sin(d), v = ([la, lo]) => [Math.cos(la*RAD)*Math.cos(lo*RAD), Math.cos(la*RAD)*Math.sin(lo*RAD), Math.sin(la*RAD)];
+  const p = v(a), q = v(b), [x, y, z] = [0, 1, 2].map(i => A*p[i] + B*q[i]);
+  return [Math.atan2(z, Math.hypot(x, y))/RAD, Math.atan2(y, x)/RAD];
+}
+const bearing = (a, b) => Math.atan2(Math.sin((b[1] - a[1])*RAD)*Math.cos(b[0]*RAD), Math.cos(a[0]*RAD)*Math.sin(b[0]*RAD) - Math.sin(a[0]*RAD)*Math.cos(b[0]*RAD)*Math.cos((b[1] - a[1])*RAD));
+// 前面航路的風：[離目的地幾公里, 300、250、200 hPa 各一組 [往東, 往北] 節]，由遠到近。沒有就先回 null，抓到再重畫
+function windAhead(key, f, B, left){
+  const hit = winds[key], now = Date.now();
+  if (hit && now - hit.at < (hit.p ? WIND_TTL : 5*60e3)) return hit.p || null;
+  if (!windBusy.has(key) && navigator.onLine !== false){
+    windBusy.add(key);
+    const P = [f.lat, f.lon], n = Math.min(12, Math.max(3, Math.round(left/250))), pts = [...Array(n + 1)].map((_, i) => gcAt(P, B, i/n)), hrs = Math.ceil(left/750) + 2;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p => p[0].toFixed(2))}&longitude=${pts.map(p => p[1].toFixed(2))}&hourly=${WIND_LV.flatMap(([h]) => [`wind_speed_${h}hPa`, `wind_direction_${h}hPa`])}&wind_speed_unit=kn&timeformat=unixtime&forecast_hours=${hrs}`)
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(j => {
+        const p = j.map((o, i) => { const t = f.t + i/n*left/850*3600e3, h = o.hourly; const k = h.time.reduce((m, x, q) => Math.abs(x*1e3 - t) < Math.abs(h.time[m]*1e3 - t) ? q : m, 0);
+          return [Math.round(left*(1 - i/n)), ...WIND_LV.map(([l]) => { const s = h[`wind_speed_${l}hPa`][k], d = h[`wind_direction_${l}hPa`][k]; if (typeof s !== 'number' || typeof d !== 'number') throw new Error('no data'); return [+(-s*Math.sin(d*RAD)).toFixed(1), +(-s*Math.cos(d*RAD)).toFixed(1)]; })]; });
+        if (p.length !== n + 1) throw new Error('no data');
+        winds[key] = {at:Date.now(), p};
+      })
+      .catch(() => { winds[key] = {at:Date.now(), p:hit && now - hit.at < 4*3600e3 ? hit.p : null}; if (winds[key].p) winds[key].at -= WIND_TTL - 5*60e3; })
+      .finally(() => { for (const k in winds) if (Date.now() - winds[k].at > 24*3600e3) delete winds[k]; store.set('wind', winds); windBusy.delete(key); renderHerOnly(); });
+  }
+  return hit && hit.p && now - hit.at < 4*3600e3 ? hit.p : null;   // 過期的先用，背景更新
+}
+function windAt(w, left, alt){
+  let i = w.findIndex(p => p[0] <= left); if (i < 0) i = w.length - 1; i = Math.max(1, i);
+  const a = w[i-1], b = w[i], f = Math.min(1, Math.max(0, (a[0] - left)/(a[0] - b[0]))), h = Math.min(38660, Math.max(30065, alt)), j = h > 33999 ? 2 : 1, g = (h - WIND_LV[j-1][1])/(WIND_LV[j][1] - WIND_LV[j-1][1]);
+  return [0, 1].map(c => { const v = p => p[j][c]*(1 - g) + p[j+1][c]*g; return v(a)*(1 - f) + v(b)*f; });
+}
+// 從座標 f 飛到 B 還要多久（毫秒），算到停好為止
+function flyMs(f, B, left, w){
+  const P = [f.lat, f.lon], high = f.alt > 27000, alt = high ? f.alt : 36000, c0 = f.trk != null && high ? f.trk*RAD : bearing(P, B);
+  let tas = high && f.tas;
+  if (!tas && high && f.gs > 250){ const [u, v] = windAt(w, left, alt), al = u*Math.sin(c0) + v*Math.cos(c0), cr = u*Math.cos(c0) - v*Math.sin(c0); tas = Math.hypot(f.gs - al, cr); }   // 沒有空速就用現在的地速扣掉風
+  tas = Math.min(505, Math.max(440, tas || 485));
+  const n = Math.max(1, Math.ceil(left/100)); let h = 0;
+  for (let i = 0; i < n; i++){
+    const c = bearing(gcAt(P, B, (i + .5)/n), gcAt(P, B, Math.min(1, (i + .6)/n))), [u, v] = windAt(w, left*(1 - (i + .5)/n), alt), al = u*Math.sin(c) + v*Math.cos(c), cr = u*Math.cos(c) - v*Math.sin(c);
+    h += left/n/(Math.max(180, Math.sqrt(tas*tas - cr*cr) + al)*1.852);
+  }
+  return h*3600e3 + 15*60e3;
+}
 // 某一段的真實進度。kind：D＝去程、A＝回程。回傳 null 代表沒有可用的座標
-function trackOf(kind, r, code, depMs, arrMs, estArr){
+function trackOf(kind, r, code, depMs, arrMs, estArr, act){
   if (!pos || depMs == null || arrMs == null || !COORD[code]) return null;
-  const f = pos.flights[fno(r)+'|'+kind+'|'+tpeKey(kind === 'D' ? r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : depMs : r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : arrMs)];
+  const key = fno(r)+'|'+kind+'|'+tpeKey(kind === 'D' ? r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : depMs : r._tpe ? tpeMs(r._tpe.d, r._tpe.t) : arrMs), f = pos.flights[key];
   if (!f || f.t > Date.now() + 5*60e3) return null;
   const A = kind === 'D' ? HOME_COORD : COORD[code], B = kind === 'D' ? COORD[code] : HOME_COORD, P = [f.lat, f.lon];
   const done = kmBetween(A, P), left = kmBetween(P, B), all = kmBetween(A, B);
@@ -1096,10 +1145,13 @@ function trackOf(kind, r, code, depMs, arrMs, estArr){
   const age = Date.now() - f.t, ground = f.alt === 0 || (f.gs < 40 && f.alt < 3000);
   if (ground) return left < 15 ? {f, landed:f.t, p:1} : done < 15 ? {f, taxi:true, p:0} : null;
   const p0 = done/(done + left);
-  // 預計抵達：機場有給預計時間就用機場的；否則剩 2500 公里內、已進入巡航時用地速推算，其他照原訂時間順延
+  // 預計抵達：機場公布實際時間就用那個；還在飛就用座標加高空風算（機場的預計時間常好幾小時才改一次）。
+  // 抓不到風才用機場的預計，再沒有就看地速（剩 2500 公里內），最後照原訂時間順延
   let eta = estArr, by = estArr != null ? 'airport' : 'plan';
   if (eta == null) eta = arrMs;
-  if (by !== 'airport' && left < 2500 && f.gs > 250) { eta = f.t + (left/(f.gs*1.852) + (left > 300 ? 0.3 : 0.17))*3600e3; by = 'speed'; }
+  const w = act || f.gs < 120 ? null : windAhead(key, f, B, left);
+  if (w) { eta = f.t + flyMs(f, B, left, w); by = 'wind'; }
+  if (by === 'plan' && left < 2500 && f.gs > 250) { eta = f.t + (left/(f.gs*1.852) + (left > 300 ? 0.3 : 0.17))*3600e3; by = 'speed'; }
   if (left < 60 && age > 25*60e3) return {f, landed:Math.max(f.t + 8*60e3, Math.min(eta, Date.now())), p:1, guess:true};   // 快降落時失去訊號，視為已降落
   if (eta <= f.t) eta = f.t + left/750*3600e3;
   const p = p0 + (1 - p0)*Math.min(1, Math.max(0, age)/(eta - f.t));
@@ -1131,7 +1183,7 @@ function herTimes(t){
   const aEst = r.arrMs != null ? at(r.r, r.depMs, 'arr') : null;
   let rarr = r.arrMs != null ? aEst ?? r.arrMs : null;
   let rdep = r.depMs != null ? r.depMs + Math.max(0, rarr != null ? rarr - r.arrMs : 0) : null;
-  const rt = trackOf('A', r.r, x.dest, rdep, rarr, aEst);
+  const rt = trackOf('A', r.r, x.dest, rdep, rarr, aEst, s1 && s1.status === 'landed');
   if (rt && !rt.taxi){ if (rdep > rt.f.t) rdep = rt.f.t - 10*60e3; rarr = rt.landed || rt.eta; if (arr > rdep) arr = rdep - 30*60e3; }
   else if (rdep != null && arr != null && rdep < arr) rdep = arr;   // 去程晚到，回程不可能比抵達還早飛
   return {dep, arr, rdep, rarr, ot, rt, oc, rc, wait};
@@ -1291,7 +1343,8 @@ function alertsOf(t, s){
       continue;
     }
     const l = tpeLive(rr); if (!l || !l._tpe) continue;
-    if (l.delayed >= 15 && (side === 'arr' || s.out < 1)){ const act = l[side+'_actual'], v = act || l[side+'_estimated']; if (v) out.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} ${b(esc(v.slice(11,16)))} ${side === 'dep' ? '起飛' : '抵台'}，<span class="nw">晚 ${l.delayed} 分</span>`); }
+    const calc = side === 'arr' && tm.rt && tm.rt.by === 'wind', late = calc ? Math.round((tm.rarr - r.arrMs)/60e3) : l.delayed;
+    if (late >= 15 && (side === 'arr' || s.out < 1)){ const act = l[side+'_actual'], v = calc ? fmt(partsIn(TPE_TZ, tm.rarr)) : (act || l[side+'_estimated'] || '').slice(11,16); if (v) out.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} ${b(esc(v))} ${side === 'dep' ? '起飛' : '抵台'}，<span class="nw">晚 ${late} 分</span>`); }
   }
   if (r && r.was) out.push(`原本的回程 ${esc(fno(r.was))} 已取消，機場有補飛班 ${b(esc(fno(r.r)))}，先改用這班，請再確認`);
   if (r && r.gone) out.push(`你選的回程 ${esc(fno(r.r))} 不在 ${esc(keyLabel(t.h.ret.d))}的機場清單，請重新選`);
@@ -1320,6 +1373,8 @@ function tripView(t, now){
   const s = stateOf(t, now), x = t.x, r = t.ret, k = t.k, nt = [], li = (i, v) => nt.push(`<li>${I[i]}<span>${v}</span></li>`);
   const near = s.fly != null || (s.key === 'wait') || (s.key === 'pre' && s.m.dep - now < 6*3600e3) || (s.key === 'there' && r && s.m.rdep - now < 6*3600e3), pn = near ? posNote(s.out === 1 ? s.m.rt : s.m.ot) : '';
   if (pn || s.fly != null) li('pos', pn || '目前沒有飛機定位，依時間估算');
+  const fl = s.fly === 1 ? s.m.rt : s.fly === 0 ? s.m.ot : null;
+  if (fl && fl.by === 'wind'){ const l = s.fly ? tpeLive(r.r) : null, v = l && l.arr_estimated; li('wind', `${s.fly ? '落地' : '抵達'}時間依飛機位置和高空風推算${v && Math.abs(tpeMs(v.slice(0,10), v.slice(11,16)) - s.m.rarr) >= 10*60e3 ? `，<span class="nw">機場公布的是 ${tmHtml(esc(v.slice(11,16)))}</span>` : ''}`); }
   if (s.key !== 'home' && (x.r._lvl === 'pick' || (r && isGuess(r.r)))) li('info', `${x.r._lvl === 'pick' ? '這班是自己輸入的' : '回程是推估的'}，機場公布後會自動換成正式時間`);
   // 標的班號和當天的開頭不同（JX201／JX3201）：當成同一班，並說明
   const renum = [[t.h.f, x.r], ...(t.h.ret && r && !r.was && !r.gone ? [[t.h.ret.f, r.r]] : [])].filter(([a, b]) => a !== fno(b)).map(([a, b]) => `你標的 ${esc(a)}，這天的班號是 ${esc(fno(b))}`);
@@ -1991,7 +2046,7 @@ function draw(){
     board.exact ? `這天的班次來自桃園國際機場開放資料（${tpeTime()}）` : '這天超出桃園機場資料範圍（只到明天），班次是依機場近期紀錄推估的',
     '「約」是用飛行時間換算的外站當地時間',
     pos ? '飛機位置來自 <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>（ODbL）與 <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>' : '',
-    '天氣來自 <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>'].filter(Boolean).join('。');
+    '天氣和高空風來自 <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>'].filter(Boolean).join('。');
   html += `<p class="foot" style="margin-top:24px">資料來源：${srcNote}。即時狀態只有昨天到明天的航班才有。正式資訊請以星宇航空官網／App 為準。</p>${FOOT}`;
   morph(main, html);
 }
