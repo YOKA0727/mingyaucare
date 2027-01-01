@@ -96,10 +96,10 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 
 /* 按鈕 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;margin-top:12px;border-radius:23px;border:0;background:var(--pri);color:var(--pri-t);font-size:15px;font-weight:500;letter-spacing:.06em;white-space:nowrap;text-decoration:none;position:relative;cursor:pointer}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400}.btn:disabled{opacity:.45}.btn[data-sure]{background:var(--bad);color:var(--bad-t);border-color:transparent}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:400}.btn:disabled{opacity:.55}.btn[data-sure]{background:var(--bad);color:var(--bad-t);border-color:transparent}
 .pill{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-size:14px;white-space:nowrap;text-decoration:none;position:relative;cursor:pointer;color:var(--gold)}
 .pill.sm{min-height:36px;padding:0 13px;font-size:13px}.pill.sm::after{content:"";position:absolute;inset:-5px 0}
-.retbtn{overflow:visible;cursor:pointer}.retbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}.retbtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.retbtn{overflow:visible;cursor:pointer}.retbtn select{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}.retbtn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 .lnk{min-height:44px;padding:0 6px;color:var(--gold);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
@@ -129,7 +129,7 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .her .cal-sophie{height:100px;margin:0}
 .jet{position:absolute;left:-28px;top:-15px;width:56px;z-index:2;pointer-events:none}.jet img{display:block;width:100%;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2.5px)}}
-.fn{position:absolute;font:400 12px/1 var(--num);color:var(--ink2);transform:translate(-50%,-50%);white-space:nowrap}.fn.on{color:var(--gold)}
+.fn{position:absolute;font:400 12px/1 var(--num);color:var(--ink2);transform:translate(-50%,-50%);white-space:nowrap}.fn.on{color:#FFDCB2}[data-theme=light] .fn.on{color:var(--gold)}
 .mid{position:absolute;left:120px;right:120px;top:105px;text-align:center;font-size:14.5px;line-height:1.5;letter-spacing:.02em}.mid small{display:block;font-size:12px;color:var(--pl2);letter-spacing:.01em;white-space:nowrap}.mid .tm{font-size:15.5px}.mid.three{top:96px}.mid span{white-space:nowrap}
 .fill{position:absolute;left:22px;top:34px;margin:0}
 .big{position:absolute;left:calc(50% + 31px);bottom:-4px;width:167px;filter:drop-shadow(0 0 22px rgba(249,199,139,.16))}.big2{position:absolute;left:50%;bottom:-81px;width:390px;margin-left:-195px}
@@ -373,7 +373,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 
 /* 窄的、矮的手機 */
 @media (max-width:374px){.hd h1{font-size:26px}.eta .t{font-size:48px}.eta .t.zh{font-size:33px}.tk{margin:0 12px}.cp{padding-left:11px;padding-right:10px}.cp .h{font-size:13.5px;gap:5px}.cp .s,.cp h3 .tm{font-size:12px}.nm{font-size:16px}.calt small{display:none}.ftm{width:60px;font-size:12.5px}.ch{width:60px}.fl3{font-size:12px;letter-spacing:-.03em}.flight>summary,.cont>summary,.country>summary{padding-left:16px;padding-right:16px}.monow .dt{display:none}.monow,.monow .tx{gap:6px}}
-@media (max-width:339px){.orbit{transform:scale(.9);transform-origin:50% 100%;margin-top:-10px}.hd h1{font-size:23px;letter-spacing:.06em}.eta{gap:8px}.eta .t{font-size:42px}.cp .h{font-size:12px;letter-spacing:-.05em}.cp .s .tm{margin-right:.3em}.nm{font-size:14px}.edtwo{grid-template-columns:1fr;gap:0}.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:13px}#moDlg .edno .edsel{flex-basis:104px;padding-left:9px;padding-right:20px}.ftm{width:54px;font-size:12px}.ch{width:54px}.fsm{padding-left:9px}#calBox .cd .c,.dy .c{letter-spacing:-.05em}.oc .gt{padding:0 5px}}
+@media (max-width:339px){#edDlg .edno input{flex:1 1 80px;padding-inline:10px;font-size:17px}#edDlg .edno .edsel{flex:0 0 100px;padding:0 24px 0 10px}.orbit{transform:scale(.9);transform-origin:50% 100%;margin-top:-10px}.hd h1{font-size:23px;letter-spacing:.06em}.eta{gap:8px}.eta .t{font-size:42px}.cp .h{font-size:12px;letter-spacing:-.05em}.cp .s .tm{margin-right:.3em}.nm{font-size:14px}.edtwo{grid-template-columns:1fr;gap:0}.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:13px}#moDlg .edno .edsel{flex-basis:104px;padding-left:9px;padding-right:20px}.ftm{width:54px;font-size:12px}.ch{width:54px}.fsm{padding-left:9px}#calBox .cd .c,.dy .c{letter-spacing:-.05em}.oc .gt{padding:0 5px}}
 @media (max-height:720px){#moDlg{--kb:260px}.modlg .edhead{padding:0}.modlg .calnav{width:40px;height:40px;position:relative}.modlg .calnav::after{content:"";position:absolute;inset:-3px}.modlg .calwk{line-height:16px}.moday{margin-top:2px}.monow{height:36px}}
 </style>
 </head>
@@ -2469,19 +2469,21 @@ render();
 refresh();
 /* ---------- 打開 App ---------- */
 // 有開場畫面：主圖好了就播，約 2.5 秒（小兔子跳進來站到名字下面），點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
+let swap = null;   // 開場播到一半收到新版：先記著，播完才換，不中途跳掉
 { const s = $('spl'), b = document.body, show = () => b.classList.remove('boot');
   if (!s) Promise.race([document.fonts && document.fonts.ready, new Promise(ok => setTimeout(ok, 400))]).then(show, show);   // 沒有開場：字型好了再一起淡入，最多等 0.4 秒
   else {
     b.classList.add('hold'); show(); let t = 0;
     const end = () => {
-      if (s.classList.contains('go')) return; clearTimeout(t);
+      if (s.classList.contains('go')) return; clearTimeout(t); try { localStorage.setItem('jx.spl', 1); } catch(e){}
+      if (swap) return swap();
       const a = s.querySelector('.limb').getBoundingClientRect().top, z = $('herBox').querySelector('.limb'); if (z) s.style.setProperty('--up', z.getBoundingClientRect().top - a + 'px');
-      s.classList.add('go'); b.classList.remove('hold'); try { localStorage.setItem('jx.spl', 1); } catch(e){}
-      setTimeout(() => { s.remove(); jetGo($('herBox')); cheerCheck(); }, s.classList.contains('play') ? 720 : 300);
+      s.classList.add('go'); b.classList.remove('hold');
+      setTimeout(() => { s.remove(); if (swap) return swap(); jetGo($('herBox')); cheerCheck(); }, s.classList.contains('play') ? 720 : 300);
     };
     s.addEventListener('click', end);
     const pic = s.querySelector('.bd'), bun = new Image(); bun.src = 'bunny.webp'; let ok = false;
-    Promise.all([pic.decode(), bun.decode(), document.fonts && document.fonts.ready]).then(() => { if (s.classList.contains('go')) return; ok = true; s.classList.add('play'); t = setTimeout(end, 2500); }, end);
+    Promise.all([pic.decode(), bun.decode().catch(() => {}), document.fonts && document.fonts.ready]).then(() => { if (s.classList.contains('go')) return; ok = true; s.classList.add('play'); t = setTimeout(end, 2500); }, end);
     setTimeout(() => { if (!ok) end(); }, 1200);
   } }
 // 沒網路也能打開。網站有新版時 sw.js 會通知：剛打開或剛回來、還沒碰畫面就直接換新；正在用就放一顆按鈕，點了才換
@@ -2496,7 +2498,8 @@ if ('serviceWorker' in navigator){
   sw.addEventListener('message', e => {
     if (e.data !== 'new-version') return;
     let again = false; try { again = !!sessionStorage.getItem('jx.re'); } catch(e){}   // 每次開 App 最多自動換一次，不會一直重來
-    if (idle && !again && !document.querySelector('dialog[open]')) reload(); else $('newVer').hidden = false;
+    if (!again && $('spl')) swap = reload;   // 開場還在播：播完再換
+    else if (idle && !again && !document.querySelector('dialog[open]')) reload(); else $('newVer').hidden = false;
   });
   $('newVer').onclick = reload;
   sw.register('sw.js').catch(() => {});
