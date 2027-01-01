@@ -116,9 +116,9 @@ body:not([data-v=home]) #home,body:not([data-v=cal]) #cal,body:not([data-v=list]
 .hd h1{margin:1px 0 0;font-weight:400;font-size:29px;line-height:1.35;letter-spacing:.1em;white-space:nowrap}
 .eta{position:relative;z-index:2;display:flex;align-items:center;gap:12px;min-height:78px;padding:5px 22px 0}
 .eta .t{font:400 55px/1.07 var(--num);letter-spacing:-.03em;margin:6px 0 8px -3px;padding-right:4px;white-space:nowrap}.eta .t.zh{font:400 37px/1.5 var(--tc);letter-spacing:.06em;margin:3px 0 6px}
-.eta .r{min-width:0;font-size:13px;letter-spacing:0;line-height:1.35;color:var(--ink2);padding-top:3px}.eta .r b{display:block;font:400 21px/1.3 var(--num);color:var(--ink)}.eta .r b.zh{font:400 19px/1.45 var(--tc);letter-spacing:.06em;white-space:nowrap}.eta .r b.sm{font:400 14px/1.6 var(--tc)}.eta .r i{font:400 13px var(--tc);color:var(--ink2);margin-left:8px;vertical-align:1px}
+.eta .r{min-width:0;font-size:13px;letter-spacing:0;line-height:1.35;color:var(--ink2);padding-top:3px}.eta .r b{display:block;font:400 21px/1.3 var(--num);color:var(--ink)}.eta .r b.zh{font:400 19px/1.45 var(--tc);letter-spacing:.06em;white-space:nowrap}.eta .r b.sm{font:400 14px/1.6 var(--tc)}.eta .r i{font:400 16px var(--tc);margin-left:6px}
 .eta p{margin:10px 0 6px;font-size:15px;line-height:1.7;color:var(--ink2)}
-.halert{position:relative;z-index:2;margin:3px 20px 4px;padding:8px 13px;border:1px solid var(--err-l);border-radius:12px;background:var(--err);font-size:13.5px;line-height:1.6}.halert b{font-weight:500}
+.halert{position:relative;z-index:2;margin:3px 20px 4px;padding:8px 13px;border:1px solid var(--err-l);border-radius:12px;background:var(--err);font-size:13.5px;line-height:1.6}.halert b{font-weight:500}.halert+.orbit{margin-top:16px}
 /* 軌道：台北永遠在左邊，去程走上半圈、回程走下半圈 */
 .orbit{position:relative;z-index:2;width:390px;height:239px;margin:5px 0 0 calc(50% - 195px)}
 .orbit svg.o{position:absolute;inset:0;overflow:visible}
@@ -379,7 +379,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 /* 窄的、矮的手機 */
 @media (min-width:340px) and (max-width:389px){.cp .h{font-size:14px;gap:5px}.cp .h:has(small){font-size:13.5px;gap:3px}}
 @media (max-width:374px){.hd h1{font-size:26px}.eta .t{font-size:48px}.eta .t.zh{font-size:33px}.tk{margin:0 12px}.cp{padding-left:11px;padding-right:10px}.cp .h{font-size:13.5px;gap:5px}.cp .h i{min-width:6px}.cp .s,.cp h3 .tm{font-size:12px}.nm{font-size:16px}.calt small{display:none}.ftm{width:60px;font-size:12.5px}.ch{width:60px}.fl3{font-size:12px;letter-spacing:-.03em}.flight>summary,.cont>summary,.country>summary{padding-left:16px;padding-right:16px}.monow .dt{display:none}.monow,.monow .tx{gap:6px}}
-@media (max-width:339px){#edDlg .edno input{flex:1 1 80px;padding-inline:10px;font-size:17px}#edDlg .edno .edsel{flex:0 0 100px;padding:0 24px 0 10px}.orbit{transform:scale(.9);transform-origin:50% 100%;margin-top:-10px}.hd h1{font-size:23px;letter-spacing:.06em}.eta{gap:8px}.eta .t{font-size:42px}.cp .h{font-size:12px;letter-spacing:-.05em}.cp .s .tm{margin-right:.3em}.nm{font-size:14px}.edtwo{grid-template-columns:1fr;gap:0}.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:13px}#moDlg .edno .edsel{flex-basis:104px;padding-left:9px;padding-right:20px}.ftm{width:54px;font-size:12px}.ch{width:54px}.fsm{padding-left:9px}#calBox .cd .c,.dy .c{letter-spacing:-.05em}.oc .gt{padding:0 5px}}
+@media (max-width:339px){#edDlg .edno input{flex:1 1 80px;padding-inline:10px;font-size:17px}#edDlg .edno .edsel{flex:0 0 100px;padding:0 24px 0 10px}.orbit{transform:scale(.9);transform-origin:50% 100%;margin-top:-10px}.halert+.orbit{margin-top:-12px}.hd h1{font-size:23px;letter-spacing:.06em}.eta{gap:8px}.eta .t{font-size:42px}.cp .h{font-size:12px;letter-spacing:-.05em}.cp .s .tm{margin-right:.3em}.nm{font-size:14px}.edtwo{grid-template-columns:1fr;gap:0}.monow b small{display:none}#moDlg .edno{gap:6px}#moDlg .edno input{padding-inline:8px;font-size:17px}#moF:not(.has)::placeholder{font-size:13px}#moDlg .edno .edsel{flex-basis:104px;padding-left:9px;padding-right:20px}.ftm{width:54px;font-size:12px}.ch{width:54px}.fsm{padding-left:9px}#calBox .cd .c,.dy .c{letter-spacing:-.05em}.oc .gt{padding:0 5px}}
 @media (max-height:720px){#moDlg{--kb:260px}.modlg .edhead{padding:0}.modlg .calnav{width:40px;height:40px;position:relative}.modlg .calnav::after{content:"";position:absolute;inset:-3px}.modlg .calwk{line-height:16px}.moday{margin-top:2px}.monow{height:36px}}
 </style>
 </head>
@@ -1279,8 +1279,7 @@ function etaHtml(t, s){
   if (m.rarr == null) return zh('回程未定', '抵台時間還查不到');
   const s1 = tpeLive(r.r), T = terminalOf(r.r, s1, 'arr');
   const how = s.key === 'home' ? '' : isGuess(r.r) ? '推估' : (s1 && s1.arr_estimated) || (m.rt && !m.rt.taxi && m.rt.by !== 'plan') ? '預計' : '';
-  const w = dayWord(m.rarr), pre = how && w.length < 4;   // 「預計」放得下就寫在前面，太長就放在航廈旁邊
-  return `<div class="eta"><div class="t foil">${fmt(partsIn(TPE_TZ, m.rarr))}</div><div class="r">${pre ? how : ''}${w}${s.land || (s.key === 'home' && s.old) ? '抵達桃園' : s.key === 'home' ? '應已到桃園' : '到桃園'}<b${T ? '' : ' class="sm"'}>${T ? esc(termLabel(T.t)) : '航廈未公布'}${how && !pre ? `<i>${how}</i>` : ''}</b></div></div>`;
+  return `<div class="eta"><div class="t foil">${fmt(partsIn(TPE_TZ, m.rarr))}</div><div class="r">${how}${dayWord(m.rarr)}${s.land || (s.key === 'home' && s.old) ? '已落地' : s.key === 'home' ? '應該落地了' : '落地'}<b${T ? '' : ' class="sm"'}>${T ? `${esc(termLabel(T.t))}<i>航廈</i>` : '航廈未公布'}</b></div></div>`;
 }
 // 機場公告的取消或改時間（15 分鐘以上），還有回程被換掉、不見了
 function alertsOf(t, s){
@@ -1292,7 +1291,7 @@ function alertsOf(t, s){
       continue;
     }
     const l = tpeLive(rr); if (!l || !l._tpe) continue;
-    if (l.delayed >= 15 && (side === 'arr' || s.out < 1)){ const act = l[side+'_actual'], v = act || l[side+'_estimated']; if (v) out.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} ${b(esc(v.slice(11,16)))} ${side === 'dep' ? '起飛' : '抵台'}，晚 ${l.delayed} 分`); }
+    if (l.delayed >= 15 && (side === 'arr' || s.out < 1)){ const act = l[side+'_actual'], v = act || l[side+'_estimated']; if (v) out.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} ${b(esc(v.slice(11,16)))} ${side === 'dep' ? '起飛' : '抵台'}，<span class="nw">晚 ${l.delayed} 分</span>`); }
   }
   if (r && r.was) out.push(`原本的回程 ${esc(fno(r.was))} 已取消，機場有補飛班 ${b(esc(fno(r.r)))}，先改用這班，請再確認`);
   if (r && r.gone) out.push(`你選的回程 ${esc(fno(r.r))} 不在 ${esc(keyLabel(t.h.ret.d))}的機場清單，請重新選`);
