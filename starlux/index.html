@@ -324,8 +324,8 @@ label.f,.f{display:block;margin:18px 0 7px;font-size:13.5px;line-height:1.5;colo
 .op .back{position:absolute;left:12px;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;align-items:center;gap:2px;height:44px;padding:0 16px 0 9px;border:1px solid var(--envl);border-radius:22px;background:var(--say);font-size:15px}
 .msgdlg h2{position:relative;margin:0;text-align:center;font:400 21px/30px var(--num);letter-spacing:0}.msgdlg h2 b{font-weight:400;background-image:var(--foiln);padding:3px 0}
 #msgForm{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:17px;padding:4px 5px 4px 6px;border:1px solid var(--envl);border-radius:27px;background:var(--say)}#msgForm:focus-within{border-color:var(--gold)}
-#msgForm textarea{flex:1;min-height:42px;height:42px;padding:9px 0 9px 12px;border:0;box-shadow:none;background:none;border-radius:0;font-size:16px;line-height:24px;color:var(--envt)}#msgForm textarea::placeholder{color:var(--say-m)}
-#msgForm .btn{margin:0;min-height:44px;padding:0 20px}#msgLeft{position:absolute;right:16px;top:100%;margin-top:3px;font-size:12px;color:var(--say-m)}
+#msgForm textarea{flex:1;min-height:44px;height:44px;padding:10px 0 10px 12px;border:0;box-shadow:none;background:none;border-radius:0;font-size:16px;line-height:24px;color:var(--envt)}#msgForm textarea::placeholder{color:var(--say-m)}
+#msgForm .btn{margin:0;min-height:44px;padding:0 20px}.bell{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px;line-height:1.45;color:var(--envt)}.bell>.i{color:var(--gold)}.bell>span{flex:1;min-width:0}.bell .pill{flex:none;padding:0 17px}.bell .ic{margin:0 -10px 0 -6px;color:var(--say-m)}#msgFoot div{text-wrap:balance}#msgLeft{position:absolute;right:16px;top:100%;margin-top:3px;font-size:12px;color:var(--say-m)}
 .msgdlg .note,.md{color:var(--say-m)}.msgdlg .note b{color:var(--envt)}.msgdlg .lnk{color:var(--envt)}#msgWho>.note{position:relative;margin-top:14px;text-align:center}
 .md{position:relative;text-align:center;font-size:12.5px;margin:19px 0 3px}
 .m{position:relative;display:flex;gap:10px;align-items:flex-end;margin-top:11px}.m>.av{width:38px;height:38px;box-shadow:0 0 0 1px var(--envl)}
@@ -388,7 +388,8 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 <script>
 /* 開場只在重新打開 App 時播。關掉動畫、或剛換成新版自動重來時不播（但從來沒看過的，會播一次） */
 (function(s){
-  try { if ((JSON.parse(localStorage.getItem('jx.settings')) || {}).anim === false || (sessionStorage.getItem('jx.re') && localStorage.getItem('jx.spl'))) s.remove(); } catch(e){}
+  try { if ((JSON.parse(localStorage.getItem('jx.settings')) || {}).anim === false || location.hash === '#msg' || (sessionStorage.getItem('jx.re') && localStorage.getItem('jx.spl'))) s.remove();   // #msg：從留言通知打開的，直接看留言
+  } catch(e){}
 })(document.getElementById('spl'));
 </script>
 <div id="app">
@@ -491,6 +492,7 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
     <div id="msgWho"></div>
     <form id="msgForm"><textarea id="msgText" rows="1" maxlength="200" aria-label="留言內容"></textarea><button class="btn" type="submit" id="msgSend">留言</button><span id="msgLeft"></span></form>
     <div id="msgErr" class="errbox" role="alert"></div>
+    <div id="msgBell" role="status"></div>
     <div id="msgList"></div>
     <div class="note" id="msgFoot"></div>
   </div>
@@ -549,7 +551,8 @@ details.pop>:not(summary){animation:drop .24s ease-out}@keyframes drop{from{opac
 
 <script src="art.js?v=7"></script>
 <script src="fx.js?v=3"></script>
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
+<script src="push.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -967,7 +970,7 @@ const HT = ic('<path d="M12 20.6C5.2 15.8 2.6 12.2 2.6 8.7A4.9 4.9 0 0 1 12 6.8a
 const I = { rt:ic('<path d="m9.5 6 6 6-6 6"/>'), lf:ic('<path d="m14.5 6-6 6 6 6"/>'), chev:ic('<path d="m9.5 6 6 6-6 6"/>', 'i chev'), x:ic('<path d="M6 6l12 12M18 6 6 18"/>'),
   pen:ic('<path d="M5 19l1-4.2L16.3 4.5a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L9.2 18 5 19ZM14.5 6.3l3.2 3.2"/>'), more:ic('<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>'),
   star:ic('<path d="m12 3.8 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7Z"/>'), fly:ic('<path d="M10.7 13.3 3.5 11l1.3-1.3 7.3.4 4.4-4.4c1-1 2.7-1.3 3.3-.7s.3 2.3-.7 3.3l-4.4 4.4.4 7.3-1.3 1.3Z"/>'),
-  web:ic('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/>'), un:ic('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/>'), pos:ic('<path d="M12 21c-4.5-5.3-6.5-8.3-6.5-11.3a6.5 6.5 0 0 1 13 0c0 3-2 6-6.5 11.3Z"/><circle cx="12" cy="9.7" r="2.3"/>'),
+  bell:ic('<path d="M6.5 16.5v-5.2a5.5 5.5 0 0 1 11 0v5.2l1.5 1.8H5zM10.2 21h3.6M12 5.8V4"/>'), web:ic('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/>'), un:ic('<path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/>'), pos:ic('<path d="M12 21c-4.5-5.3-6.5-8.3-6.5-11.3a6.5 6.5 0 0 1 13 0c0 3-2 6-6.5 11.3Z"/><circle cx="12" cy="9.7" r="2.3"/>'),
   info:ic('<circle cx="12" cy="12" r="8"/><path d="M12 11.2v5M12 7.8v.2"/>') };
 const orb = (c, cls = '') => `<span class="orb${cls}" style="background-image:url(${ART.orb(c, REGION(c))})"></span>`;   // 城市星球：橫幅正中央的小圖
 const CHIBI = '<span class="cal-sophie" role="img" aria-label="揮手的 Sophie"><img class="cs-body" src="sophie-chibi-body.png?v=2" alt=""><img class="cs-hand" src="sophie-chibi-hand.png?v=2" alt=""><img class="cs-spark" src="sophie-chibi-spark.png?v=2" alt=""></span>';
@@ -2313,32 +2316,105 @@ function msgDraw(){
   msgPut('msgList', h); msgIn.clear();
   const away = Math.abs(new Date().getTimezoneOffset() + 480) > 1;   // 手機不在台灣時區，提醒時間是台北的
   $('msgErr').textContent = s && s.err && MSG.list.some(m => m.p) ? `還沒送出：${s.err}` : '';
-  msgPut('msgFoot', pick || !on ? '' : `${away ? '<b>時間都是台北時間。</b>' : ''}點自己的留言可以刪除。${MSG.list.length > 280 ? '留言太多時，會自動拿掉最舊的。' : ''}<br>這支手機是 ${WHO[MSG.me]} <button type="button" class="lnk" data-me="">更改</button>`);
+  msgPut('msgBell', pick || !on ? '' : bellHtml());
+  msgPut('msgFoot', pick || !on ? '' : `${away ? '<b>時間都是台北時間。</b>' : ''}點自己的留言可以刪除。${MSG.list.length > 280 ? '留言太多時，會自動拿掉最舊的。' : ''}<br>這支手機是 ${WHO[MSG.me]} <button type="button" class="lnk" data-me="">更改</button>${bellFoot()}`);
 }
 function msgRefresh(){ msgBadge(); if ($('msgDlg').open) msgDraw(); renderHerOnly(); }
 function openMsg(){
   msgNew = new Set(MSG.un); MSG.un = []; msgSave(); msgSel = ''; msgDraw(); msgBadge();
-  showDlg('msgDlg'); tint(); $('msgDlg').querySelector('.dlg').scrollTop = 0; renderHerOnly(); if (SYNC) SYNC.run();
+  showDlg('msgDlg'); tint(); $('msgDlg').querySelector('.dlg').scrollTop = 0; renderHerOnly(); if (SYNC) SYNC.run(); bellClose();
 }
 $('msgBtn').onclick = openMsg;
 // 留言板上方：信封的蓋子翻開，封蠟在尖端
 $('msgTop').innerHTML = `<svg viewBox="0 0 390 150" preserveAspectRatio="none" aria-hidden="true">${GRAD('og')}<path d="M-2 150 170 27Q195 10 220 27L392 150Z" fill="url(#og)" stroke="var(--envl)"/><path d="M24 143 174 36Q195 22 216 36L366 143" fill="none" stroke="var(--gold)" stroke-opacity=".38" stroke-width=".8"/><g fill="none" stroke="var(--gold)" stroke-opacity=".5" stroke-width=".7"><path d="M62 125 90 107 114 109 133 86"/><path d="M257 86 276 109 300 107 328 125"/></g><g fill="var(--gold)">${STAR4(90, 107, 5.5)}${STAR4(300, 107, 5.5)}${DOT(62, 125, 1.5)}${DOT(114, 109, 1.7)}${DOT(133, 86, 1.4)}${DOT(257, 86, 1.4)}${DOT(276, 109, 1.7)}${DOT(328, 125, 1.5)}</g></svg>${SEAL}<button type="button" class="back" id="msgClose">${I.lf}返回</button>`;
 $('msgClose').onclick = () => hideSheet($('msgDlg'));
-$('msgDlg').addEventListener('close', () => { msgNew.clear(); });
+$('msgDlg').addEventListener('close', () => { msgNew.clear(); bellSay = ''; });
 const msgFit = () => { const t = $('msgText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 168) + 'px'; };   // 輸入框跟著字數長高
 $('msgText').addEventListener('input', () => { msgFit(); const n = $('msgText').value.length; $('msgLeft').textContent = n > 150 ? `${n}／200 字` : ''; });
 $('msgText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('msgForm').requestSubmit(); });
 $('msgForm').addEventListener('submit', e => {
-  e.preventDefault(); const x = $('msgText').value.trim(); if (!x || !MSG.me || !SYNC.say(x, MSG.me)) return;
+  e.preventDefault(); const x = $('msgText').value.trim(), i = x && MSG.me && SYNC.say(x, MSG.me); if (!i) return; bellQueue(i);
   $('msgText').value = ''; $('msgLeft').textContent = ''; msgFit();
 });
 $('msgDlg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.me != null){ MSG.me = b.dataset.me; msgSave(); msgDraw(); renderHerOnly(); }
+  if (b.dataset.bell) bellDo(b.dataset.bell);
+  else if (b.dataset.me != null){ MSG.me = b.dataset.me; msgSave(); msgDraw(); renderHerOnly(); bellCheck(true); }
   else if (b.dataset.mi){ msgSel = msgSel === b.dataset.mi ? '' : b.dataset.mi; msgDraw(); }
   else if (b.dataset.mdel){ msgSel = ''; SYNC.unsay(b.dataset.mdel); }
 });
 setInterval(() => { if ($('msgDlg').open && document.visibilityState === 'visible' && msgOn()) SYNC.run(); }, 8e3);   // 開著留言板時勤一點看有沒有新的
+
+/* ---------- 留言通知（申請、加密、寄送在 push.js；轉送站是 scripts/push-relay.mjs） ---------- */
+// jx.push：{i:這支手機的編號, on:打開了, hide:不要再問, list:[每支手機的收件地址], ring:[{i:留言編號, u:上傳好的時間, n:試過幾次}], bad:上次為什麼沒送到}
+const PUSH = window.CrewPush, BELL = Object.assign({i:'', on:0, hide:0, list:[], ring:[], bad:''}, store.get('push', {}));
+BELL.list = PUSH && Array.isArray(BELL.list) ? BELL.list.map(PUSH.clean).filter(Boolean) : []; if (!Array.isArray(BELL.ring)) BELL.ring = [];
+let bellSay = '', bellBusy = '', bellSending = false, bellAt = 0;   // bellSay：剛按完要說的話，bellBusy：正在做什麼
+const bellSave = () => store.set('push', BELL), bellCan = () => PUSH ? PUSH.can() : '', bellMine = () => BELL.list.find(r => r.i === BELL.i && !r.d);
+function bellPut(r){ BELL.list = [r, ...BELL.list.filter(o => o.i !== r.i)]; bellSave(); SYNC.poke(); }
+// 沒送到的原因：代碼和 Apple 給的理由，截圖給我看就知道是哪裡的問題
+const bellWhy = x => x.s ? x.s + (/"reason":\s*"(\w+)/.test(x.r) ? ' ' + RegExp.$1 : '') : /^(net|err)?$/.test(x.r) ? '沒有網路' : x.r;
+function bellHtml(){
+  if (bellBusy || bellSay) return `<div class="bell">${I.bell}<span>${esc(bellBusy || bellSay)}</span></div>`;
+  return bellCan() !== 'ok' || BELL.on || BELL.hide ? '' : `<div class="bell">${I.bell}<span>${msgTo()} 留言時，手機跳通知</span><button type="button" class="pill" data-bell="on">打開</button><button type="button" class="ic" data-bell="no" aria-label="先不用">${I.x}</button></div>`;
+}
+function bellFoot(){
+  const c = bellCan(), b = (k, t) => ` <button type="button" class="lnk" data-bell="${k}">${t}</button>`; if (!c || c === 'no' || (c === 'ok' && !BELL.on && !BELL.hide)) return '';
+  const me = BELL.on ? '留言通知已打開' + b('test', '測試') + b('off', '關閉') : {ok:'留言通知沒有打開' + b('on', '打開'), denied:'通知被關掉了。到手機的「設定」，點「通知」，把 Crew & Me 打開', home:'想收到留言通知，要從主畫面的圖示打開 App', old:'想收到留言通知，iPhone 要更新到 iOS 16.4 以上'}[c];
+  const to = !BELL.on ? '' : BELL.list.some(r => !r.d && r.w !== MSG.me) ? (BELL.bad ? `上次通知 ${msgTo()} 沒有送到（${esc(BELL.bad)}）` : '') : `${msgTo()} 還沒打開通知，要在 ${msgTo()} 的手機上按一次「打開」`;
+  return `<div>${me}</div>${to ? `<div>${to}</div>` : ''}`;
+}
+async function bellTest(){
+  const r = bellMine(); if (!r) return;
+  const x = await PUSH.send(r, '通知打開了', `以後 ${msgTo()} 留言，會像這樣跳出來`, store);
+  bellSay = x.s === 201 ? '寄了一則測試通知，幾秒內會跳出來。沒看到的話，看手機是不是開著專注模式。' : `測試通知沒有寄出去（${bellWhy(x)}），等一下再試。`;
+}
+async function bellDo(k){
+  if (k === 'no'){ BELL.hide = 1; bellSave(); return msgDraw(); }
+  if (bellBusy) return; bellBusy = {on:'打開中…', test:'寄測試通知中…', off:'關閉中…'}[k]; bellSay = '';
+  try {
+    const p = k === 'on' && PUSH.ask();   // 要先問再做別的，iPhone 只認手指按下去的那一刻
+    msgDraw(); if (k !== 'off') $('msgDlg').querySelector('.dlg').scrollTo({top:0, behavior:settings.anim === false ? 'auto' : 'smooth'});   // 結果寫在最上面
+    if (k === 'on'){
+      if (await p !== 'granted') bellSay = '沒有允許通知。之後想收，到手機的「設定」，點「通知」，把 Crew & Me 打開。';
+      else { if (!BELL.i) BELL.i = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); const r = await PUSH.make(BELL.i, MSG.me); BELL.on = 1; BELL.hide = 0; bellPut(r); await bellTest(); }
+    }
+    else if (k === 'test'){ await bellCheck(true); await bellTest(); }
+    else { Object.assign(BELL, {on:0, hide:1, ring:[]}); bellPut({i:BELL.i, w:MSG.me, t:Date.now(), d:1}); await PUSH.drop(); }
+  } catch(e){ bellSay = k === 'on' ? '沒有打開成功，等一下再試一次。' : '沒有成功，等一下再試一次。'; }
+  bellBusy = ''; if ($('msgDlg').open) msgDraw();
+}
+// 留言上傳好了才通知對方。沒網路就等下次同步再試，半小時內最多三次；對方的地址失效就拿掉，那支手機下次打開 App 會自己補
+const bellQueue = i => { if (bellCan()){ BELL.ring.push({i}); bellSave(); } };
+async function bellTry(){
+  if (bellSending || !BELL.ring.length || !MSG.me || !bellCan()) return;
+  const now = Date.now(), by = new Map(MSG.list.map(m => [m.i, m]));
+  BELL.ring = BELL.ring.filter(q => { const m = by.get(q.i); if (!m || m.d) return false; if (m.p) return true; q.u = q.u || now; return now - q.u < 30*60e3 && !(q.n > 2); });
+  const due = new Set(BELL.ring.filter(q => q.u).map(q => q.i)), to = BELL.list.filter(r => !r.d && r.w !== MSG.me), done = () => { BELL.ring = BELL.ring.filter(q => !due.has(q.i)); };
+  if (due.size && !to.length) done(); bellSave(); if (!due.size || !to.length) return;
+  bellSending = true;
+  const out = await Promise.all(to.map(r => PUSH.send(r, `${WHO[MSG.me]} 留了一句話給你`, '點一下看留言', store).catch(() => ({s:0, r:'err'}))));
+  bellSending = false;
+  if (out.every(x => !x.s || x.s === 429 || x.s >= 500)) for (const q of BELL.ring) { if (due.has(q.i)) q.n = (q.n || 0) + 1; } else done();
+  const ok = out.some(x => x.s === 201), w = out.find(x => x.s !== 201); BELL.bad = ok || w.s === 404 || w.s === 410 ? '' : bellWhy(w); bellSave();
+  out.forEach((x, j) => { if (x.s === 404 || x.s === 410) bellPut({i:to[j].i, w:to[j].w, t:to[j].t + 1, d:1}); });
+  if ($('msgDlg').open) msgDraw(); if (BELL.ring.some(q => !due.has(q.i))) bellTry();   // 寄的時候又留了一則，接著寄
+}
+// 打開 App 時看一下自己的收件地址還在不在（iPhone 有時會自己清掉），不在就重新申請；在手機設定裡關掉通知的，也告訴對方不用寄了
+async function bellCheck(now){
+  if (!BELL.on || !/^(ok|denied)$/.test(bellCan()) || !msgOn() || !MSG.me || (bellBusy && !now) || (!now && Date.now() - bellAt < 10*60e3)) return; bellAt = Date.now();
+  if (Notification.permission !== 'granted'){ Object.assign(BELL, {on:0, hide:0}); return bellPut({i:BELL.i, w:MSG.me, t:Date.now(), d:1}); }
+  const r = bellMine();
+  try { if (!r || !await PUSH.alive(r)) bellPut(await PUSH.make(BELL.i, MSG.me)); else if (r.w !== MSG.me) bellPut({...r, w:MSG.me, t:Date.now()}); } catch(e){}
+}
+// 換了配對碼：拿到舊配對碼的人也知道這支手機的地址，所以換一個新的；另一支手機重新加入後會再打開
+function bellKey(){ if (!PUSH || !BELL.list.length) return; BELL.list = BELL.list.filter(r => r.i === BELL.i); bellSave(); SYNC.poke(); if (BELL.on) PUSH.make(BELL.i, MSG.me).then(bellPut).catch(() => {}); }
+// 停止連動：兩邊的地址都不留，也不再收
+function bellClear(){ if (!PUSH || !(BELL.on || BELL.list.length)) return; Object.assign(BELL, {on:0, hide:0, list:[], ring:[], bad:''}); bellSave(); PUSH.drop(); }
+function bellClose(){ if (BELL.on) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(l => l.forEach(n => n.close())).catch(() => {}); }   // 看了留言，通知中心裡的就收掉
+// 點通知進來：網址後面有 #msg，直接打開留言板
+function bellOpen(){ if (location.hash === '#msg') history.replaceState(null, '', location.pathname + location.search); if (!$('msgDlg').open && (msgOn() || msgAll().length)) openMsg(); }
+addEventListener('hashchange', () => { if (location.hash === '#msg') bellOpen(); });
 
 /* ---------- 兩支手機連動（同步本身在 sync.js） ---------- */
 function syncText(){
@@ -2366,6 +2442,7 @@ function syncStatus(){
   const l = $('syncLine'), n = $('syncNow'), s = SYNC.state(); if (l) l.textContent = syncText(); if (n) n.textContent = syncText();
   if (!s || !s.on ? $('syncBody').dataset.on === '1' && $('syncDlg').open : false) syncDraw();
   if (s && s.gone && !l) renderHerOnly();
+  if (!s || s.gone) bellClear();
 }
 let syncPeek = null;
 async function syncDo(b){
@@ -2387,8 +2464,8 @@ async function syncDo(b){
       else $('syAsk').innerHTML = `<div class="note" style="margin-top:12px">有 ${p.diff.length} 天兩支手機標的不一樣：${p.diff.sort().slice(0, 6).map(keyLabel).join('、')}${p.diff.length > 6 ? '…' : ''}。這幾天要用哪一支的？其他天都會留下。</div><button class="btn" type="button" data-sy="theirs">用對方的</button> <button class="btn ghost" type="button" data-sy="mine">用這支手機的</button>`;
     }
     else if (act === 'theirs' || act === 'mine'){ await SYNC.join(syncPeek, act === 'mine'); syncDraw(); render(); }
-    else if (act === 'rekey'){ await SYNC.rekey(); syncDraw(); $('syncErr').textContent = ''; $('syncNow').innerHTML = '<b>已換成新的配對碼，請重新傳給對方。</b>'; }
-    else if (act === 'leave' || act === 'wipe'){ await SYNC.stop(act === 'wipe'); syncDraw(); render(); }
+    else if (act === 'rekey'){ await SYNC.rekey(); bellKey(); syncDraw(); $('syncErr').textContent = ''; $('syncNow').innerHTML = '<b>已換成新的配對碼，請重新傳給對方。</b>'; }
+    else if (act === 'leave' || act === 'wipe'){ await SYNC.stop(act === 'wipe'); bellClear(); syncDraw(); render(); }
   } catch(e){ b.textContent = old; $('syncErr').textContent = e.say || '沒有成功，請再試一次'; }
   b.disabled = false;
 }
@@ -2404,7 +2481,7 @@ const SYNC_HOST = {
   write(k, r){ delete settings.her[k]; if (r && r.h) settings.her[k] = r.h; setOff(k, r && (r.a ? 'apt' : r.o)); },
   fill(k, bk){ const h = settings.her[k]; if (h && !h.bk) h.bk = bk; },
   changed(){ store.set('settings', settings); if ($('moDlg').open){ moCalc(); moShow(); } const d = $('herDlg'); if (d.open && !settings.her[d.dataset.k]) d.close(); render(); if (d.open) renderHerOnly(); },
-  status(){ syncStatus(); if ($('msgDlg').open) msgDraw(); msgBadge(); },
+  status(){ syncStatus(); if ($('msgDlg').open) msgDraw(); msgBadge(); bellTry(); },
   msgs: () => MSG.list,
   // fresh：剛從另一支手機來的
   setMsgs(list, fresh){
@@ -2413,7 +2490,8 @@ const SYNC_HOST = {
     MSG.list = list; MSG.un = MSG.un.filter(i => !gone.has(i)); if (seen) ids.forEach(i => msgNew.add(i)); else MSG.un.push(...ids);
     msgSave(); msgRefresh();
   },
-  sent(ids){ let n = 0; for (const m of MSG.list) if (m.p && ids.has(m.i)){ delete m.p; n++; } if (n){ msgSave(); if ($('msgDlg').open) msgDraw(); } },
+  sent(ids){ let n = 0; for (const m of MSG.list) if (m.p && ids.has(m.i)){ delete m.p; n++; } if (n){ msgSave(); if ($('msgDlg').open) msgDraw(); bellTry(); } },
+  subs: () => BELL.list, setSubs(list){ BELL.list = list; bellSave(); if ($('msgDlg').open) msgDraw(); bellCheck(true); }, cleanSub: r => PUSH ? PUSH.clean(r) : null,
 };
 $('bakSave').onclick = async () => {
   const name = `crew-and-me-${todayKey()}.txt`, file = new File([bakText()], name, {type:'text/plain'});
@@ -2475,13 +2553,13 @@ for (const id of ['herDlg', 'calDlg', 'moreDlg', 'msgDlg']){
 
 // 每分鐘重繪倒數，順便看機場資料有沒有更新（loadTpe 自己會控制間隔）
 setInterval(async () => { if (document.visibilityState === 'visible') await Promise.all([loadTpe(), Object.keys(settings.her).length ? loadPos() : null]); if (tpe && document.visibilityState === 'visible' && !$('settingsDlg').open && document.activeElement?.id !== 'search') render(); }, 60e3);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ refresh(); bellCheck(); } });
 
 if (SYNC && window.crypto && crypto.subtle) SYNC.init(SYNC_HOST);
 msgBadge();
 setTpe(store.get('tpe', null));   // 先用手機裡上次的資料畫好整頁，新的抓到再換
 render();
-refresh();
+refresh(); bellCheck(); if (location.hash === '#msg') bellOpen();
 /* ---------- 打開 App ---------- */
 // 有開場畫面：主圖好了就播，約 2.5 秒（名字下面有小兔子原地跳），點一下跳過；地平線升上去，正好是首頁的地平線。圖太慢（1.2 秒）就直接進首頁
 let swap = null;   // 開場播到一半收到新版：先記著，播完才換，不中途跳掉
@@ -2511,6 +2589,7 @@ if ('serviceWorker' in navigator){
     idle = true; if (sw.controller && Date.now() - askAt > 10*60e3){ askAt = Date.now(); sw.controller.postMessage('check'); }
   });
   sw.addEventListener('message', e => {
+    if (e.data === 'open-msg') return bellOpen(); if (e.data === 'sync') return SYNC && SYNC.run();   // 點了通知、剛收到通知
     if (e.data !== 'new-version') return;
     let again = false; try { again = !!sessionStorage.getItem('jx.re'); } catch(e){}   // 每次開 App 最多自動換一次，不會一直重來
     if (!again && $('spl')) swap = reload;   // 開場還在播：播完再換
