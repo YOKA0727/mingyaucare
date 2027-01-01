@@ -1379,7 +1379,7 @@ function tripView(t, now){
   const near = s.fly != null || (s.key === 'wait') || (s.key === 'pre' && s.m.dep - now < 6*3600e3) || (s.key === 'there' && r && s.m.rdep - now < 6*3600e3), pn = near ? posNote(s.out === 1 ? s.m.rt : s.m.ot) : '';
   if (pn || s.fly != null) li('pos', pn || '目前沒有飛機定位，依時間估算');
   const fl = s.fly === 1 ? s.m.rt : s.fly === 0 ? s.m.ot : null;
-  if (fl && /wind|near/.test(fl.by)){ const l = s.fly ? tpeLive(r.r) : null, v = l && l.arr_estimated; li('wind', `${s.fly ? '落地' : '抵達'}時間依飛機位置${fl.by === 'wind' ? '和高空風' : ''}推算${v && Math.abs(tpeMs(v.slice(0,10), v.slice(11,16)) - s.m.rarr) >= 10*60e3 ? `，<span class="nw">機場公布的是 ${tmHtml(esc(v.slice(11,16)))}</span>` : ''}`); }
+  if (fl && /wind|near/.test(fl.by)){ const l = s.fly ? tpeLive(r.r) : null, v = l && l.arr_estimated; li('wind', `${s.fly ? '落地' : '抵達'}時間依飛機位置${fl.by === 'wind' ? '和高空風' : ''}推算${s.fly && fl.by === 'wind' ? '，<span class="nw">遇到排隊降落會再晚一些</span>' : ''}${v && Math.abs(tpeMs(v.slice(0,10), v.slice(11,16)) - s.m.rarr) >= 10*60e3 ? `，<span class="nw">機場公布的是 ${tmHtml(esc(v.slice(11,16)))}</span>` : ''}`); }
   if (s.key !== 'home' && (x.r._lvl === 'pick' || (r && isGuess(r.r)))) li('info', `${x.r._lvl === 'pick' ? '這班是自己輸入的' : '回程是推估的'}，機場公布後會自動換成正式時間`);
   // 標的班號和當天的開頭不同（JX201／JX3201）：當成同一班，並說明
   const renum = [[t.h.f, x.r], ...(t.h.ret && r && !r.was && !r.gone ? [[t.h.ret.f, r.r]] : [])].filter(([a, b]) => a !== fno(b)).map(([a, b]) => `你標的 ${esc(a)}，這天的班號是 ${esc(fno(b))}`);
