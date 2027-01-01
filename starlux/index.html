@@ -1100,7 +1100,7 @@ const bearing = (a, b) => Math.atan2(Math.sin((b[1] - a[1])*RAD)*Math.cos(b[0]*R
 function windAhead(key, f, B, left){
   const hit = winds[key], now = Date.now();
   if (hit && now - hit.at < (hit.p ? WIND_TTL : 5*60e3)) return hit.p || null;
-  if (!windBusy.has(key) && navigator.onLine !== false){
+  if (!windBusy.has(key) && navigator.onLine !== false && now < f.t + (left/600 + 1)*3600e3){   // 照理早就到了的不用再問
     windBusy.add(key);
     const P = [f.lat, f.lon], n = Math.min(12, Math.max(3, Math.round(left/250))), pts = [...Array(n + 1)].map((_, i) => gcAt(P, B, i/n)), hrs = Math.ceil(left/750) + 2;
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p => p[0].toFixed(2))}&longitude=${pts.map(p => p[1].toFixed(2))}&hourly=${WIND_LV.flatMap(([h]) => [`wind_speed_${h}hPa`, `wind_direction_${h}hPa`])}&wind_speed_unit=kn&timeformat=unixtime&forecast_hours=${hrs}`)
@@ -1121,7 +1121,9 @@ function windAt(w, left, alt){
   const a = w[i-1], b = w[i], f = Math.min(1, Math.max(0, (a[0] - left)/(a[0] - b[0]))), h = Math.min(38660, Math.max(30065, alt)), j = h > 33999 ? 2 : 1, g = (h - WIND_LV[j-1][1])/(WIND_LV[j][1] - WIND_LV[j-1][1]);
   return [0, 1].map(c => { const v = p => p[j][c]*(1 - g) + p[j+1][c]*g; return v(a)*(1 - f) + v(b)*f; });
 }
-// 從座標 f 飛到 B 還要多久（毫秒），算到停好為止
+// 從座標 f 飛到 B 還要多久（毫秒），算到停好為止，和機場公布的「已抵達」一樣（著陸後約 5 分鐘）。
+// 多出來的分鐘數是用 2027-01-02 清晨降落桃園的 8 架飛機對出來的：巡航中，繞進場多 11～15 分；開始下降後，看高度就準到 3 分鐘內
+const PARK = 5, isLow = (f, left) => left < 250 && f.alt >= 0 && f.alt < 27000, lowMs = (f, left) => (PARK + Math.max(f.alt < 2500 ? 1 + f.alt/500 : 4.5 + f.alt/1300, left/10))*60e3;
 function flyMs(f, B, left, w){
   const P = [f.lat, f.lon], high = f.alt > 27000, alt = high ? f.alt : 36000, c0 = f.trk != null && high ? f.trk*RAD : bearing(P, B);
   let tas = high && f.tas;
@@ -1132,7 +1134,8 @@ function flyMs(f, B, left, w){
     const c = bearing(gcAt(P, B, (i + .5)/n), gcAt(P, B, Math.min(1, (i + .6)/n))), [u, v] = windAt(w, left*(1 - (i + .5)/n), alt), al = u*Math.sin(c) + v*Math.cos(c), cr = u*Math.cos(c) - v*Math.sin(c);
     h += left/n/(Math.max(180, Math.sqrt(tas*tas - cr*cr) + al)*1.852);
   }
-  return h*3600e3 + 15*60e3;
+  const from = bearing(B, P)/RAD, app = B !== HOME_COORD ? 13 : from > 0 && from < 110 ? 14.5 : 11;   // 桃園冬天多半從西南邊進場，日本、美洲來的要多繞一段
+  return h*3600e3 + (app + PARK + (high ? 0 : 4))*60e3;
 }
 // 某一段的真實進度。kind：D＝去程、A＝回程。回傳 null 代表沒有可用的座標
 function trackOf(kind, r, code, depMs, arrMs, estArr, act){
@@ -1142,15 +1145,17 @@ function trackOf(kind, r, code, depMs, arrMs, estArr, act){
   const A = kind === 'D' ? HOME_COORD : COORD[code], B = kind === 'D' ? COORD[code] : HOME_COORD, P = [f.lat, f.lon];
   const done = kmBetween(A, P), left = kmBetween(P, B), all = kmBetween(A, B);
   if (done + left > all*1.6 + 400) return null;                      // 離航線太遠，當作抓錯
+  if (act) return {f, landed:estArr, p:1};                           // 機場公布已抵達，就用公布的時間
   const age = Date.now() - f.t, ground = f.alt === 0 || (f.gs < 40 && f.alt < 3000);
   if (ground) return left < 15 ? {f, landed:f.t, p:1} : done < 15 ? {f, taxi:true, p:0} : null;
   const p0 = done/(done + left);
-  // 預計抵達：機場公布實際時間就用那個；還在飛就用座標加高空風算（機場的預計時間常好幾小時才改一次）。
+  // 預計抵達：還在飛就用座標加高空風算（機場的預計時間常好幾小時才改一次，有時還會跳來跳去）。
   // 抓不到風才用機場的預計，再沒有就看地速（剩 2500 公里內），最後照原訂時間順延
   let eta = estArr, by = estArr != null ? 'airport' : 'plan';
   if (eta == null) eta = arrMs;
-  const w = act || f.gs < 120 ? null : windAhead(key, f, B, left);
-  if (w) { eta = f.t + flyMs(f, B, left, w); by = 'wind'; }
+  const low = isLow(f, left), w = low || f.gs < 120 ? null : windAhead(key, f, B, left);
+  if (low) { eta = f.t + lowMs(f, left); by = 'near'; }
+  else if (w) { eta = f.t + flyMs(f, B, left, w); by = 'wind'; }
   if (by === 'plan' && left < 2500 && f.gs > 250) { eta = f.t + (left/(f.gs*1.852) + (left > 300 ? 0.3 : 0.17))*3600e3; by = 'speed'; }
   if (left < 60 && age > 25*60e3) return {f, landed:Math.max(f.t + 8*60e3, Math.min(eta, Date.now())), p:1, guess:true};   // 快降落時失去訊號，視為已降落
   if (eta <= f.t) eta = f.t + left/750*3600e3;
@@ -1343,7 +1348,7 @@ function alertsOf(t, s){
       continue;
     }
     const l = tpeLive(rr); if (!l || !l._tpe) continue;
-    const calc = side === 'arr' && tm.rt && tm.rt.by === 'wind', late = calc ? Math.round((tm.rarr - r.arrMs)/60e3) : l.delayed;
+    const calc = side === 'arr' && tm.rt && !tm.rt.landed && /wind|near/.test(tm.rt.by), late = calc ? Math.round((tm.rarr - r.arrMs)/60e3) : l.delayed;
     if (late >= 15 && (side === 'arr' || s.out < 1)){ const act = l[side+'_actual'], v = calc ? fmt(partsIn(TPE_TZ, tm.rarr)) : (act || l[side+'_estimated'] || '').slice(11,16); if (v) out.push(`${lbl} ${esc(fno(rr))} ${act ? '實際' : '預計'} ${b(esc(v))} ${side === 'dep' ? '起飛' : '抵台'}，<span class="nw">晚 ${late} 分</span>`); }
   }
   if (r && r.was) out.push(`原本的回程 ${esc(fno(r.was))} 已取消，機場有補飛班 ${b(esc(fno(r.r)))}，先改用這班，請再確認`);
@@ -1374,7 +1379,7 @@ function tripView(t, now){
   const near = s.fly != null || (s.key === 'wait') || (s.key === 'pre' && s.m.dep - now < 6*3600e3) || (s.key === 'there' && r && s.m.rdep - now < 6*3600e3), pn = near ? posNote(s.out === 1 ? s.m.rt : s.m.ot) : '';
   if (pn || s.fly != null) li('pos', pn || '目前沒有飛機定位，依時間估算');
   const fl = s.fly === 1 ? s.m.rt : s.fly === 0 ? s.m.ot : null;
-  if (fl && fl.by === 'wind'){ const l = s.fly ? tpeLive(r.r) : null, v = l && l.arr_estimated; li('wind', `${s.fly ? '落地' : '抵達'}時間依飛機位置和高空風推算${v && Math.abs(tpeMs(v.slice(0,10), v.slice(11,16)) - s.m.rarr) >= 10*60e3 ? `，<span class="nw">機場公布的是 ${tmHtml(esc(v.slice(11,16)))}</span>` : ''}`); }
+  if (fl && /wind|near/.test(fl.by)){ const l = s.fly ? tpeLive(r.r) : null, v = l && l.arr_estimated; li('wind', `${s.fly ? '落地' : '抵達'}時間依飛機位置${fl.by === 'wind' ? '和高空風' : ''}推算${v && Math.abs(tpeMs(v.slice(0,10), v.slice(11,16)) - s.m.rarr) >= 10*60e3 ? `，<span class="nw">機場公布的是 ${tmHtml(esc(v.slice(11,16)))}</span>` : ''}`); }
   if (s.key !== 'home' && (x.r._lvl === 'pick' || (r && isGuess(r.r)))) li('info', `${x.r._lvl === 'pick' ? '這班是自己輸入的' : '回程是推估的'}，機場公布後會自動換成正式時間`);
   // 標的班號和當天的開頭不同（JX201／JX3201）：當成同一班，並說明
   const renum = [[t.h.f, x.r], ...(t.h.ret && r && !r.was && !r.gone ? [[t.h.ret.f, r.r]] : [])].filter(([a, b]) => a !== fno(b)).map(([a, b]) => `你標的 ${esc(a)}，這天的班號是 ${esc(fno(b))}`);
